@@ -1,0 +1,27 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "caso-exemplo-0001",
+  "area": {"codigo": "consumidor", "confianca": "alta", "motivo": "Compra de produto de fornecedor habitual pelo destinatário final, com defeito.", "outras_areas": []},
+  "urgencia": {"nivel": "atencao", "motivos": ["prazo_menor_5_dias"], "prazo_mais_proximo": "2026-12-02", "explicacao": "O prazo de 30 dias para reclamar do vício (produto não durável) termina em 02/12/2026, pela calculadora de prazos."},
+  "resumo_dos_fatos": "[PESSOA_1] comprou um produto alimentício em 02/11/2026 de [EMPRESA_1]. O produto veio estragado. Reclamou no SAC em 05/11/2026 (protocolo [PROTOCOLO_1]) e não teve resposta.",
+  "o_que_fazer": "Notificar o fornecedor por escrito antes do fim do prazo de decadência e preparar a ação no juizado especial se não houver solução.",
+  "passo_a_passo": [
+    {"ordem": 1, "acao": "Enviar notificação ao fornecedor pedindo a troca ou a devolução do valor.", "responsavel": "advogado", "prazo": {"descricao": "Antes do fim do prazo para reclamar do vício", "regra": "dias_corridos", "data_limite": "2026-12-02"}, "fundamentos": ["A1"]},
+    {"ordem": 2, "acao": "Pedir ao cliente a nota fiscal e as fotos do produto.", "responsavel": "cliente", "prazo": null, "fundamentos": []}
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificação."},
+    {"codigo": "nota_fiscal", "situacao": "faltando_recomendado", "por_que": "Prova da data da compra para o prazo do vício."},
+    {"codigo": "fotos_videos", "situacao": "faltando_recomendado", "por_que": "Prova do vício."}
+  ],
+  "perguntas_ao_cliente": ["Ainda tem o produto ou a embalagem?"],
+  "o_que_pesquisar": [{"tema": "Prazo para reclamar de vício aparente em produto não durável", "onde": "mcp_leis", "consulta_sugerida": "CDC art. 26, I", "por_que": "Confirmar a redação vigente."}],
+  "afirmacoes": [
+    {"id": "A1", "texto": "O direito de reclamar de vício aparente em produto não durável caduca em 30 dias.", "fonte_id": "cdc", "artigo": "art. 26, I", "trecho_citado": null, "verificacao": "pendente"}
+  ],
+  "riscos": [{"descricao": "Perder o direito de reclamar do vício se o prazo passar.", "gravidade": "alta", "fundamentos": ["A1"]}],
+  "alertas": [{"tipo": "fonte_pendente", "mensagem": "A1 ainda não foi conferida no MCP 'leis'.", "gravidade": "media"}],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": ["Exemplo INVENTADO para testar o formato; não é caso real nem orientação jurídica."]
+}

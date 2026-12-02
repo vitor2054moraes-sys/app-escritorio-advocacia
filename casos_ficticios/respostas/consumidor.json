@@ -1,0 +1,446 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-consumidor",
+  "area": {
+    "codigo": "consumidor",
+    "confianca": "alta",
+    "motivo": "Compra de geladeira de uma loja (fornecedor habitual) para uso próprio, com vício que a torna imprópria ao uso. É relação de consumo (CDC arts. 2º e 3º), a confirmar se o uso é doméstico.",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "atencao",
+    "motivos": [
+      "outro"
+    ],
+    "prazo_mais_proximo": null,
+    "explicacao": "Não há prisão, liminar, audiência marcada nem violência doméstica. Pela regra do CDC art. 26, II (90 dias corridos), o prazo para reclamar do vício não parece vencer nos próximos 5 dias úteis, mesmo contado da compra (20/10/2026) e sem a obstação. A data-limite exata sai da calculadora de prazos: peço a conferência. A data-base é a entrega efetiva (vício aparente) ou 10/11/2026 (vício oculto), e o prazo está obstado desde a reclamação de 12/11/2026. O nível é de atenção porque o cliente está sem uma geladeira, um produto de uso contínuo, e está perdendo alimentos. Além disso, a única prova da reclamação é um protocolo telefônico, que convém reforçar por escrito."
+  },
+  "resumo_dos_fatos": "1) 20/10/2026: o cliente (relato em primeira pessoa, sem marcador de pessoa) comprou uma geladeira na loja [EMPRESA_1] e pagou R$ 3.200 no cartão. A data de entrega não foi informada. 2) 10/11/2026: a geladeira parou de gelar. 3) 12/11/2026: ligou para o SAC (protocolo [PROTOCOLO_1]) e foi informado de que um técnico viria em 15 dias. 4) Até a data do relato (28/11/2026), ninguém compareceu. 5) O cliente perdeu alimentos (valor não informado) e está sem geladeira.",
+  "o_que_fazer": "Tratar o caso como vício de produto durável (CDC art. 18), com reclamação já feita ao fornecedor em 12/11/2026, que obsta a decadência de 90 dias (art. 26, II e § 2º, I). Recomendo três medidas. (1) Notificar logo, por escrito, [EMPRESA_1] e também o fabricante, se identificado. A notificação deve citar o protocolo [PROTOCOLO_1] e a falta do técnico, para reforçar a prova da reclamação. Deve pedir a solução que o cliente escolher (troca, devolução do valor atualizado ou abatimento) e o ressarcimento dos alimentos perdidos. (2) Avaliar se cabe sustentar que a geladeira é produto essencial (art. 18, § 3º), o que dispensaria a espera de 30 dias. (3) Se não houver solução, avaliar ação no juizado especial (se o valor couber no teto), com pedido de inversão do ônus da prova e, se o advogado entender cabível, de tutela de urgência para a troca imediata. Todas as datas-limite devem sair da calculadora de prazos.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Calcular na calculadora de prazos o fim do prazo decadencial de 90 dias (CDC art. 26, II). Fazer as duas hipóteses: data-base na entrega efetiva (vício aparente, § 1º) e data-base em 10/11/2026 (vício oculto, § 3º). Considerar a obstação desde a reclamação de 12/11/2026 (§ 2º, I).",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Calcular pela calculadora. A data de entrega precisa ser confirmada com o cliente.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A7",
+        "A8",
+        "A9",
+        "A10"
+      ]
+    },
+    {
+      "ordem": 2,
+      "acao": "Enviar notificação escrita a [EMPRESA_1] e ao fabricante, se identificado, com comprovação de recebimento. Ela deve: citar o protocolo [PROTOCOLO_1] e informar que o técnico não compareceu; pedir, à escolha do cliente, a troca, a devolução do valor atualizado ou o abatimento; pedir o ressarcimento dos alimentos perdidos; e fixar prazo para resposta.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Fazer logo, antes do fim do prazo decadencial e do prazo de 30 dias do art. 18, § 1º. Calcular os dois pela calculadora; a data-base dos 30 dias deve ser conferida pelo advogado.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A10"
+      ]
+    },
+    {
+      "ordem": 3,
+      "acao": "Juntar provas: fotos ou vídeos da geladeira sem gelar; fotos, notas ou recibos dos alimentos perdidos; mensagens, e-mails ou prints sobre o agendamento do técnico; o termo de garantia e o manual. Guardar a geladeira como está: não descartá-la nem mandá-la para conserto de terceiro sem orientação, porque isso pode prejudicar a prova do vício.",
+      "responsavel": "cliente",
+      "prazo": null,
+      "fundamentos": [
+        "A5",
+        "A12",
+        "A16"
+      ]
+    },
+    {
+      "ordem": 4,
+      "acao": "Avaliar se orienta o cliente a registrar também uma reclamação escrita, no consumidor.gov.br ou no Procon, como prova adicional e datada da reclamação.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Sem prazo legal próprio. Fazer junto com a notificação.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A10"
+      ]
+    },
+    {
+      "ordem": 5,
+      "acao": "Sem solução, preparar a ação. Primeiro, conferir o valor da causa (geladeira atualizada + alimentos + eventual dano moral) em face do teto do juizado especial. O pedido deve incluir, conforme a escolha do cliente, a troca ou a devolução atualizada, mais as perdas e danos, e a inversão do ônus da prova. Avaliar também a tutela de urgência para troca imediata (tese de produto essencial) e a inclusão do fabricante no polo passivo (solidariedade).",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Antes do fim do prazo decadencial, contado conforme a obstação do art. 26, § 2º, I. Calcular pela calculadora e conferir a interpretação da obstação.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A11",
+        "A12",
+        "A17",
+        "A18",
+        "A19"
+      ]
+    }
+  ],
+  "documentos_cliente": [
+    {
+      "codigo": "identidade",
+      "situacao": "entregue",
+      "por_que": "Obrigatório: identificação do cliente."
+    },
+    {
+      "codigo": "comprovante_residencia",
+      "situacao": "entregue",
+      "por_que": "Obrigatório: qualificação e definição do foro."
+    },
+    {
+      "codigo": "comprovantes_pagamento",
+      "situacao": "entregue",
+      "por_que": "Obrigatório: prova do valor pago (R$ 3.200) e da data. Base da devolução atualizada (art. 18, § 1º, II)."
+    },
+    {
+      "codigo": "nota_fiscal",
+      "situacao": "entregue",
+      "por_que": "Prova da compra, da data e do produto. Pode identificar o fabricante (solidariedade, art. 18)."
+    },
+    {
+      "codigo": "protocolos_atendimento",
+      "situacao": "entregue",
+      "por_que": "Prova da reclamação de 12/11/2026, que obsta a decadência (art. 26, § 2º, I)."
+    },
+    {
+      "codigo": "comunicacoes",
+      "situacao": "faltando_recomendado",
+      "por_que": "Mensagens, e-mails ou SMS sobre o agendamento do técnico comprovam a promessa e a falta de comparecimento."
+    },
+    {
+      "codigo": "contrato_objeto",
+      "situacao": "faltando_recomendado",
+      "por_que": "Termo de garantia e manual: mostram o prazo da garantia contratual (art. 50) e as regras de instalação e uso."
+    },
+    {
+      "codigo": "fotos_videos",
+      "situacao": "faltando_recomendado",
+      "por_que": "Documento condicional para produto com defeito: prova do vício e dos alimentos perdidos."
+    }
+  ],
+  "perguntas_ao_cliente": [
+    "Em que data a geladeira foi entregue?",
+    "A geladeira é para uso da casa, e não para revenda ou atividade comercial?",
+    "Qual é a marca (fabricante) da geladeira? Recebeu termo de garantia? Com qual prazo?",
+    "Quem instalou a geladeira (a loja, um técnico ou você)? Houve algum transporte, queda ou mudança depois da entrega?",
+    "Além da ligação de 12/11/2026, fez outra reclamação por escrito (e-mail, chat, Procon, consumidor.gov.br)? Recebeu alguma resposta ou negativa?",
+    "A empresa marcou uma data certa para o técnico? Isso ficou registrado em mensagem ou e-mail?",
+    "O pagamento no cartão foi à vista ou parcelado? Ainda há parcelas a vencer?",
+    "Quanto estima ter perdido em alimentos? Tem fotos, notas ou recibos?",
+    "Teve outros gastos por ficar sem geladeira (por exemplo, gelo, refeições fora ou aluguel de equipamento)?",
+    "O que prefere: troca por outra geladeira igual, devolução do dinheiro ou abatimento do preço?",
+    "Tem fotos ou vídeo da geladeira sem gelar?"
+  ],
+  "o_que_pesquisar": [
+    {
+      "tema": "Redação vigente dos dispositivos usados (vício do produto e decadência)",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "Lei 8.078/1990 art. 18 §§ 1º e 3º; art. 26 II e §§ 1º a 3º; arts. 6º, 12, 13, 27 e 50",
+      "por_que": "A base local é um snapshot gerado em 12/11/2026 e não confirma a vigência atual."
+    },
+    {
+      "tema": "Geladeira como produto essencial",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "produto essencial geladeira art. 18 § 3º CDC uso imediato",
+      "por_que": "Se for reconhecida como essencial, o cliente pode exigir a troca ou a devolução sem esperar os 30 dias. Não há jurisprudência conferida."
+    },
+    {
+      "tema": "Efeito da reclamação sobre a decadência e prova da reclamação por telefone",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "art. 26 § 2º I CDC reclamação obsta decadência protocolo SAC",
+      "por_que": "Saber se a obstação suspende ou interrompe o prazo e se o protocolo telefônico basta como reclamação 'comprovadamente formulada'."
+    },
+    {
+      "tema": "Garantia contratual e contagem do prazo da garantia legal",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "garantia contratual complementar à legal art. 50 CDC início do prazo decadencial",
+      "por_que": "Se houver garantia do fabricante, pode mudar o início do prazo de 90 dias."
+    },
+    {
+      "tema": "Perda de alimentos: perdas e danos do vício (art. 18) ou fato do produto (art. 12)",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "dano extrínseco vício do produto fato do produto arts. 12 18 26 27 CDC",
+      "por_que": "O enquadramento muda o prazo (decadência do art. 26 ou prescrição do art. 27) e quem responde (art. 13)."
+    },
+    {
+      "tema": "Dano moral por falta de conserto de produto essencial",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "dano moral vício produto essencial geladeira assistência técnica não compareceu",
+      "por_que": "Avaliar se vale pedir dano moral. O caso não deve ser tratado como certo."
+    },
+    {
+      "tema": "Valor do salário mínimo nacional vigente",
+      "onde": "outro",
+      "consulta_sugerida": "salário mínimo nacional vigente novembro 2026",
+      "por_que": "Conferir o teto de 40 salários mínimos do juizado especial (Lei 9.099 art. 3º, I)."
+    }
+  ],
+  "afirmacoes": [
+    {
+      "id": "A1",
+      "texto": "Consumidor é quem adquire ou utiliza produto como destinatário final; quem compra a geladeira para uso próprio, em regra, se enquadra.",
+      "fonte_id": "cdc",
+      "artigo": "art. 2º",
+      "trecho_citado": "Consumidor é toda pessoa física ou jurídica que adquire ou utiliza produto ou serviço como destinatário final.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A2",
+      "texto": "Fornecedor inclui quem desenvolve atividade de comercialização de produtos, como uma loja.",
+      "fonte_id": "cdc",
+      "artigo": "art. 3º, caput",
+      "trecho_citado": "que desenvolvem atividade de produção, montagem, criação, construção, transformação, importação, exportação, distribuição ou comercialização de produtos ou prestação de serviços.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A3",
+      "texto": "Os fornecedores de produtos duráveis respondem solidariamente pelos vícios de qualidade que os tornem impróprios ao consumo; loja e fabricante podem ser chamados a responder.",
+      "fonte_id": "cdc",
+      "artigo": "art. 18, caput",
+      "trecho_citado": "Os fornecedores de produtos de consumo duráveis ou não duráveis respondem solidariamente pelos vícios de qualidade ou quantidade que os tornem impróprios ou inadequados ao consumo a que se destinam ou lhes diminuam o valor",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A4",
+      "texto": "Se o vício não for sanado em até 30 dias, o consumidor pode escolher entre a troca do produto, a devolução do valor pago ou o abatimento do preço.",
+      "fonte_id": "cdc",
+      "artigo": "art. 18, § 1º",
+      "trecho_citado": "Não sendo o vício sanado no prazo máximo de trinta dias, pode o consumidor exigir, alternativamente e à sua escolha:",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A5",
+      "texto": "A devolução do valor pago é monetariamente atualizada e não exclui a cobrança de perdas e danos (por exemplo, os alimentos perdidos).",
+      "fonte_id": "cdc",
+      "artigo": "art. 18, § 1º, II",
+      "trecho_citado": "a restituição imediata da quantia paga, monetariamente atualizada, sem prejuízo de eventuais perdas e danos;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A6",
+      "texto": "Se o produto for essencial, o consumidor pode exigir de imediato a troca, a devolução ou o abatimento, sem esperar os 30 dias. Se a geladeira se enquadra como produto essencial depende de interpretação: o artigo não define o termo.",
+      "fonte_id": "cdc",
+      "artigo": "art. 18, § 3º",
+      "trecho_citado": "O consumidor poderá fazer uso imediato das alternativas do § 1° deste artigo sempre que, em razão da extensão do vício, a substituição das partes viciadas puder comprometer a qualidade ou características do produto, diminuir-lhe o valor ou se tratar de produto essencial.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A7",
+      "texto": "O prazo para reclamar de vício de produto durável é de 90 dias (decadência).",
+      "fonte_id": "cdc",
+      "artigo": "art. 26, II",
+      "trecho_citado": "II - noventa dias, tratando-se de fornecimento de serviço e de produtos duráveis.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A8",
+      "texto": "Para o vício aparente, o prazo começa na entrega efetiva do produto.",
+      "fonte_id": "cdc",
+      "artigo": "art. 26, § 1º",
+      "trecho_citado": "Inicia-se a contagem do prazo decadencial a partir da entrega efetiva do produto ou do término da execução dos serviços.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A9",
+      "texto": "Para o vício oculto, o prazo começa quando o defeito fica evidente; pelo relato, isso foi em 10/11/2026.",
+      "fonte_id": "cdc",
+      "artigo": "art. 26, § 3º",
+      "trecho_citado": "Tratando-se de vício oculto, o prazo decadencial inicia-se no momento em que ficar evidenciado o defeito.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A10",
+      "texto": "A reclamação comprovadamente feita ao fornecedor obsta a decadência até a resposta negativa inequívoca. Por isso a prova da ligação de 12/11/2026 (protocolo) importa.",
+      "fonte_id": "cdc",
+      "artigo": "art. 26, § 2º, I",
+      "trecho_citado": "a reclamação comprovadamente formulada pelo consumidor perante o fornecedor de produtos e serviços até a resposta negativa correspondente, que deve ser transmitida de forma inequívoca;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A11",
+      "texto": "É direito básico do consumidor a efetiva reparação de danos patrimoniais e morais.",
+      "fonte_id": "cdc",
+      "artigo": "art. 6º, VI",
+      "trecho_citado": "a efetiva prevenção e reparação de danos patrimoniais e morais, individuais, coletivos e difusos;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A12",
+      "texto": "A inversão do ônus da prova pode ser concedida a critério do juiz, quando a alegação for verossímil ou o consumidor for hipossuficiente. Não é automática.",
+      "fonte_id": "cdc",
+      "artigo": "art. 6º, VIII",
+      "trecho_citado": "a facilitação da defesa de seus direitos, inclusive com a inversão do ônus da prova, a seu favor, no processo civil, quando, a critério do juiz, for verossímil a alegação ou quando for ele hipossuficiente",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A13",
+      "texto": "No fato do produto (dano causado por defeito), o fabricante responde independentemente de culpa. Só se aplica se a perda dos alimentos for tratada como fato do produto, e não apenas como perdas e danos do vício (art. 18). O enquadramento fica para o advogado.",
+      "fonte_id": "cdc",
+      "artigo": "art. 12, caput",
+      "trecho_citado": "O fabricante, o produtor, o construtor, nacional ou estrangeiro, e o importador respondem, independentemente da existência de culpa, pela reparação dos danos causados aos consumidores por defeitos decorrentes de projeto, fabricação",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A14",
+      "texto": "No fato do produto, o comerciante (a loja) responde nos termos do art. 12 apenas nas hipóteses do art. 13, como quando o fabricante não pode ser identificado.",
+      "fonte_id": "cdc",
+      "artigo": "art. 13, I e II",
+      "trecho_citado": "O comerciante é igualmente responsável, nos termos do artigo anterior, quando:\n\nI - o fabricante, o construtor, o produtor ou o importador não puderem ser identificados;\n\nII - o produto for fornecido sem identificação clara do seu fabricante, produtor, construtor ou importador;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A15",
+      "texto": "A pretensão de reparação por fato do produto prescreve em 5 anos, contados do conhecimento do dano e da autoria. Só se aplica se o dano for enquadrado como fato do produto (ver A13).",
+      "fonte_id": "cdc",
+      "artigo": "art. 27",
+      "trecho_citado": "Prescreve em cinco anos a pretensão à reparação pelos danos causados por fato do produto ou do serviço prevista na Seção II deste Capítulo, iniciando-se a contagem do prazo a partir do conhecimento do dano e de sua autoria.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A16",
+      "texto": "A garantia contratual (do fabricante ou da loja) é complementar à garantia legal e deve constar de termo escrito.",
+      "fonte_id": "cdc",
+      "artigo": "art. 50, caput",
+      "trecho_citado": "A garantia contratual é complementar à legal e será conferida mediante termo escrito.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A17",
+      "texto": "O juizado especial cível pode julgar causas de até 40 salários mínimos.",
+      "fonte_id": "lei_9099",
+      "artigo": "art. 3º, I",
+      "trecho_citado": "I - as causas cujo valor não exceda a quarenta vezes o salário mínimo;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A18",
+      "texto": "Quem escolhe o juizado especial renuncia ao valor que passar do teto, salvo em conciliação.",
+      "fonte_id": "lei_9099",
+      "artigo": "art. 3º, § 3º",
+      "trecho_citado": "A opção pelo procedimento previsto nesta Lei importará em renúncia ao crédito excedente ao limite estabelecido neste artigo, excetuada a hipótese de conciliação.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A19",
+      "texto": "A tutela de urgência pode ser concedida se houver elementos que mostrem a probabilidade do direito e o perigo de dano.",
+      "fonte_id": "cpc",
+      "artigo": "art. 300, caput",
+      "trecho_citado": "A tutela de urgência será concedida quando houver elementos que evidenciem a probabilidade do direito e o perigo de dano ou o risco ao resultado útil do processo.",
+      "verificacao": "pendente"
+    }
+  ],
+  "riscos": [
+    {
+      "descricao": "Decadência: o prazo pode não ter sido obstado se o protocolo telefônico não for aceito como reclamação comprovada. Se o vício for tido como aparente, o prazo conta da entrega, e a data de entrega não foi informada.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A7",
+        "A8",
+        "A9",
+        "A10"
+      ]
+    },
+    {
+      "descricao": "O valor dos alimentos perdidos pode não ser reconhecido se faltar prova (fotos, notas ou recibos).",
+      "gravidade": "media",
+      "fundamentos": [
+        "A5",
+        "A11"
+      ]
+    },
+    {
+      "descricao": "O fornecedor pode alegar mau uso, instalação inadequada ou dano no transporte. A inversão do ônus da prova depende do juiz e não é automática.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A12"
+      ]
+    },
+    {
+      "descricao": "Se a geladeira não for reconhecida como produto essencial, o fornecedor pode ter os 30 dias para sanar o vício antes que o cliente possa exigir a troca, a devolução ou o abatimento.",
+      "gravidade": "baixa",
+      "fundamentos": [
+        "A4",
+        "A6"
+      ]
+    },
+    {
+      "descricao": "Se a perda dos alimentos for tratada como fato do produto, a loja pode responder só nas hipóteses do art. 13. Nesse caso, convém identificar o fabricante.",
+      "gravidade": "baixa",
+      "fundamentos": [
+        "A13",
+        "A14",
+        "A15"
+      ]
+    },
+    {
+      "descricao": "Juizado especial: o valor que passar de 40 salários mínimos é renunciado, salvo em conciliação. É preciso conferir o valor da causa.",
+      "gravidade": "baixa",
+      "fundamentos": [
+        "A17",
+        "A18"
+      ]
+    },
+    {
+      "descricao": "O dano moral depende das circunstâncias e da prova, e pode não ser reconhecido.",
+      "gravidade": "baixa",
+      "fundamentos": [
+        "A11"
+      ]
+    }
+  ],
+  "alertas": [
+    {
+      "tipo": "prescricao_decadencia",
+      "mensagem": "Prazo decadencial de 90 dias (CDC art. 26, II), obstado desde a reclamação de 12/11/2026 (§ 2º, I). A data-base é a entrega (não informada) ou 10/11/2026, se o vício for oculto. Calcular pela calculadora e confirmar a data de entrega.",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "prazo",
+      "mensagem": "Prazo de até 30 dias para o fornecedor sanar o vício (CDC art. 18, § 1º). O artigo não diz a data-base; conferir se é a reclamação de 12/11/2026 e calcular pela calculadora. Se o produto for tido como essencial (§ 3º), as alternativas podem ser exigidas de imediato.",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "documento",
+      "mensagem": "Faltam fotos ou vídeos do defeito e dos alimentos perdidos, as comunicações sobre o agendamento do técnico e o termo de garantia.",
+      "gravidade": "baixa"
+    },
+    {
+      "tipo": "fonte_pendente",
+      "mensagem": "As afirmações A1 a A19 foram conferidas apenas na base local (snapshot de 12/11/2026). Falta a verificação pelo MCP 'leis'.",
+      "gravidade": "media"
+    }
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "Os trechos citados vêm da base local do advocacia-aberta: lei_cdc.json (gerado em 12/11/2026), lei_lje.json (Lei 9.099/1995, gerado em 12/11/2026) e lei_cpc.json (gerado em 12/11/2026). Não conferi a vigência de hoje; isso cabe ao verificador pelo MCP 'leis'.",
+    "Não calculei nenhuma data. Os prazos (decadência de 90 dias e 30 dias do art. 18, § 1º) devem sair da calculadora. A regra 'dias corridos' para prazo de direito material deve ser confirmada, e feriados estaduais ou municipais não foram conferidos.",
+    "A data de entrega não foi informada. A distinção entre vício aparente e oculto depende dela e de avaliação técnica.",
+    "Não consultei jurisprudência sobre estes pontos, que estão em o_que_pesquisar: produto essencial, efeito da obstação (suspende ou interrompe), garantia contratual somada à legal, enquadramento da perda de alimentos e dano moral.",
+    "Não conferi o valor do salário mínimo vigente, necessário para o teto do juizado especial.",
+    "Li apenas a lista de códigos dos documentos entregues, não o conteúdo. Não sei se foram validados nem se o protocolo [PROTOCOLO_1] tem registro escrito ou gravação.",
+    "Não verifiquei conflito de interesses com [EMPRESA_1]; essa conferência é feita pelo sistema."
+  ]
+}

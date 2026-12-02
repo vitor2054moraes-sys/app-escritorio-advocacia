@@ -1,0 +1,565 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-familia_sucessoes",
+  "area": {
+    "codigo": "familia_sucessoes",
+    "confianca": "alta",
+    "motivo": "Divórcio de casal com filho de 5 anos, com disputa sobre alimentos e convivência nos fins de semana e bens a partilhar. Não há planejamento patrimonial sem conflito, dívida executada nem violência relatada.",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "nenhuma",
+    "motivos": [],
+    "prazo_mais_proximo": null,
+    "explicacao": "O relato não traz prisão, liminar, audiência marcada, violência doméstica nem prazo em curso. Não há prazo legal para pedir o divórcio. Reavaliar na triagem: se houver violência ou ameaça, o caso passa a 'urgente'; se o casal já estiver separado de fato e o filho sem contribuição de [PESSOA_2], o pedido de alimentos provisórios ganha prioridade."
+  },
+  "resumo_dos_fatos": "Relato de 28/11/2026. A cliente é casada com [PESSOA_2] há 8 anos (o relato não dá a data do casamento), pelo regime da comunhão parcial de bens (conferir na certidão de casamento entregue). O casal tem um filho de 5 anos, [PESSOA_3]. Os dois querem se divorciar e [PESSOA_2] concorda com o divórcio. Não há acordo sobre a pensão alimentícia nem sobre com quem o filho fica nos fins de semana. Bens citados: um apartamento financiado e um carro. O relato não diz quando os bens foram comprados, em nome de quem estão, se o carro é financiado, se o casal já está separado de fato nem com quem o filho mora hoje.",
+  "o_que_fazer": "Tratar como divórcio JUDICIAL: com filho de 5 anos, a escritura em cartório não é a via prevista no CPC (A2). Primeiro, tentar um acordo completo (guarda, plano de convivência com fins de semana, alimentos do filho e, se possível, partilha), por negociação ou mediação. Com acordo: petição conjunta de divórcio consensual para homologação, com o Ministério Público ouvido antes (A3 a A5). Sem acordo: ação de divórcio cumulada com guarda, convivência e alimentos do filho, no foro do domicílio de quem tem a guarda (A13), avaliando a decisão parcial imediata do divórcio, que é incontroverso (A8), e os alimentos provisórios (A26, A27). A regra legal, sem acordo e com os dois aptos, é a guarda compartilhada com convívio equilibrado (A16, A18). A partilha do apartamento e do carro pode ficar para depois do divórcio (A6, A7). Antes de tudo: conferir conflito de interesses, perguntar sobre violência (A17) e pedir comprovantes de renda e documentos dos bens.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Antes do mérito: confirmar no sistema que [PESSOA_2] não é cliente do escritório e deixar registrado que o escritório representa só a cliente.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": []
+    },
+    {
+      "ordem": 2,
+      "acao": "Fazer as perguntas complementares (separação de fato, com quem o filho mora, violência ou ameaça, renda, gastos do filho, bens, sobrenome). Se surgir violência doméstica, reclassificar como urgente e avaliar medida protetiva.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A17"
+      ]
+    },
+    {
+      "ordem": 3,
+      "acao": "Enviar à cliente a lista do que falta: comprovantes de renda (dela e, se tiver, de [PESSOA_2]), relação dos bens, matrícula atualizada do apartamento, contratos e extratos dos financiamentos e uma planilha dos gastos mensais do filho.",
+      "responsavel": "cliente",
+      "prazo": null,
+      "fundamentos": [
+        "A23",
+        "A25",
+        "A29",
+        "A30"
+      ]
+    },
+    {
+      "ordem": 4,
+      "acao": "Tentar o acordo completo (guarda, plano de convivência com fins de semana, férias e datas especiais, alimentos do filho e, se possível, partilha), por negociação ou mediação extrajudicial. Fechado o acordo, preparar a petição conjunta de divórcio consensual para homologação judicial, com as cláusulas exigidas; o Ministério Público será ouvido antes da homologação.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Sem prazo legal para o divórcio; a definição dos alimentos do filho não deve ficar para depois.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A15",
+        "A18"
+      ]
+    },
+    {
+      "ordem": 5,
+      "acao": "Sem acordo: preparar a ação de divórcio cumulada com guarda, regulamentação da convivência e alimentos do filho, no foro do domicílio de quem tem a guarda. Avaliar (decisão do advogado): pedido de decisão parcial imediata do divórcio; alimentos provisórios por tutela de urgência na própria ação ou ação de alimentos autônoma pelo rito da Lei 5.478; proposta de guarda compartilhada com divisão equilibrada do convívio, base de moradia e calendário dos fins de semana.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A1",
+        "A9",
+        "A10",
+        "A13",
+        "A8",
+        "A27",
+        "A26",
+        "A16",
+        "A18",
+        "A19",
+        "A21"
+      ]
+    },
+    {
+      "ordem": 6,
+      "acao": "Montar a proposta de alimentos do filho com base nos gastos dele e na renda dos dois. Perguntar se a cliente também quer alimentos para si e, se quiser, checar os requisitos.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A14",
+        "A22",
+        "A23",
+        "A24",
+        "A25"
+      ]
+    },
+    {
+      "ordem": 7,
+      "acao": "Partilha: com as datas de aquisição e os valores pagos, separar o que é comum e o que é particular no apartamento e no carro; decidir se a partilha entra no acordo ou na ação ou fica para depois do divórcio; conferir no contrato de financiamento como fica a dívida e pesquisar o imposto de eventual partilha desigual.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A28",
+        "A29",
+        "A30",
+        "A6",
+        "A7"
+      ]
+    },
+    {
+      "ordem": 8,
+      "acao": "Ajuizada a ação, preparar a cliente para a audiência de mediação e conciliação com propostas concretas de convivência e alimentos.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Ainda sem data: registrar a audiência quando o juízo marcar e calcular os prazos pela calculadora do sistema (CPC, dias úteis).",
+        "regra": "cpc_dias_uteis",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A11",
+        "A12",
+        "A20"
+      ]
+    },
+    {
+      "ordem": 9,
+      "acao": "Definir com a cliente se ela mantém ou retira o sobrenome de casada e incluir a escolha no acordo ou na ação.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A31"
+      ]
+    }
+  ],
+  "documentos_cliente": [
+    {
+      "codigo": "identidade",
+      "situacao": "entregue",
+      "por_que": "Identificação da cliente (obrigatório da área)."
+    },
+    {
+      "codigo": "comprovante_residencia",
+      "situacao": "entregue",
+      "por_que": "Qualificação e foro: a ação de divórcio corre no domicílio do guardião do filho (obrigatório da área)."
+    },
+    {
+      "codigo": "certidao_casamento",
+      "situacao": "entregue",
+      "por_que": "Confirma o regime de comunhão parcial e a data do casamento, que separa bens comuns de particulares."
+    },
+    {
+      "codigo": "certidao_nascimento_filhos",
+      "situacao": "entregue",
+      "por_que": "Prova a filiação e a idade do filho para guarda, convivência e alimentos."
+    },
+    {
+      "codigo": "comprovantes_renda",
+      "situacao": "faltando_recomendado",
+      "por_que": "Documento condicional da área, aplicável porque há pedido de alimentos: mostra a renda da cliente e, se ela tiver, a de [PESSOA_2]."
+    },
+    {
+      "codigo": "relacao_bens",
+      "situacao": "faltando_recomendado",
+      "por_que": "Documento condicional da área, aplicável porque há partilha: lista do apartamento, do carro e de contas ou outros bens, com datas de aquisição."
+    },
+    {
+      "codigo": "matricula_imovel",
+      "situacao": "faltando_recomendado",
+      "por_que": "Mostra em nome de quem está o apartamento, quando foi adquirido e os ônus do financiamento."
+    },
+    {
+      "codigo": "contrato_objeto",
+      "situacao": "faltando_recomendado",
+      "por_que": "Contratos de financiamento do apartamento (e do carro, se houver): quem é o devedor e as condições."
+    },
+    {
+      "codigo": "comprovantes_pagamento",
+      "situacao": "faltando_recomendado",
+      "por_que": "Extratos das parcelas pagas antes e durante o casamento (base da partilha) e comprovantes dos gastos do filho (base dos alimentos)."
+    }
+  ],
+  "perguntas_ao_cliente": [
+    "Vocês já estão separados de fato? Desde quando? Com quem o filho mora hoje?",
+    "Há ou houve alguma situação de violência, ameaça ou medida protetiva entre vocês?",
+    "Como é a rotina do filho hoje (escola, quem leva e busca, atividades)? Que divisão dos fins de semana você propõe e o que [PESSOA_2] propõe?",
+    "[PESSOA_2] contribui hoje com as despesas do filho? Quanto, mais ou menos?",
+    "Qual a renda aproximada de cada um e quanto o filho gasta por mês?",
+    "Você também quer pedir pensão para você?",
+    "O apartamento foi comprado antes ou depois do casamento? Em nome de quem está o financiamento? Quanto já foi pago e houve entrada com dinheiro de antes do casamento, herança ou doação? Quem quer ficar com ele?",
+    "O carro foi comprado quando e está em nome de quem? Está quitado ou financiado?",
+    "Há outros bens, contas, investimentos ou dívidas do casal?",
+    "Vocês moram na mesma cidade? Algum dos dois pretende mudar de cidade?",
+    "Você quer manter ou retirar o sobrenome de casada?",
+    "Vocês aceitariam tentar uma mediação antes de ir a juízo?"
+  ],
+  "o_que_pesquisar": [
+    {
+      "tema": "Convivência familiar e dever de sustento no ECA",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "Lei 8.069/1990 (ECA) - convivência familiar e dever de sustento dos pais",
+      "por_que": "O ECA não está em docs/fontes.json; por isso não virou afirmação."
+    },
+    {
+      "tema": "Divórcio em cartório com filho menor quando guarda e alimentos já estão resolvidos em juízo",
+      "onde": "outro",
+      "consulta_sugerida": "Resolução CNJ nº 35/2007 e alterações; provimentos da corregedoria do TJ local sobre divórcio extrajudicial com filhos incapazes",
+      "por_que": "O CPC (A2) só prevê a escritura sem filhos incapazes; conferir se há norma administrativa vigente com exceção. Não conferido nesta análise."
+    },
+    {
+      "tema": "Partilha de imóvel financiado na comunhão parcial (parcelas pagas antes e durante o casamento)",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "partilha imovel financiado comunhao parcial parcelas pagas durante o casamento",
+      "por_que": "O critério depende de jurisprudência; nenhuma súmula ou tema foi conferido nesta análise."
+    },
+    {
+      "tema": "Imposto sobre partilha desigual no divórcio",
+      "onde": "outro",
+      "consulta_sugerida": "lei estadual do ITCMD e lei municipal do ITBI - excesso de meação na partilha em divórcio",
+      "por_que": "Lei estadual e municipal fora do catálogo de fontes."
+    },
+    {
+      "tema": "Alcance das ADIs anotadas no art. 53 do CPC",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "CPC art. 53 - ADI 7055 e ADI 6792",
+      "por_que": "A base local marca 'Vide ADI' no caput; confirmar se afetam a regra de foro do inciso I (A13)."
+    },
+    {
+      "tema": "Redação oficial do art. 4º da Lei 5.478/1968",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "Lei 5.478/1968 art. 4º",
+      "por_que": "A base local traz 'As despachar o pedido' (copiado como está); confirmar o texto oficial e a vigência (A26)."
+    }
+  ],
+  "afirmacoes": [
+    {
+      "id": "A1",
+      "texto": "O casamento civil pode ser dissolvido pelo divórcio. O dispositivo não exige prazo de casamento nem motivo.",
+      "fonte_id": "cf",
+      "artigo": "art. 226, § 6º",
+      "trecho_citado": "O casamento civil pode ser dissolvido pelo divórcio.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A2",
+      "texto": "O divórcio consensual por escritura pública (cartório) só é previsto quando não há nascituro nem filhos incapazes. Com um filho de 5 anos, a via prevista no CPC é a judicial.",
+      "fonte_id": "cpc",
+      "artigo": "art. 733, caput",
+      "trecho_citado": "O divórcio consensual, a separação consensual e a extinção consensual de união estável, não havendo nascituro ou filhos incapazes e observados os requisitos legais, poderão ser realizados por escritura pública",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A3",
+      "texto": "O divórcio consensual pode ser homologado em juízo, em petição assinada pelos dois cônjuges.",
+      "fonte_id": "cpc",
+      "artigo": "art. 731, caput",
+      "trecho_citado": "A homologação do divórcio ou da separação consensuais, observados os requisitos legais, poderá ser requerida em petição assinada por ambos os cônjuges",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A4",
+      "texto": "A petição do divórcio consensual deve trazer o acordo sobre a guarda dos filhos incapazes e o regime de visitas, e o valor da contribuição para criar e educar os filhos.",
+      "fonte_id": "cpc",
+      "artigo": "art. 731, III e IV",
+      "trecho_citado": "III - o acordo relativo à guarda dos filhos incapazes e ao regime de visitas; e\n\nIV - o valor da contribuição para criar e educar os filhos.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A5",
+      "texto": "Nas ações de família com interesse de incapaz, o Ministério Público intervém e deve ser ouvido antes da homologação de acordo.",
+      "fonte_id": "cpc",
+      "artigo": "art. 698, caput",
+      "trecho_citado": "Nas ações de família, o Ministério Público somente intervirá quando houver interesse de incapaz e deverá ser ouvido previamente à homologação de acordo.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A6",
+      "texto": "O divórcio pode ser concedido sem partilha prévia dos bens.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.581",
+      "trecho_citado": "O divórcio pode ser concedido sem que haja prévia partilha de bens.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A7",
+      "texto": "Se os cônjuges não chegarem a acordo sobre a partilha, ela é feita depois de homologado o divórcio (CPC, arts. 647 a 658).",
+      "fonte_id": "cpc",
+      "artigo": "art. 731, parágrafo único",
+      "trecho_citado": "Se os cônjuges não acordarem sobre a partilha dos bens, far-se-á esta depois de homologado o divórcio, na forma estabelecida nos arts. 647 a 658.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A8",
+      "texto": "O juiz decide parcialmente o mérito quando um dos pedidos se mostrar incontroverso. Se [PESSOA_2] não contestar o divórcio, esse pedido pode ser decidido antes de guarda, convivência, alimentos e partilha.",
+      "fonte_id": "cpc",
+      "artigo": "art. 356, I",
+      "trecho_citado": "O juiz decidirá parcialmente o mérito quando um ou mais dos pedidos formulados ou parcela deles:\n\nI - mostrar-se incontroverso;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A9",
+      "texto": "O procedimento das ações de família do CPC vale para os processos contenciosos de divórcio, guarda e visitação.",
+      "fonte_id": "cpc",
+      "artigo": "art. 693, caput",
+      "trecho_citado": "As normas deste Capítulo aplicam-se aos processos contenciosos de divórcio, separação, reconhecimento e extinção de união estável, guarda, visitação e filiação.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A10",
+      "texto": "A ação de alimentos e a que trata de interesse de criança seguem o procedimento da legislação específica, aplicando-se o capítulo das ações de família no que couber.",
+      "fonte_id": "cpc",
+      "artigo": "art. 693, parágrafo único",
+      "trecho_citado": "A ação de alimentos e a que versar sobre interesse de criança ou de adolescente observarão o procedimento previsto em legislação específica, aplicando-se, no que couber, as disposições deste Capítulo.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A11",
+      "texto": "Nas ações de família, devem ser feitos todos os esforços para a solução consensual, com o auxílio de profissionais para a mediação e a conciliação.",
+      "fonte_id": "cpc",
+      "artigo": "art. 694, caput",
+      "trecho_citado": "Nas ações de família, todos os esforços serão empreendidos para a solução consensual da controvérsia, devendo o juiz dispor do auxílio de profissionais de outras áreas de conhecimento para a mediação e conciliação.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A12",
+      "texto": "Recebida a petição inicial, o juiz manda citar o réu para comparecer a uma audiência de mediação e conciliação.",
+      "fonte_id": "cpc",
+      "artigo": "art. 695, caput",
+      "trecho_citado": "o juiz ordenará a citação do réu para comparecer à audiência de mediação e conciliação",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A13",
+      "texto": "A ação de divórcio corre no foro do domicílio do guardião de filho incapaz.",
+      "fonte_id": "cpc",
+      "artigo": "art. 53, I, a",
+      "trecho_citado": "I - para a ação de divórcio, separação, anulação de casamento e reconhecimento ou dissolução de união estável:\n\na) de domicílio do guardião de filho incapaz;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A14",
+      "texto": "A Constituição impõe à família, à sociedade e ao Estado assegurar à criança, com absoluta prioridade, entre outros, o direito à alimentação e à convivência familiar.",
+      "fonte_id": "cf",
+      "artigo": "art. 227, caput",
+      "trecho_citado": "É dever da família, da sociedade e do Estado assegurar à criança, ao adolescente e ao jovem, com absoluta prioridade, o direito à vida, à saúde, à alimentação, à educação, ao lazer, à profissionalização, à cultura, à dignidade, ao respeito, à liberdade e à convivência familiar e comunitária",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A15",
+      "texto": "O divórcio não modifica os direitos e deveres dos pais em relação aos filhos.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.579, caput",
+      "trecho_citado": "O divórcio não modificará os direitos e deveres dos pais em relação aos filhos.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A16",
+      "texto": "Sem acordo entre a mãe e o pai sobre a guarda e com os dois aptos a exercer o poder familiar, aplica-se a guarda compartilhada.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.584, § 2º",
+      "trecho_citado": "Quando não houver acordo entre a mãe e o pai quanto à guarda do filho, encontrando-se ambos os genitores aptos a exercer o poder familiar, será aplicada a guarda compartilhada",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A17",
+      "texto": "A guarda compartilhada deixa de ser a regra se um dos genitores declarar ao juiz que não deseja a guarda ou se houver elementos que evidenciem a probabilidade de risco de violência doméstica ou familiar.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.584, § 2º (parte final)",
+      "trecho_citado": "salvo se um dos genitores declarar ao magistrado que não deseja a guarda da criança ou do adolescente ou quando houver elementos que evidenciem a probabilidade de risco de violência doméstica ou familiar.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A18",
+      "texto": "Na guarda compartilhada, o tempo de convívio com os filhos deve ser dividido de forma equilibrada entre a mãe e o pai, conforme as condições de fato e os interesses dos filhos.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.583, § 2º",
+      "trecho_citado": "Na guarda compartilhada, o tempo de convívio com os filhos deve ser dividido de forma equilibrada com a mãe e com o pai, sempre tendo em vista as condições fáticas e os interesses dos filhos.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A19",
+      "texto": "Na guarda compartilhada, a cidade base de moradia dos filhos é a que melhor atender aos interesses deles.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.583, § 3º",
+      "trecho_citado": "Na guarda compartilhada, a cidade considerada base de moradia dos filhos será aquela que melhor atender aos interesses dos filhos.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A20",
+      "texto": "Para fixar os períodos de convivência na guarda compartilhada, o juiz pode se basear em orientação técnico-profissional ou de equipe interdisciplinar.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.584, § 3º",
+      "trecho_citado": "Para estabelecer as atribuições do pai e da mãe e os períodos de convivência sob guarda compartilhada, o juiz, de ofício ou a requerimento do Ministério Público, poderá basear-se em orientação técnico-profissional ou de equipe interdisciplinar",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A21",
+      "texto": "O genitor que não tem a guarda pode visitar o filho e tê-lo em sua companhia conforme o que combinar com o outro ou o que o juiz fixar.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.589, caput",
+      "trecho_citado": "O pai ou a mãe, em cuja guarda não estejam os filhos, poderá visitá-los e tê-los em sua companhia, segundo o que acordar com o outro cônjuge, ou for fixado pelo juiz",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A22",
+      "texto": "Parentes e cônjuges podem pedir alimentos uns aos outros, para viver de modo compatível com a sua condição social, inclusive para a educação.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.694, caput",
+      "trecho_citado": "Podem os parentes, os cônjuges ou companheiros pedir uns aos outros os alimentos de que necessitem para viver de modo compatível com a sua condição social, inclusive para atender às necessidades de sua educação.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A23",
+      "texto": "Os alimentos são fixados na proporção das necessidades de quem pede e dos recursos de quem paga.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.694, § 1º",
+      "trecho_citado": "Os alimentos devem ser fixados na proporção das necessidades do reclamante e dos recursos da pessoa obrigada.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A24",
+      "texto": "São devidos alimentos quando quem pede não consegue se manter e quem é chamado a pagar pode fornecê-los sem desfalque do próprio sustento.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.695",
+      "trecho_citado": "São devidos os alimentos quando quem os pretende não tem bens suficientes, nem pode prover, pelo seu trabalho, à própria mantença, e aquele, de quem se reclamam, pode fornecê-los, sem desfalque do necessário ao seu sustento.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A25",
+      "texto": "Para a manutenção dos filhos, os pais contribuem na proporção de seus recursos (o texto fala em cônjuges \"separados judicialmente\").",
+      "fonte_id": "cc",
+      "artigo": "art. 1.703",
+      "trecho_citado": "Para a manutenção dos filhos, os cônjuges separados judicialmente contribuirão na proporção de seus recursos.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A26",
+      "texto": "No rito da Lei de Alimentos, ao despachar o pedido, o juiz fixa desde logo alimentos provisórios, salvo se o credor declarar expressamente que não precisa deles.",
+      "fonte_id": "lei_5478",
+      "artigo": "art. 4º, caput",
+      "trecho_citado": "As despachar o pedido, o juiz fixará desde logo alimentos provisórios a serem pagos pelo devedor, salvo se o credor expressamente declarar que deles não necessita.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A27",
+      "texto": "A tutela de urgência exige elementos que evidenciem a probabilidade do direito e o perigo de dano ou o risco ao resultado útil do processo.",
+      "fonte_id": "cpc",
+      "artigo": "art. 300, caput",
+      "trecho_citado": "A tutela de urgência será concedida quando houver elementos que evidenciem a probabilidade do direito e o perigo de dano ou o risco ao resultado útil do processo.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A28",
+      "texto": "Na comunhão parcial, comunicam-se os bens que sobrevierem ao casal durante o casamento, com as exceções legais.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.658",
+      "trecho_citado": "No regime de comunhão parcial, comunicam-se os bens que sobrevierem ao casal, na constância do casamento, com as exceções dos artigos seguintes.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A29",
+      "texto": "Entram na comunhão os bens adquiridos durante o casamento por título oneroso, ainda que só em nome de um dos cônjuges.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.660, I",
+      "trecho_citado": "I - os bens adquiridos na constância do casamento por título oneroso, ainda que só em nome de um dos cônjuges;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A30",
+      "texto": "Ficam fora da comunhão os bens que cada cônjuge já tinha ao casar e os recebidos durante o casamento por doação ou sucessão, além dos sub-rogados em seu lugar.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.659, I",
+      "trecho_citado": "I - os bens que cada cônjuge possuir ao casar, e os que lhe sobrevierem, na constância do casamento, por doação ou sucessão, e os sub-rogados em seu lugar;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A31",
+      "texto": "No divórcio direto, o cônjuge pode manter o nome de casado.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.571, § 2º",
+      "trecho_citado": "Dissolvido o casamento pelo divórcio direto ou por conversão, o cônjuge poderá manter o nome de casado",
+      "verificacao": "pendente"
+    }
+  ],
+  "riscos": [
+    {
+      "descricao": "Sem acordo sobre guarda e convivência, o processo tende a demorar e pode exigir estudo técnico ou de equipe interdisciplinar.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A20",
+        "A11"
+      ]
+    },
+    {
+      "descricao": "Alimentos pedidos sem prova da renda de [PESSOA_2] e dos gastos do filho podem ser fixados fora da realidade.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "descricao": "Apartamento financiado: o que é comum depende de quando foi comprado e de quanto foi pago antes e durante o casamento; sem esses documentos a proposta de partilha fica frágil. O acordo do casal sobre quem assume as parcelas pode não ser aceito pelo banco credor: conferir o contrato antes de propor.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A28",
+        "A29",
+        "A30"
+      ]
+    },
+    {
+      "descricao": "Uma partilha desigual pode gerar imposto estadual ou municipal; a lei local não foi conferida.",
+      "gravidade": "baixa",
+      "fundamentos": []
+    },
+    {
+      "descricao": "Se houver risco de violência doméstica que o relato não mencionou, a regra da guarda compartilhada pode não se aplicar e o caso passa a ser urgente.",
+      "gravidade": "alta",
+      "fundamentos": [
+        "A17"
+      ]
+    }
+  ],
+  "alertas": [
+    {
+      "tipo": "fonte_pendente",
+      "mensagem": "As 31 afirmações (A1 a A31) estão 'pendente'. Os trechos vêm da base local do advocacia-aberta (captura de 2026-11-12 para CF, CC e CPC; 2026-10-18 para a Lei 5.478), que não confirma a vigência de hoje. Conferir no MCP 'leis'.",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "conflito_de_interesses",
+      "mensagem": "Conferir se [PESSOA_2] já é cliente do escritório antes de qualquer análise de mérito. Sem acordo, o escritório atua só pela cliente.",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "documento",
+      "mensagem": "Faltam comprovantes de renda e a relação dos bens (documentos condicionais da área, aplicáveis porque há alimentos e partilha).",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "outro",
+      "mensagem": "Urgência a reavaliar na triagem: violência ou ameaça torna o caso urgente; separação de fato com o filho sem contribuição de [PESSOA_2] dá prioridade ao pedido de alimentos provisórios.",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "dado_sensivel",
+      "mensagem": "O caso envolve criança e dados de renda: usar só os marcadores e não repetir dados do filho fora do processo.",
+      "gravidade": "baixa"
+    }
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "CASO INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "Os trechos foram copiados da base local do advocacia-aberta (captura de 2026-11-12 para CF, CC e CPC; 2026-10-18 para a Lei 5.478). A base é um snapshot e não confere a vigência de hoje: todas as afirmações ficam 'pendente' até o MCP 'leis'.",
+    "Lei 5.478, art. 4º: a base local traz 'As despachar o pedido'; o trecho foi copiado como está e a redação oficial não foi conferida.",
+    "CPC, art. 53: o caput na base traz 'Vide ADI nº 7055' e 'Vide ADI nº 6792'; não conferi se essas ações afetam o inciso I.",
+    "CC, art. 1.703: o texto fala em cônjuges 'separados judicialmente'; a aplicação ao divórcio fica para o advogado confirmar.",
+    "ECA, normas do CNJ e das corregedorias e leis estaduais e municipais de imposto não estão em docs/fontes.json: não viraram afirmação (ver o_que_pesquisar).",
+    "Nenhuma súmula, tema ou julgado foi usado: critérios de partilha de imóvel financiado e de valor da pensão dependem de jurisprudência não conferida.",
+    "Nenhum prazo foi calculado: não há prazo em curso nem audiência marcada.",
+    "O conflito de interesses não foi conferido (quem confere é o sistema).",
+    "O relato não informa separação de fato, violência, renda das partes, gastos do filho nem datas de aquisição dos bens; as conclusões dependem dessas respostas."
+  ]
+}

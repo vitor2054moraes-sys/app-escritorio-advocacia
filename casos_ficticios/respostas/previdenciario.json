@@ -1,0 +1,147 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-previdenciario",
+  "area": {
+    "codigo": "previdenciario",
+    "confianca": "alta",
+    "motivo": "Aposentadoria por idade negada pelo INSS por falta de carência. Pedido contra o INSS é previdenciário (desempate de docs/areas.json).",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "urgente",
+    "motivos": ["prazo_menor_5_dias"],
+    "prazo_mais_proximo": null,
+    "explicacao": "Urgente por dúvida sobre a data. O INSS negou em 30/10/2026, quase um mês antes do relato. O recurso administrativo tem prazo curto, fixado em norma do INSS que não está no catálogo nem na base local. A data da ciência não está no relato e a carta do INSS não foi entregue. Conferir hoje a data da ciência e o prazo, e calcular pela calculadora (data-base: a ciência da decisão). Se o prazo já tiver passado, o advogado avalia os outros caminhos (ver o_que_pesquisar)."
+  },
+  "resumo_dos_fatos": "[PESSOA_1] tem 61 anos na data do relato (28/11/2026); o relato usa o feminino ('autônoma'). De 1990 a 2010 trabalhou com carteira assinada. De 2010 a 2015 o relato não informa trabalho nem contribuição. De 2015 até hoje paga o INSS por carnê, como autônoma (contribuinte individual). Em 05/08/2026 pediu aposentadoria por idade no INSS. Em 30/10/2026 o INSS negou, dizendo que faltava carência. [PESSOA_1] acha que os carnês não foram contados. Entregou identidade, comprovante de residência e CNIS; não entregou a carta do INSS.",
+  "o_que_fazer": "Tratar como urgente. Primeiro, conferir hoje, na carta ou no Meu INSS, a data da ciência do indeferimento e o prazo do recurso administrativo, e calcular pela calculadora. Depois, cruzar o CNIS com a CTPS e os carnês para achar os meses que o INSS não contou. Pelo relato, só o período de 1990 a 2010 já passaria das 180 contribuições exigidas (A1), se for contínuo e estiver todo no CNIS. Então o problema pode estar também nos vínculos de emprego, e não só nos carnês. Nos carnês, ver se houve pagamento com atraso (A4) ou valor abaixo do mínimo (A5). Conferir também a idade: a Constituição fala em 62 anos para a mulher (A3) e a Lei 8.213 ainda diz 60 (A2). A regra de transição da EC 103/2019 não foi conferida. Se a idade não bastar, o pedido pode falhar mesmo com a carência corrigida; aí cabe estudar outras regras (o_que_pesquisar). Faltando dado no CNIS, pedir a retificação com prova documental (A6, A7). A escolha entre recurso, novo requerimento ou ação judicial é do advogado. Antes de ação com documento que não foi ao INSS, ver o Tema 1124 do STJ (o_que_pesquisar).",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Conferir hoje, na carta de indeferimento ou no Meu INSS, a data em que [PESSOA_1] tomou ciência da decisão e o prazo de recurso informado. Calcular a data-limite pela calculadora.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Prazo do recurso administrativo contra o indeferimento (norma do INSS fora do catálogo). Data-base: a ciência da decisão de 30/10/2026. Calcular pela calculadora. A forma de contagem deve ser confirmada na norma; na dúvida, contar em dias corridos, que é a mais curta.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": []
+    },
+    {
+      "ordem": 2,
+      "acao": "Pedir à cliente, com urgência, a carta de indeferimento do INSS e a cópia do processo administrativo (Meu INSS).",
+      "responsavel": "assistente",
+      "prazo": {
+        "descricao": "Junto com o passo 1: a carta mostra o motivo exato, a data da ciência e o prazo do recurso.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": []
+    },
+    {
+      "ordem": 3,
+      "acao": "Ler o CNIS entregue. Conferir: se o período de 1990 a 2010 aparece completo e com remunerações; se os carnês de 2015 em diante aparecem; em cada carnê, a data do pagamento (em dia ou com atraso), o código e o valor; e o intervalo de 2010 a 2015. Contar as competências que valem para a carência.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A1", "A4", "A5", "A6", "A8"]
+    },
+    {
+      "ordem": 4,
+      "acao": "Conferir a idade exigida para a mulher na data do pedido (05/08/2026): pesquisar a regra de transição da EC 103/2019 (o_que_pesquisar) e ver a data de nascimento no documento de identidade já entregue.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A2", "A3"]
+    },
+    {
+      "ordem": 5,
+      "acao": "Pedir à cliente todas as carteiras de trabalho de 1990 a 2010, os carnês ou guias pagos desde 2015 e outros documentos da época (holerites, termos de rescisão), para provar os períodos que faltarem no CNIS.",
+      "responsavel": "assistente",
+      "prazo": null,
+      "fundamentos": ["A6", "A7"]
+    },
+    {
+      "ordem": 6,
+      "acao": "Se houver vínculo ou recolhimento faltando ou errado no CNIS, preparar o pedido de inclusão ou retificação com os documentos, no recurso ou em novo requerimento.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A6", "A7"]
+    },
+    {
+      "ordem": 7,
+      "acao": "Com o quadro completo, decidir o caminho: recurso administrativo (se ainda no prazo), novo requerimento ou ação judicial. Se a idade não bastar, estudar as regras de transição por tempo de contribuição, considerando em que plano os carnês foram pagos. Ver o_que_pesquisar (Tema 350 do STF; Temas 1124 e 995 do STJ).",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A3", "A9", "A10"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificação. Também mostra a data de nascimento, que define a regra de idade aplicável."},
+    {"codigo": "comprovante_residencia", "situacao": "entregue", "por_que": "Competência (foro) e qualificação."},
+    {"codigo": "cnis", "situacao": "entregue", "por_que": "Mostra os vínculos e as contribuições que o INSS considerou; é a base para achar os meses não contados. O conteúdo não veio no caso: conferir."},
+    {"codigo": "decisao_inss", "situacao": "faltando_recomendado", "por_que": "Prioridade: motivo exato do indeferimento, contagem feita pelo INSS e data da ciência (prazo do recurso e decadência)."},
+    {"codigo": "ctps", "situacao": "faltando_recomendado", "por_que": "Prova dos vínculos de 1990 a 2010 que faltarem ou estiverem incompletos no CNIS."},
+    {"codigo": "comprovantes_pagamento", "situacao": "faltando_recomendado", "por_que": "Código do catálogo geral (não está na lista da área): os carnês ou guias pagos desde 2015, com datas e valores. É o ponto que a cliente contesta."},
+    {"codigo": "copia_processo", "situacao": "faltando_recomendado", "por_que": "Cópia do processo administrativo do INSS (Meu INSS): o que foi apresentado e como o INSS contou. Importa para decidir entre ação e novo pedido (Tema 1124 do STJ, em o_que_pesquisar)."}
+  ],
+  "perguntas_ao_cliente": [
+    "Em que dia recebeu a resposta do INSS (carta, Meu INSS ou outro meio)? Já entrou com recurso?",
+    "O INSS deu algum outro motivo além da falta de carência? O pedido foi mesmo de aposentadoria por idade?",
+    "Trabalhou ou contribuiu para o INSS entre 2010 e 2015? Recebeu seguro-desemprego ou algum benefício nesse período?",
+    "Os carnês foram pagos todo mês e em dia? Algum mês foi pago atrasado, ou vários meses de uma vez? Qual código e valor aparecem nas guias?",
+    "Ainda tem as carteiras de trabalho de 1990 a 2010 e as guias pagas desde 2015?",
+    "Trabalhou com agentes insalubres (ruído, produtos químicos, agentes biológicos) entre 1990 e 2010?",
+    "Já trabalhou como professora ou em atividade rural?"
+  ],
+  "o_que_pesquisar": [
+    {"tema": "Regra de transição da aposentadoria por idade: idade exigida da mulher na data do pedido (05/08/2026)", "onde": "mcp_leis", "consulta_sugerida": "Emenda Constitucional 103/2019, art. 18 (número a conferir) — regra de transição da aposentadoria por idade no RGPS", "por_que": "Define se 61 anos bastam. A EC 103/2019 não está em docs/fontes.json nem na base local, e a CF (A3) e a Lei 8.213 (A2) trazem idades diferentes."},
+    {"tema": "Regras de transição por tempo de contribuição (caminho alternativo se a idade não bastar)", "onde": "mcp_leis", "consulta_sugerida": "Emenda Constitucional 103/2019, arts. 15, 16, 17 e 20 (números a conferir) — regras de transição da aposentadoria por tempo de contribuição no RGPS", "por_que": "Pelo relato, há cerca de 20 anos com carteira e cerca de 11 como autônoma, se tudo for contado. A EC 103/2019 não está no catálogo."},
+    {"tema": "Prazo e forma do recurso administrativo contra o indeferimento do INSS", "onde": "mcp_leis", "consulta_sugerida": "Decreto 3.048/1999 — recurso ao Conselho de Recursos da Previdência Social (prazo)", "por_que": "Define a urgência do caso. O decreto não está no catálogo nem na base local."},
+    {"tema": "Perda da qualidade de segurado na aposentadoria por idade", "onde": "mcp_leis", "consulta_sugerida": "Lei 10.666/2003, art. 3º, § 1º", "por_que": "Diz se o intervalo de 2010 a 2015 atrapalha o uso das contribuições anteriores. Está na base local (lei_l10666.json), mas não em docs/fontes.json: não virou afirmação."},
+    {"tema": "Alíquota, plano simplificado e complementação do contribuinte individual", "onde": "mcp_leis", "consulta_sugerida": "Lei 8.212/1991, art. 21, §§ 2º e 3º", "por_que": "O art. 55, § 4º, da Lei 8.213 remete a esse artigo (A10). A Lei 8.212/1991 não está no catálogo."},
+    {"tema": "Prévio requerimento administrativo e esgotamento da via administrativa", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 350 do STF (RE 631.240)", "por_que": "Achado na base local (temas_rg_stf.json), mas fora de docs/fontes.json. Ajuda a decidir se dá para ir à Justiça sem esperar o recurso administrativo."},
+    {"tema": "Documento novo levado só à Justiça e interesse de agir", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 1124 do STJ", "por_que": "Achado na base local (flash_temas_stj.json), fora do catálogo. Se a CTPS e os carnês não foram apresentados ao INSS, pode ser preciso novo requerimento antes da ação."},
+    {"tema": "Reafirmação da DER (se a idade ou a carência se completarem depois do pedido)", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 995 do STJ", "por_que": "Achado na base local (flash_temas_stj.json), fora do catálogo. Importa se a cliente completar a idade exigida durante o processo."},
+    {"tema": "Efeito da ADI 6096 sobre a decadência do ato de indeferimento", "onde": "outro", "consulta_sugerida": "STF, ADI 6096 — art. 103 da Lei 8.213/1991", "por_que": "O texto do art. 103 na base local traz '(Vide ADIN 6096)'; o efeito dessa ação não foi conferido (A9)."}
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "A aposentadoria por idade exige carência de 180 contribuições mensais.", "fonte_id": "lei_8213", "artigo": "art. 25, II", "trecho_citado": "II - aposentadoria por idade, aposentadoria por tempo de serviço e aposentadoria especial: 180 contribuições mensais.", "verificacao": "pendente"},
+    {"id": "A2", "texto": "A Lei 8.213 prevê a aposentadoria por idade para quem cumpre a carência e completa 65 anos, se homem, e 60, se mulher.", "fonte_id": "lei_8213", "artigo": "art. 48, caput", "trecho_citado": "A aposentadoria por idade será devida ao segurado que, cumprida a carência exigida nesta Lei, completar 65 (sessenta e cinco) anos de idade, se homem, e 60 (sessenta), se mulher.", "verificacao": "pendente"},
+    {"id": "A3", "texto": "Na Constituição (redação da EC 103/2019), a aposentadoria no RGPS observa 65 anos de idade, se homem, e 62, se mulher, com tempo mínimo de contribuição.", "fonte_id": "cf", "artigo": "art. 201, § 7º, I", "trecho_citado": "I - 65 (sessenta e cinco) anos de idade, se homem, e 62 (sessenta e dois) anos de idade, se mulher, observado tempo mínimo de contribuição;", "verificacao": "pendente"},
+    {"id": "A4", "texto": "Para o contribuinte individual, a carência conta a partir do primeiro pagamento feito sem atraso; contribuições pagas com atraso, referentes a competências anteriores, não contam para a carência.", "fonte_id": "lei_8213", "artigo": "art. 27, II", "trecho_citado": "II - realizadas a contar da data de efetivo pagamento da primeira contribuição sem atraso, não sendo consideradas para este fim as contribuições recolhidas com atraso referentes a competências anteriores, no caso dos segurados contribuinte individual, especial e facultativo", "verificacao": "pendente"},
+    {"id": "A5", "texto": "Só é reconhecida como tempo de contribuição ao RGPS a competência paga em valor igual ou maior que a contribuição mínima mensal da categoria, assegurado o agrupamento de contribuições.", "fonte_id": "cf", "artigo": "art. 195, § 14", "trecho_citado": "O segurado somente terá reconhecida como tempo de contribuição ao Regime Geral de Previdência Social a competência cuja contribuição seja igual ou superior à contribuição mínima mensal exigida para sua categoria, assegurado o agrupamento de contribuições.", "verificacao": "pendente"},
+    {"id": "A6", "texto": "O INSS usa o CNIS para comprovar filiação, tempo de contribuição e relação de emprego. O segurado pode pedir, a qualquer momento, a inclusão, exclusão ou retificação de dados do CNIS, com documentos que comprovem a divergência.", "fonte_id": "lei_8213", "artigo": "art. 29-A, caput e § 2º", "trecho_citado": "O segurado poderá solicitar, a qualquer momento, a inclusão, exclusão ou retificação de informações constantes do CNIS, com a apresentação de documentos comprobatórios dos dados divergentes, conforme critérios definidos pelo INSS.", "verificacao": "pendente"},
+    {"id": "A7", "texto": "A comprovação de tempo de serviço, inclusive por justificativa administrativa ou judicial, exige início de prova material contemporânea dos fatos; prova só testemunhal não basta, salvo força maior ou caso fortuito.", "fonte_id": "lei_8213", "artigo": "art. 55, § 3º", "trecho_citado": "só produzirá efeito quando for baseada em início de prova material contemporânea dos fatos, não admitida a prova exclusivamente testemunhal, exceto na ocorrência de motivo de força maior ou caso fortuito", "verificacao": "pendente"},
+    {"id": "A8", "texto": "A qualidade de segurado se mantém até 12 meses após o fim das contribuições de quem deixa de exercer atividade remunerada; o prazo vai a até 24 meses para quem já pagou mais de 120 contribuições mensais sem interrupção que cause a perda da qualidade.", "fonte_id": "lei_8213", "artigo": "art. 15, II e § 1º", "trecho_citado": "II - até 12 (doze) meses após a cessação das contribuições, o segurado que deixar de exercer atividade remunerada abrangida pela Previdência Social ou estiver suspenso ou licenciado sem remuneração;", "verificacao": "pendente"},
+    {"id": "A9", "texto": "O prazo de decadência para pedir a revisão do ato de indeferimento é de 10 anos, contado do dia em que o segurado toma conhecimento da decisão de indeferimento no âmbito administrativo.", "fonte_id": "lei_8213", "artigo": "art. 103, caput e II", "trecho_citado": "O prazo de decadência do direito ou da ação do segurado ou beneficiário para a revisão do ato de concessão, indeferimento, cancelamento ou cessação de benefício e do ato de deferimento, indeferimento ou não concessão de revisão de benefício é de 10 (dez) anos, contado:", "verificacao": "pendente"},
+    {"id": "A10", "texto": "Não conta como tempo de contribuição, para o benefício da subseção em que está o art. 55, o período em que o contribuinte individual pagou na forma do § 2º do art. 21 da Lei 8.212/1991, salvo se complementou as contribuições. A base local não informa a subseção: conferir a que benefício se aplica.", "fonte_id": "lei_8213", "artigo": "art. 55, § 4º", "trecho_citado": "Não será computado como tempo de contribuição, para efeito de concessão do benefício de que trata esta subseção, o período em que o segurado contribuinte individual ou facultativo tiver contribuído na forma do § 2º do art. 21 da Lei nº 8.212, de 24 de julho de 1991, salvo se tiver complementado as contribuições", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "Idade: com 61 anos, a cliente pode não ter a idade exigida para a mulher. A CF fala em 62 anos, e a regra de transição não foi conferida. O pedido pode falhar mesmo com a carência corrigida.", "gravidade": "alta", "fundamentos": ["A2", "A3"]},
+    {"descricao": "Carnês pagos com atraso, sobretudo antes do primeiro pagamento em dia, podem não contar para a carência.", "gravidade": "alta", "fundamentos": ["A4"]},
+    {"descricao": "Carnês pagos abaixo da contribuição mínima da categoria não são reconhecidos como tempo de contribuição, salvo agrupamento.", "gravidade": "media", "fundamentos": ["A5"]},
+    {"descricao": "Vínculos de 1990 a 2010 ausentes ou incompletos no CNIS precisam de prova documental da época; prova só por testemunhas não basta.", "gravidade": "media", "fundamentos": ["A6", "A7"]},
+    {"descricao": "O intervalo de 2010 a 2015 sem contribuição informada pode ter levado à perda da qualidade de segurado. O efeito disso na aposentadoria por idade depende de lei fora do catálogo (Lei 10.666/2003).", "gravidade": "media", "fundamentos": ["A8"]},
+    {"descricao": "Se o caminho for uma regra por tempo de contribuição, carnês pagos na forma do § 2º do art. 21 da Lei 8.212/1991 podem não contar sem complementação.", "gravidade": "media", "fundamentos": ["A10"]},
+    {"descricao": "Perder o prazo do recurso administrativo fecha essa via e obriga a buscar outro caminho (novo requerimento ou ação), com possível atraso.", "gravidade": "media", "fundamentos": []}
+  ],
+  "alertas": [
+    {"tipo": "prazo", "mensagem": "O prazo do recurso administrativo pode estar vencendo agora (decisão de 30/10/2026). A norma do prazo está fora do catálogo e a data da ciência não foi informada. Conferir hoje e calcular pela calculadora.", "gravidade": "alta"},
+    {"tipo": "documento", "mensagem": "Falta a carta de indeferimento do INSS. Sem ela não se sabe o motivo exato, a contagem feita pelo INSS nem a data da ciência.", "gravidade": "alta"},
+    {"tipo": "prescricao_decadencia", "mensagem": "Decadência de 10 anos para rever o indeferimento, contada da ciência da decisão (A9). Não é urgente, mas a calculadora deve registrar a data. O texto da base traz '(Vide ADIN 6096)', não conferido.", "gravidade": "baixa"},
+    {"tipo": "fonte_pendente", "mensagem": "A1 a A10 foram conferidas só na base local (snapshot) e seguem pendentes até o MCP 'leis'. EC 103/2019, Lei 10.666/2003, Lei 8.212/1991, Decreto 3.048/1999 e os Temas 350/STF, 1124/STJ e 995/STJ estão fora do catálogo e não viraram afirmação.", "gravidade": "media"}
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "O conteúdo do CNIS entregue não veio no caso: não conferi vínculos, competências, códigos nem datas de pagamento. A contagem da carência depende dele.",
+    "Sem a carta do INSS, não sei o motivo exato do indeferimento, a contagem feita pelo INSS nem a data da ciência.",
+    "Os trechos foram copiados da base local do advocacia-aberta (Lei 8.213 e CF gerados em 12/11/2026). A base é um snapshot e não confere a vigência de hoje: todas as afirmações ficam 'pendente' até o MCP 'leis'.",
+    "O art. 48 da Lei 8.213 na base ainda diz 60 anos para a mulher, e o art. 201, § 7º, I, da CF diz 62. A regra de transição da EC 103/2019 não está na base local nem no catálogo: não conferi qual idade valia na data do pedido.",
+    "O texto do art. 103 na base traz '(Vide ADIN 6096)'; não conferi o efeito dessa ação sobre a decadência do indeferimento.",
+    "Fora do catálogo (não viraram afirmação; estão em o_que_pesquisar): EC 103/2019, Lei 10.666/2003, Lei 8.212/1991, Decreto 3.048/1999, Tema 350 do STF e Temas 1124 e 995 do STJ. Os três temas e a Lei 10.666/2003 existem na base local; o Decreto 3.048/1999 e a EC 103/2019, não.",
+    "A base local não informa a subseção do art. 55 da Lei 8.213; o alcance do § 4º (A10) precisa ser conferido.",
+    "O sexo da cliente foi deduzido da palavra 'autônoma' no relato; conferir no documento de identidade.",
+    "Nenhum prazo foi calculado: ficam para a calculadora do sistema."
+  ]
+}

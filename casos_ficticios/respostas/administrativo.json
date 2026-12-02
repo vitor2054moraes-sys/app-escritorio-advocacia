@@ -1,0 +1,143 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-administrativo",
+  "area": {
+    "codigo": "administrativo",
+    "confianca": "alta",
+    "motivo": "Empresa desclassificada em pregão eletrônico de prefeitura: é ato do poder público em licitação, que a área administrativo cobre. Não há cobrança de tributo (o desempate com tributário não se aplica).",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "urgente",
+    "motivos": ["prazo_menor_5_dias"],
+    "prazo_mais_proximo": null,
+    "explicacao": "O recurso contra o resultado do pregão tem prazo de 3 dias úteis, contado da intimação ou da lavratura da ata (Lei 14.133, art. 165, I, e § 1º, I). A desclassificação foi em 26/11/2026 e a ata foi publicada em 27/11/2026: com qualquer das duas datas-base, o prazo vence em menos de 5 dias úteis a partir de hoje (28/11/2026). Há dúvida sobre a data-base (sessão, lavratura da ata ou publicação): por cautela, usar a mais antiga até a conferência. A data-limite sai da calculadora de prazos (só dias com expediente na prefeitura, art. 183, III), não foi estimada aqui. Atenção: a intenção de recorrer precisava ser manifestada imediatamente, na sessão (art. 165, § 1º, I) — confirmar hoje se foi."
+  },
+  "resumo_dos_fatos": "[EMPRESA_1] participou do pregão eletrônico [PROCESSO_1] da prefeitura de [MUNICIPIO_1]. Em 26/11/2026, foi desclassificada sob o motivo de que um atestado técnico estaria vencido. O cliente afirma que o atestado é válido. A ata foi publicada em 27/11/2026. O relato não informa: se a empresa manifestou a intenção de recorrer na sessão; em que data a ata foi lavrada; como a empresa foi intimada; o que o edital exige sobre o atestado; se a decisão foi de desclassificação da proposta ou de inabilitação; e se o certame já foi adjudicado ou homologado a outra empresa.",
+  "o_que_fazer": "Tratar como URGENTE. Hoje: (1) confirmar no sistema do pregão se [EMPRESA_1] registrou a intenção de recorrer na sessão e em que data a ata foi lavrada; (2) pedir vista dos autos e obter o edital, a ata e a decisão; (3) protocolar as razões do recurso administrativo dentro dos 3 dias úteis do art. 165, I, da Lei 14.133, com a data-limite da calculadora e a data-base mais antiga até a conferência. Nas razões, sustentar a validade do atestado e examinar, diante do edital: a vedação de limitações de tempo nos atestados (art. 67, § 2º), a diligência e o saneamento de falhas na habilitação (art. 64, II e § 1º), o contraditório e a ampla defesa (CF, art. 5º, LV) e os princípios do art. 37 da CF. Se a intenção de recorrer não foi manifestada (risco de preclusão) ou o recurso for negado, avaliar a representação ao tribunal de contas (art. 170, § 4º) e o mandado de segurança (Lei 12.016/2009, fora do catálogo de fontes: pesquisar antes de usar). O resultado depende do edital e do conteúdo do atestado, que ainda não foram lidos.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Confirmar no sistema do pregão (ata e registro da sessão) se [EMPRESA_1] manifestou a intenção de recorrer logo após a decisão, e em que data a ata de habilitação ou de julgamento foi lavrada e divulgada.",
+      "responsavel": "advogado",
+      "prazo": {"descricao": "Hoje, antes do fim do prazo do recurso (3 dias úteis da intimação ou da lavratura da ata). Calcular pela calculadora. Dias úteis da Lei 14.133 (art. 183, III: só dias com expediente na prefeitura); o modelo não tem regra própria e 'cpc_dias_uteis' é a opção mais próxima.", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": ["A2", "A6"]
+    },
+    {
+      "ordem": 2,
+      "acao": "Lançar o prazo na calculadora de prazos com a data-base mais antiga (26/11/2026) até a conferência da data de lavratura e de intimação; contar só dias com expediente na prefeitura e conferir feriados e pontos facultativos estaduais e municipais, que a BrasilAPI não traz.",
+      "responsavel": "assistente",
+      "prazo": {"descricao": "Imediato: a data-limite do recurso sai da calculadora (dias úteis com expediente no órgão, Lei 14.133, art. 183).", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": ["A2", "A6", "A10", "A11", "A12"]
+    },
+    {
+      "ordem": 3,
+      "acao": "Pedir vista dos autos da licitação e copiar o edital, a ata, a decisão sobre o atestado e os documentos de habilitação.",
+      "responsavel": "advogado",
+      "prazo": {"descricao": "Dentro do prazo do recurso (3 dias úteis) — calcular pela calculadora.", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": ["A8", "A18"]
+    },
+    {
+      "ordem": 4,
+      "acao": "Pedir ao cliente: o atestado técnico apresentado no pregão, o edital completo, os prints ou registros do chat da sessão e a informação de quem emitiu o atestado, em que data e se há data de validade nele.",
+      "responsavel": "cliente",
+      "prazo": {"descricao": "Hoje: as razões do recurso dependem desses documentos (prazo de 3 dias úteis — calcular pela calculadora).", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": []
+    },
+    {
+      "ordem": 5,
+      "acao": "Redigir e protocolar as razões do recurso, dirigidas à autoridade que proferiu a decisão (identificar pela ata), pedindo a reconsideração ou o envio à autoridade superior. Pontos: validade do atestado; cabimento contra desclassificação da proposta ou inabilitação; vedação de limitações de tempo nos atestados; diligência para atualizar documento e saneamento de falhas; contraditório e ampla defesa; princípios da administração. Registrar o efeito suspensivo do recurso.",
+      "responsavel": "advogado",
+      "prazo": {"descricao": "Até o fim do prazo do recurso: 3 dias úteis da intimação ou da lavratura da ata (Lei 14.133, art. 165, I, e § 1º, I) — calcular pela calculadora.", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": ["A1", "A2", "A3", "A4", "A5", "A7", "A9", "A13", "A14", "A15", "A17", "A18", "A19"]
+    },
+    {
+      "ordem": 6,
+      "acao": "Acompanhar as contrarrazões de outros licitantes e a decisão: reconsideração pela autoridade do ato em 3 dias úteis ou envio à autoridade superior, que decide em até 10 dias úteis do recebimento dos autos.",
+      "responsavel": "advogado",
+      "prazo": {"descricao": "Prazos da Administração (art. 165, § 2º), contados do protocolo — calcular pela calculadora.", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": ["A7"]
+    },
+    {
+      "ordem": 7,
+      "acao": "Se a intenção de recorrer não foi manifestada ou se o recurso for negado: avaliar com o advogado responsável a representação ao tribunal de contas competente e o mandado de segurança (Lei 12.016/2009, fora do catálogo: prazo e requisitos a confirmar, ver o_que_pesquisar).",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A16"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificação de quem fala pela empresa (obrigatório da área)."},
+    {"codigo": "comprovante_residencia", "situacao": "entregue", "por_que": "Qualificação (obrigatório da área)."},
+    {"codigo": "ato_administrativo", "situacao": "entregue", "por_que": "Base do recurso e da data-base do prazo. Confirmar qual foi entregue: a ata da sessão, a decisão de desclassificação ou o edital — os três são necessários."},
+    {"codigo": "documentos_pj", "situacao": "entregue", "por_que": "Mostra quem representa [EMPRESA_1] para outorgar a procuração e assinar o recurso."},
+    {"codigo": "comunicacoes", "situacao": "faltando_recomendado", "por_que": "Prints e registros do chat da sessão do pregão: provam se a intenção de recorrer foi manifestada na hora e quando a empresa foi intimada."},
+    {"codigo": "contrato_objeto", "situacao": "faltando_recomendado", "por_que": "A proposta e os documentos de habilitação enviados, inclusive o atestado técnico (o catálogo não tem código próprio para atestado): é a prova central de que o atestado é válido."},
+    {"codigo": "copia_processo", "situacao": "faltando_recomendado", "por_que": "Cópia dos autos da licitação, obtida na vista, para conferir a fundamentação da decisão e o que o edital exige."}
+  ],
+  "perguntas_ao_cliente": [
+    "Na sessão do pregão, a empresa registrou a intenção de recorrer logo depois da decisão? Tem o print ou o registro do sistema?",
+    "Em que data e hora a ata foi lavrada (encerrada no sistema)? A empresa foi avisada da decisão na própria sessão, por e-mail ou só pela publicação de 27/11/2026?",
+    "A decisão foi de desclassificação da proposta ou de inabilitação na fase de habilitação? O que a ata diz, exatamente, sobre o atestado?",
+    "O que o edital exige do atestado técnico (data de emissão, validade, quantidades)? Pode enviar o edital completo?",
+    "Quem emitiu o atestado, em que data, e ele traz alguma data de validade?",
+    "O pregão já foi adjudicado ou homologado a outra empresa? Já há contrato assinado?",
+    "A empresa já apresentou algum recurso, pedido de reconsideração ou impugnação nesta licitação?",
+    "O edital diz qual lei e qual regulamento municipal regem o pregão?"
+  ],
+  "o_que_pesquisar": [
+    {"tema": "Vigência da redação dos arts. 1º, 62, 64, 67, 165, 168, 170 e 183 da Lei 14.133/2021", "onde": "mcp_leis", "consulta_sugerida": "urn:lex:br:federal:lei:2021-04-01;14133 — arts. 1º, 62, 64, 67, 165, 168, 170 e 183", "por_que": "A base local é um snapshot gerado em 12/11/2026; o verificador precisa conferir a vigência de hoje."},
+    {"tema": "Vigência da CF, art. 5º, LV, e art. 37, caput", "onde": "mcp_leis", "consulta_sugerida": "urn:lex:br:federal:constituicao:1988-10-05;1988 — art. 5º, LV; art. 37", "por_que": "Conferir a redação vigente das afirmações A17 e A18."},
+    {"tema": "Mandado de segurança contra a desclassificação: prazo de 120 dias e requisitos", "onde": "mcp_leis", "consulta_sugerida": "Lei 12.016/2009, art. 23", "por_que": "Via alternativa se o recurso não couber ou for negado. A lei NÃO está em docs/fontes.json, por isso não virou afirmação; a base local traz o art. 23 com a nota 'Vide ADIN 4296', que também precisa ser conferida."},
+    {"tema": "Termo inicial do prazo: lavratura da ata x publicação na internet", "onde": "base_advocacia_aberta", "consulta_sugerida": "termo inicial prazo recurso licitação lavratura da ata Lei 14.133 art. 165 § 1º art. 183 § 1º", "por_que": "Define a data-base do prazo (26/11 ou 27/11/2026); até a resposta, usar a data mais antiga."},
+    {"tema": "Exigência de validade ou de data de emissão em atestado de capacidade técnica", "onde": "base_advocacia_aberta", "consulta_sugerida": "atestado de capacidade técnica validade limitação de tempo Lei 14.133 art. 67 § 2º", "por_que": "Reforçar as razões do recurso com súmula ou tema achado na base, nunca de memória."},
+    {"tema": "Regulamento municipal do pregão e calendário de expediente da prefeitura", "onde": "outro", "consulta_sugerida": "decreto municipal que regulamenta a Lei 14.133 e o pregão eletrônico; feriados e pontos facultativos municipais de novembro e dezembro de 2026", "por_que": "O art. 183, III, conta só dias com expediente no órgão, e o regulamento local pode trazer regras próprias de recurso."}
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "A Lei 14.133/2021 traz normas gerais de licitação e contratação também para a administração dos Municípios.", "fonte_id": "lei_14133", "artigo": "art. 1º, caput", "trecho_citado": "Art. 1º Esta Lei estabelece normas gerais de licitação e contratação para as Administrações Públicas diretas, autárquicas e fundacionais da União, dos Estados, do Distrito Federal e dos Municípios", "verificacao": "pendente"},
+    {"id": "A2", "texto": "Contra os atos da licitação listados na lei cabe recurso no prazo de 3 dias úteis, contado da intimação ou da lavratura da ata.", "fonte_id": "lei_14133", "artigo": "art. 165, I", "trecho_citado": "I - recurso, no prazo de 3 (três) dias úteis, contado da data de intimação ou de lavratura da ata, em face de:", "verificacao": "pendente"},
+    {"id": "A3", "texto": "O recurso cabe contra o ato de habilitação ou de inabilitação de licitante.", "fonte_id": "lei_14133", "artigo": "art. 165, I, c", "trecho_citado": "c) ato de habilitação ou inabilitação de licitante;", "verificacao": "pendente"},
+    {"id": "A4", "texto": "O recurso também cabe contra o julgamento das propostas (se a ata tratou o caso como desclassificação da proposta).", "fonte_id": "lei_14133", "artigo": "art. 165, I, b", "trecho_citado": "b) julgamento das propostas;", "verificacao": "pendente"},
+    {"id": "A5", "texto": "A habilitação é a fase que verifica os documentos que demonstram a capacidade do licitante; ela inclui a habilitação técnica.", "fonte_id": "lei_14133", "artigo": "art. 62, caput e II", "trecho_citado": "Art. 62. A habilitação é a fase da licitação em que se verifica o conjunto de informações e documentos necessários e suficientes para demonstrar a capacidade do licitante de realizar o objeto da licitação, dividindo-se em:", "verificacao": "pendente"},
+    {"id": "A6", "texto": "No recurso contra o julgamento das propostas ou contra a inabilitação, a intenção de recorrer deve ser manifestada imediatamente, sob pena de preclusão, e o prazo das razões começa na intimação ou na lavratura da ata.", "fonte_id": "lei_14133", "artigo": "art. 165, § 1º, I", "trecho_citado": "I - a intenção de recorrer deverá ser manifestada imediatamente, sob pena de preclusão, e o prazo para apresentação das razões recursais previsto no inciso I do caput deste artigo será iniciado na data de intimação ou de lavratura da ata de habilitação ou inabilitação", "verificacao": "pendente"},
+    {"id": "A7", "texto": "O recurso é dirigido à autoridade que proferiu a decisão; se ela não reconsiderar em 3 dias úteis, envia à autoridade superior, que decide em até 10 dias úteis do recebimento dos autos.", "fonte_id": "lei_14133", "artigo": "art. 165, § 2º", "trecho_citado": "será dirigido à autoridade que tiver editado o ato ou proferido a decisão recorrida, que, se não reconsiderar o ato ou a decisão no prazo de 3 (três) dias úteis, encaminhará o recurso com a sua motivação à autoridade superior, a qual deverá proferir sua decisão no prazo máximo de 10 (dez) dias úteis", "verificacao": "pendente"},
+    {"id": "A8", "texto": "O licitante tem direito de vista dos elementos indispensáveis à sua defesa.", "fonte_id": "lei_14133", "artigo": "art. 165, § 5º", "trecho_citado": "§ 5º Será assegurado ao licitante vista dos elementos indispensáveis à defesa de seus interesses.", "verificacao": "pendente"},
+    {"id": "A9", "texto": "O recurso tem efeito suspensivo sobre a decisão recorrida até a decisão final da autoridade competente.", "fonte_id": "lei_14133", "artigo": "art. 168, caput", "trecho_citado": "Art. 168. O recurso e o pedido de reconsideração terão efeito suspensivo do ato ou da decisão recorrida até que sobrevenha decisão final da autoridade competente.", "verificacao": "pendente"},
+    {"id": "A10", "texto": "Os prazos da Lei 14.133 excluem o dia do começo e incluem o dia do vencimento.", "fonte_id": "lei_14133", "artigo": "art. 183, caput", "trecho_citado": "Art. 183. Os prazos previstos nesta Lei serão contados com exclusão do dia do começo e inclusão do dia do vencimento", "verificacao": "pendente"},
+    {"id": "A11", "texto": "Nos prazos em dias úteis da Lei 14.133, contam só os dias com expediente administrativo no órgão (aqui, a prefeitura).", "fonte_id": "lei_14133", "artigo": "art. 183, III", "trecho_citado": "III - nos prazos expressos em dias úteis, serão computados somente os dias em que ocorrer expediente administrativo no órgão ou entidade competente.", "verificacao": "pendente"},
+    {"id": "A12", "texto": "Salvo disposição em contrário, o dia do começo do prazo é o primeiro dia útil seguinte ao da disponibilização da informação na internet — a relação com a regra da lavratura da ata (art. 165, § 1º, I) precisa ser conferida.", "fonte_id": "lei_14133", "artigo": "art. 183, § 1º, I", "trecho_citado": "I - o primeiro dia útil seguinte ao da disponibilização da informação na internet;", "verificacao": "pendente"},
+    {"id": "A13", "texto": "Depois da entrega dos documentos de habilitação, a lei admite, em diligência, a atualização de documento cuja validade tenha expirado após a data de recebimento das propostas.", "fonte_id": "lei_14133", "artigo": "art. 64, caput e II", "trecho_citado": "II - atualização de documentos cuja validade tenha expirado após a data de recebimento das propostas.", "verificacao": "pendente"},
+    {"id": "A14", "texto": "Na análise da habilitação, podem ser sanados erros ou falhas que não alterem a substância dos documentos nem sua validade jurídica.", "fonte_id": "lei_14133", "artigo": "art. 64, § 1º", "trecho_citado": "§ 1º Na análise dos documentos de habilitação, a comissão de licitação poderá sanar erros ou falhas que não alterem a substância dos documentos e sua validade jurídica", "verificacao": "pendente"},
+    {"id": "A15", "texto": "Na exigência de atestados técnicos, a lei veda limitações de tempo e de locais específicos — ponto a examinar diante do motivo 'atestado vencido' e do texto do edital.", "fonte_id": "lei_14133", "artigo": "art. 67, § 2º", "trecho_citado": "será admitida a exigência de atestados com quantidades mínimas de até 50% (cinquenta por cento) das parcelas de que trata o referido parágrafo, vedadas limitações de tempo e de locais específicos relativas aos atestados.", "verificacao": "pendente"},
+    {"id": "A16", "texto": "Qualquer licitante pode representar ao controle interno ou ao tribunal de contas competente contra irregularidades na aplicação da Lei 14.133.", "fonte_id": "lei_14133", "artigo": "art. 170, § 4º", "trecho_citado": "§ 4º Qualquer licitante, contratado ou pessoa física ou jurídica poderá representar aos órgãos de controle interno ou ao tribunal de contas competente contra irregularidades na aplicação desta Lei.", "verificacao": "pendente"},
+    {"id": "A17", "texto": "A administração pública, inclusive a dos Municípios, deve obedecer aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência.", "fonte_id": "cf", "artigo": "art. 37, caput", "trecho_citado": "Art. 37. A administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência", "verificacao": "pendente"},
+    {"id": "A18", "texto": "No processo administrativo, são assegurados o contraditório e a ampla defesa, com os meios e recursos a ela inerentes.", "fonte_id": "cf", "artigo": "art. 5º, LV", "trecho_citado": "LV - aos litigantes, em processo judicial ou administrativo, e aos acusados em geral são assegurados o contraditório e ampla defesa, com os meios e recursos a ela inerentes;", "verificacao": "pendente"},
+    {"id": "A19", "texto": "Atestados que demonstrem capacidade operacional em serviços similares estão entre os documentos de qualificação técnica; por isso a recusa do atestado pode ser ato de inabilitação (alínea c do art. 165, I), a confirmar pela ata.", "fonte_id": "lei_14133", "artigo": "art. 67, caput e II", "trecho_citado": "II - certidões ou atestados, regularmente emitidos pelo conselho profissional competente, quando for o caso, que demonstrem capacidade operacional na execução de serviços similares de complexidade tecnológica e operacional equivalente ou superior", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "Perder o prazo de 3 dias úteis do recurso: a data-base é incerta (26/11 ou 27/11/2026) e só contam dias com expediente na prefeitura.", "gravidade": "alta", "fundamentos": ["A2", "A6", "A10", "A11", "A12"]},
+    {"descricao": "Preclusão: se a intenção de recorrer não foi manifestada imediatamente na sessão, o recurso pode não ser conhecido, e restam só vias externas (tribunal de contas, via judicial).", "gravidade": "alta", "fundamentos": ["A6", "A16"]},
+    {"descricao": "Prova: se o edital exigir uma data de emissão ou validade que o atestado de fato não cumpre, o argumento de que o atestado é válido perde força. O edital e o atestado ainda não foram lidos.", "gravidade": "media", "fundamentos": ["A13", "A15"]},
+    {"descricao": "O certame pode seguir para adjudicação, homologação e contrato com outro licitante; o efeito suspensivo depende de o recurso ser interposto.", "gravidade": "media", "fundamentos": ["A9"]},
+    {"descricao": "Se a via administrativa falhar, a via judicial (mandado de segurança) tem custo e prazo próprios, fora do catálogo de fontes e ainda não conferidos.", "gravidade": "media", "fundamentos": []}
+  ],
+  "alertas": [
+    {"tipo": "prazo", "mensagem": "URGENTE: as razões do recurso vencem em 3 dias úteis da intimação ou da lavratura da ata (Lei 14.133, art. 165). Data-limite pela calculadora; até a conferência, usar a data-base mais antiga (26/11/2026).", "gravidade": "alta"},
+    {"tipo": "prazo", "mensagem": "Só contam dias com expediente na prefeitura (art. 183, III). A BrasilAPI traz só feriados nacionais: conferir feriados e pontos facultativos estaduais e municipais de [MUNICIPIO_1].", "gravidade": "alta"},
+    {"tipo": "documento", "mensagem": "Faltam o atestado técnico, o edital completo e os registros da sessão: sem eles não dá para fundamentar a validade do atestado nem confirmar a intenção de recorrer.", "gravidade": "media"},
+    {"tipo": "fonte_pendente", "mensagem": "A1 a A19 foram conferidas só na base local (snapshot de 12/11/2026); a vigência ainda não foi verificada no MCP 'leis'.", "gravidade": "media"},
+    {"tipo": "outro", "mensagem": "Mandado de segurança: a Lei 12.016/2009 não está em docs/fontes.json e não foi usada como fundamento; ver o_que_pesquisar.", "gravidade": "baixa"}
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "Os textos foram conferidos só na base local do advocacia-aberta (lei_llc.json e lei_cf.json, gerados em 12/11/2026). A vigência de hoje não foi verificada no MCP 'leis': todas as afirmações estão 'pendente'.",
+    "A data-limite não foi calculada: cabe à calculadora de prazos, com dias úteis de expediente no órgão (Lei 14.133, art. 183, III). O modelo de resposta não tem regra de prazo própria para a Lei 14.133; usei 'cpc_dias_uteis' como a opção mais próxima, mas este prazo não é regido pelo CPC.",
+    "Supus que o pregão é regido pela Lei 14.133/2021. Não li o edital nem o regulamento municipal, que podem trazer regras próprias de recurso e de atestado.",
+    "Não li o atestado, a ata nem a decisão: não dá para dizer se o atestado é válido nem se a decisão foi de desclassificação da proposta ou de inabilitação.",
+    "Mandado de segurança (Lei 12.016/2009) e entendimentos de tribunal de contas ficaram fora das afirmações porque não estão no catálogo de fontes; ver o_que_pesquisar.",
+    "Não conferi conflito de interesses (se o município ou outro licitante é cliente do escritório): é o sistema que confere.",
+    "O documento recomendado da área 'ficha_funcional' é para servidor público e não se aplica a este caso, por isso não foi pedido."
+  ]
+}

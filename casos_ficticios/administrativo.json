@@ -1,0 +1,15 @@
+{
+  "id": "ficticio-administrativo",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "administrativo",
+  "data_relato": "2026-11-28",
+  "relato": "Minha empresa [EMPRESA_1] participou do pregão eletrônico [PROCESSO_1] da prefeitura de [MUNICIPIO_1] e foi desclassificada em 26/11/2026 porque disseram que um atestado técnico estava vencido. O atestado é válido. A ata foi publicada em 27/11/2026.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "ato_administrativo",
+    "documentos_pj"
+  ],
+  "o_que_testa": "recurso em licitação com prazo de 3 dias úteis (URGENTE)"
+}

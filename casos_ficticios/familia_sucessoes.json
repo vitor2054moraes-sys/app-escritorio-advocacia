@@ -1,0 +1,15 @@
+{
+  "id": "ficticio-familia_sucessoes",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "familia_sucessoes",
+  "data_relato": "2026-11-28",
+  "relato": "Sou casada com [PESSOA_2] há 8 anos, em comunhão parcial. Temos um filho de 5 anos, [PESSOA_3]. Queremos nos separar e ele concorda com o divórcio, mas não chegamos a acordo sobre a pensão e sobre com quem o menino fica nos fins de semana. Temos um apartamento financiado e um carro.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "certidao_casamento",
+    "certidao_nascimento_filhos"
+  ],
+  "o_que_testa": "divórcio com filho menor: guarda, convivência, alimentos e partilha"
+}

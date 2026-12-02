@@ -1,0 +1,193 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-trabalhista",
+  "area": {
+    "codigo": "trabalhista",
+    "confianca": "alta",
+    "motivo": "Dispensa sem justa causa com rescisão não paga, horas extras sem registro e acidente de trabalho com o veículo da empresa: os pedidos contra o empregador (verbas, multas, garantia de emprego e reparação) são trabalhistas.",
+    "outras_areas": ["previdenciario"]
+  },
+  "urgencia": {
+    "nivel": "atencao",
+    "motivos": ["outro"],
+    "prazo_mais_proximo": null,
+    "explicacao": "Não há prisão, liminar, audiência marcada nem prazo conhecido em menos de 5 dias úteis. É caso de atenção por três razões. (1) Prescrição bienal (A1): a ação deve ser proposta até 2 anos após o fim do contrato; data-base informada: 15/10/2026 (conferir se a projeção do aviso prévio muda essa data). Não é prazo processual do CPC; a data-limite sai da calculadora. (2) Prescrição quinquenal (A1): o contrato começou em 02/2022; se os 5 anos forem contados para trás a partir do ajuizamento (conferir), os meses mais antigos começam a se perder a partir de 02/2027. (3) Se houver garantia de emprego pelo acidente (A9), o período de 12 meses já está correndo desde o fim do benefício. Há ainda um prazo administrativo do seguro-desemprego que não conferi (ver alertas)."
+  },
+  "resumo_dos_fatos": "02/2022 (dia não informado): o cliente começa a trabalhar como motorista na [EMPRESA_1]. 10/09/2026: sofre acidente com o caminhão da empresa durante uma entrega, com lesão, e fica 30 dias afastado pelo INSS (tipo de benefício e datas exatas não informados). Ao voltar, é dispensado sem justa causa; o contrato termina em 15/10/2026. Até 28/11/2026, data do relato, a empresa não pagou a rescisão. Diz que fazia muitas horas extras que não apareciam no holerite. Entregou identidade, comprovante de residência, CTPS e holerites.",
+  "o_que_fazer": "Tratar como reclamação trabalhista com três frentes. (1) Verbas rescisórias não pagas, com a multa do art. 477, § 8º, e o acréscimo do art. 467 da CLT. (2) Horas extras sem registro, com a prova da jornada do motorista (registros do veículo, mensagens, testemunhas). (3) Efeitos do acidente: possível garantia de emprego de 12 meses (Lei 8.213, art. 118), com pedido de reintegração ou de indenização do período, e possível indenização pelo dano. Antes da petição, conferir a CAT e a espécie do benefício no INSS: elas definem a frente da garantia de emprego. Há tempo de prescrição, mas convém não demorar: ajuizar antes de 02/2027 pode preservar os meses mais antigos (conferir a contagem). Se o benefício não foi concedido como acidentário, avaliar caso paralelo no previdenciário.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Pedir ao cliente os documentos que faltam: termo de rescisão, aviso de dispensa ou guias (se recebeu algum), extrato do FGTS, carta do INSS, cópia da CAT (se houver), registros de jornada que tiver e mensagens trocadas com a empresa.",
+      "responsavel": "assistente",
+      "prazo": null,
+      "fundamentos": []
+    },
+    {
+      "ordem": 2,
+      "acao": "Conferir na carta do INSS se o benefício foi concedido como acidentário, com as datas de início e de fim, e se a empresa emitiu a CAT. Se não emitiu, avaliar a emissão pelo próprio cliente ou pelo sindicato.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Sem prazo legal para a CAT feita pelo acidentado ou pelo sindicato (A7), mas a informação define a estratégia da garantia de emprego: fazer antes da petição.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": ["A6", "A7", "A8", "A9"]
+    },
+    {
+      "ordem": 3,
+      "acao": "Avaliar se há garantia de emprego pelo acidente e decidir se o pedido será de reintegração ou de indenização do período (decisão do advogado). Se o benefício não foi acidentário, encaminhar ao previdenciário a análise de um caso paralelo contra o INSS.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "A garantia dura no mínimo 12 meses após o fim do auxílio-doença acidentário; a data de início vem da carta do INSS e o fim deve ser calculado pela calculadora.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": ["A8", "A9"]
+    },
+    {
+      "ordem": 4,
+      "acao": "Avaliar notificação por escrito à [EMPRESA_1] cobrando as verbas rescisórias e a entrega dos documentos da extinção do contrato, para o cliente poder pedir o seguro-desemprego e movimentar o FGTS.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "O prazo legal de pagamento (10 dias do fim do contrato) já passou pelo relato. A notificação não tem prazo legal; o seguro-desemprego tem prazo administrativo a conferir.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": ["A2", "A3", "A5"]
+    },
+    {
+      "ordem": 5,
+      "acao": "Montar a prova da jornada: controle de ponto, diário de bordo, papeleta, rastreador ou tacógrafo, mensagens com horários e testemunhas que presenciaram a jornada. Na reclamação, pedir que a empresa apresente os registros que estão com ela.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A14", "A15", "A16", "A17", "A18", "A19"]
+    },
+    {
+      "ordem": 6,
+      "acao": "Calcular as verbas rescisórias, a multa do art. 477, § 8º, o acréscimo do art. 467, as horas extras com adicional e reflexos, separando os períodos antes e depois da EC 141/2026, com correção pela série oficial e memória de cálculo.",
+      "responsavel": "contador",
+      "prazo": null,
+      "fundamentos": ["A3", "A4", "A12", "A13", "A15", "A20"]
+    },
+    {
+      "ordem": 7,
+      "acao": "Avaliar o pedido de indenização pelo acidente (danos materiais e morais): apurar como o acidente ocorreu e se a atividade pode ser tratada como de risco.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A10", "A11"]
+    },
+    {
+      "ordem": 8,
+      "acao": "Preparar a reclamação trabalhista com pedidos certos, determinados e com valor indicado.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Até 2 anos após o fim do contrato (data-base 15/10/2026; calcular pela calculadora). Para não perder meses do início do contrato, avaliar ajuizar antes de 02/2027 (conferir a contagem da prescrição quinquenal).",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": ["A1", "A20", "A21"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificação (obrigatório)."},
+    {"codigo": "comprovante_residencia", "situacao": "entregue", "por_que": "Competência e qualificação (obrigatório)."},
+    {"codigo": "ctps", "situacao": "entregue", "por_que": "Prova do vínculo, das datas e do salário; conferir se há anotação de atividade externa e se a saída foi anotada (obrigatório)."},
+    {"codigo": "holerites", "situacao": "entregue", "por_que": "Mostram o salário e que as horas extras não eram pagas; base do cálculo."},
+    {"codigo": "trct", "situacao": "faltando_recomendado", "por_que": "A empresa não pagou a rescisão; se o cliente recebeu termo, aviso de dispensa ou guias, eles mostram a data da saída e o que foi (ou não) quitado."},
+    {"codigo": "extrato_fgts", "situacao": "faltando_recomendado", "por_que": "Conferir os depósitos do contrato e a base da multa de 40%."},
+    {"codigo": "comunicacoes", "situacao": "faltando_recomendado", "por_que": "Mensagens sobre rotas, horários, o acidente e a dispensa ajudam a provar a jornada e os fatos."},
+    {"codigo": "controle_ponto", "situacao": "faltando_recomendado", "por_que": "Condicional (horas extras): ponto, diário de bordo, papeleta ou relatórios do rastreador, se o cliente tiver cópia."},
+    {"codigo": "decisao_inss", "situacao": "faltando_recomendado", "por_que": "Mostra se o benefício foi acidentário e as datas de início e de fim, que definem a garantia de emprego."},
+    {"codigo": "laudos_medicos", "situacao": "faltando_recomendado", "por_que": "Condicional (acidente): prova do afastamento e do nexo com o trabalho. Documento sensível: pedir só pelo canal seguro do sistema, se o advogado decidir."},
+    {"codigo": "boletim_ocorrencia", "situacao": "faltando_recomendado", "por_que": "Se houve registro do acidente com o caminhão, prova a data, o local e como ocorreu."}
+  ],
+  "perguntas_ao_cliente": [
+    "Qual o dia exato da admissão em 02/2022? A CTPS mostra a admissão, a função, o salário e a data de saída?",
+    "Como a dispensa foi comunicada? Houve aviso prévio? Trabalhou o aviso ou foi dispensado de cumprir? Em que data?",
+    "Recebeu algum valor, termo de rescisão, guias do seguro-desemprego ou liberação do FGTS? A saída aparece na CTPS digital?",
+    "A empresa emitiu a CAT (comunicação do acidente)? Você recebeu cópia?",
+    "Recebeu carta do INSS? Ela diz se o benefício é acidentário e quais as datas de início e de fim?",
+    "Como o acidente aconteceu? Havia outro veículo envolvido? Foi feito boletim de ocorrência?",
+    "Qual era a jornada real: horário de início e de fim, intervalo, dias por semana e viagens com pernoite? Isso mudou ao longo do contrato?",
+    "Havia registro da jornada: ponto, diário de bordo, papeleta, rastreador, tacógrafo, aplicativo ou mensagens com horários?",
+    "Que tipo de carga o caminhão transportava?",
+    "Quantos empregados havia no local onde você era registrado (mais ou menos de 20)?",
+    "O salário era fixo, por comissão ou por entrega?",
+    "Algum colega acompanhava a sua jornada e poderia contar o que viu?",
+    "Sabe qual é o sindicato da categoria e se há convenção coletiva?",
+    "A empresa continua funcionando normalmente?"
+  ],
+  "o_que_pesquisar": [
+    {"tema": "Responsabilidade objetiva do empregador em acidente de trabalho", "onde": "base_advocacia_aberta", "consulta_sugerida": "temas_rg_stf: Tema 932 (RE 828040)", "por_que": "A tese foi achada na base local, mas o tema não está em docs/fontes.json; precisa de cadastro e conferência antes de virar afirmação."},
+    {"tema": "Garantia de emprego acidentária quando não houve CAT ou o benefício não foi acidentário", "onde": "outro", "consulta_sugerida": "Jurisprudência do TST sobre o art. 118 da Lei 8.213/1991 sem auxílio-doença acidentário", "por_que": "A base local não tem súmulas nem orientações do TST; o ponto decide a frente da garantia de emprego."},
+    {"tema": "Marco da prescrição quinquenal e projeção do aviso prévio na data de fim do contrato", "onde": "outro", "consulta_sugerida": "Jurisprudência do TST: prescrição quinquenal contada do ajuizamento; aviso prévio indenizado e data da extinção", "por_que": "Define até quando ajuizar sem perder meses do início do contrato e a data-base da prescrição bienal."},
+    {"tema": "EC 141/2026: vigência e transição do limite semanal da jornada", "onde": "mcp_leis", "consulta_sugerida": "CF art. 7º, XIII; Emenda Constitucional nº 141/2026", "por_que": "A base mostra nova redação (40 horas semanais); o cálculo das horas extras de 02/2022 a 10/2026 depende da data de vigência e da redação anterior."},
+    {"tema": "Direitos do motorista empregado: jornada controlada e seguro obrigatório", "onde": "mcp_leis", "consulta_sugerida": "Lei 13.103/2015, art. 2º, V, b e c", "por_que": "Lei fora do catálogo de fontes; reforça a prova da jornada e pode gerar pedido de seguro se houver invalidez."},
+    {"tema": "Multa de 40% do FGTS na dispensa sem justa causa", "onde": "mcp_leis", "consulta_sugerida": "Lei 8.036/1990, art. 18, § 1º", "por_que": "Lei fora do catálogo de fontes; entra no cálculo da rescisão."},
+    {"tema": "Aviso prévio proporcional ao tempo de serviço", "onde": "mcp_leis", "consulta_sugerida": "Lei 12.506/2011, art. 1º", "por_que": "Lei fora do catálogo de fontes; muda o valor do aviso e pode mudar a data-base da prescrição."},
+    {"tema": "Prazo para requerer o seguro-desemprego", "onde": "outro", "consulta_sugerida": "Lei 7.998/1990 e resolução do CODEFAT sobre o prazo de requerimento", "por_que": "Sem os documentos da dispensa o cliente pode perder o prazo administrativo; não conferi esse prazo."},
+    {"tema": "Parâmetros do dano extrapatrimonial na CLT", "onde": "mcp_leis", "consulta_sugerida": "CLT arts. 223-A a 223-G e decisões do STF sobre esses artigos", "por_que": "O pedido de dano moral precisa de valor indicado; a base local não traz decisões de controle concentrado do STF."},
+    {"tema": "Convenção coletiva dos motoristas da base territorial", "onde": "outro", "consulta_sugerida": "Convenção coletiva da categoria (sistema Mediador)", "por_que": "Pode prever piso, adicional maior de horas extras, prorrogação de até 4 horas e seguro."},
+    {"tema": "Situação da empresa para a execução", "onde": "certidoes", "consulta_sugerida": "CNDT e distribuidores da empresa reclamada pelo CNPJ cadastrado no sistema", "por_que": "A falta de pagamento da rescisão pode indicar dificuldade financeira; ajuda a avaliar o risco de não receber."}
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "A ação trabalhista prescreve em 5 anos, até o limite de 2 anos após o fim do contrato.", "fonte_id": "cf", "artigo": "art. 7º, XXIX", "trecho_citado": "ação, quanto aos créditos resultantes das relações de trabalho, com prazo prescricional de cinco anos para os trabalhadores urbanos e rurais, até o limite de dois anos após a extinção do contrato de trabalho;", "verificacao": "pendente"},
+    {"id": "A2", "texto": "As verbas rescisórias e os documentos da extinção do contrato devem ser entregues em até 10 dias do término do contrato.", "fonte_id": "clt", "artigo": "art. 477, § 6º", "trecho_citado": "A entrega ao empregado de documentos que comprovem a comunicação da extinção contratual aos órgãos competentes bem como o pagamento dos valores constantes do instrumento de rescisão ou recibo de quitação deverão ser efetuados até dez dias contados a partir do término do contrato.", "verificacao": "pendente"},
+    {"id": "A3", "texto": "O atraso no pagamento da rescisão gera multa a favor do empregado no valor do seu salário, salvo se o trabalhador deu causa à mora.", "fonte_id": "clt", "artigo": "art. 477, § 8º", "trecho_citado": "A inobservância do disposto no § 6º deste artigo sujeitará o infrator à multa de 160 BTN, por trabalhador, bem assim ao pagamento da multa a favor do empregado, em valor equivalente ao seu salário", "verificacao": "pendente"},
+    {"id": "A4", "texto": "Se houver controvérsia sobre as verbas rescisórias, o empregador deve pagar a parte incontroversa ao comparecer à Justiça do Trabalho, sob pena de acréscimo de 50%.", "fonte_id": "clt", "artigo": "art. 467", "trecho_citado": "o empregador é obrigado a pagar ao trabalhador, à data do comparecimento à Justiça do Trabalho, a parte incontroversa dessas verbas, sob pena de pagá-las acrescidas de cinqüenta por cento.", "verificacao": "pendente"},
+    {"id": "A5", "texto": "A anotação da saída na CTPS permite pedir o seguro-desemprego e movimentar o FGTS, desde que a empresa tenha comunicado a dispensa aos órgãos competentes.", "fonte_id": "clt", "artigo": "art. 477, § 10", "trecho_citado": "A anotação da extinção do contrato na Carteira de Trabalho e Previdência Social é documento hábil para requerer o benefício do seguro-desemprego e a movimentação da conta vinculada no Fundo de Garantia do Tempo de Serviço, nas hipóteses legais, desde que a comunicação prevista no caput deste artigo tenha sido realizada.", "verificacao": "pendente"},
+    {"id": "A6", "texto": "Acidente do trabalho é o que ocorre pelo exercício do trabalho a serviço da empresa e causa lesão que reduz, ainda que temporariamente, a capacidade para o trabalho.", "fonte_id": "lei_8213", "artigo": "art. 19, caput", "trecho_citado": "Acidente do trabalho é o que ocorre pelo exercício do trabalho a serviço de empresa ou de empregador doméstico", "verificacao": "pendente"},
+    {"id": "A7", "texto": "Se a empresa não comunicou o acidente (CAT), o próprio acidentado, o sindicato, o médico que o atendeu ou uma autoridade pública podem fazer a comunicação.", "fonte_id": "lei_8213", "artigo": "art. 22, § 2º", "trecho_citado": "Na falta de comunicação por parte da empresa, podem formalizá-la o próprio acidentado, seus dependentes, a entidade sindical competente, o médico que o assistiu ou qualquer autoridade pública", "verificacao": "pendente"},
+    {"id": "A8", "texto": "Para o empregado, o auxílio-doença é devido a partir do 16º dia de afastamento; os primeiros 15 dias são pagos pela empresa.", "fonte_id": "lei_8213", "artigo": "art. 60, caput e § 3º", "trecho_citado": "O auxílio-doença será devido ao segurado empregado a contar do décimo sexto dia do afastamento da atividade", "verificacao": "pendente"},
+    {"id": "A9", "texto": "Quem sofreu acidente do trabalho tem garantia de manutenção do contrato por no mínimo 12 meses após o fim do auxílio-doença acidentário.", "fonte_id": "lei_8213", "artigo": "art. 118", "trecho_citado": "O segurado que sofreu acidente do trabalho tem garantida, pelo prazo mínimo de doze meses, a manutenção do seu contrato de trabalho na empresa, após a cessação do auxílio-doença acidentário, independentemente de percepção de auxílio-acidente.", "verificacao": "pendente"},
+    {"id": "A10", "texto": "O seguro contra acidentes de trabalho não exclui a indenização devida pelo empregador quando ele age com dolo ou culpa.", "fonte_id": "cf", "artigo": "art. 7º, XXVIII", "trecho_citado": "seguro contra acidentes de trabalho, a cargo do empregador, sem excluir a indenização a que este está obrigado, quando incorrer em dolo ou culpa;", "verificacao": "pendente"},
+    {"id": "A11", "texto": "Há dever de reparar sem culpa quando a atividade normalmente desenvolvida implica, por sua natureza, risco para os direitos de outrem; a aplicação ao acidente de trabalho depende do enquadramento da atividade (ver o Tema 932 do STF em o_que_pesquisar).", "fonte_id": "cc", "artigo": "art. 927, parágrafo único", "trecho_citado": "Haverá obrigação de reparar o dano, independentemente de culpa, nos casos especificados em lei, ou quando a atividade normalmente desenvolvida pelo autor do dano implicar, por sua natureza, risco para os direitos de outrem.", "verificacao": "pendente"},
+    {"id": "A12", "texto": "A hora extra deve ser paga com adicional mínimo de 50% sobre a hora normal.", "fonte_id": "cf", "artigo": "art. 7º, XVI", "trecho_citado": "remuneração do serviço extraordinário superior, no mínimo, em cinqüenta por cento à do normal;", "verificacao": "pendente"},
+    {"id": "A13", "texto": "Na base local, a jornada normal aparece limitada a 8 horas diárias e 40 semanais, com redação dada pela EC 141/2026; o limite aplicável a cada período do contrato depende da vigência da emenda e da redação anterior (a conferir).", "fonte_id": "cf", "artigo": "art. 7º, XIII", "trecho_citado": "duração do trabalho normal não superior a 8 (oito) horas diárias e 40 (quarenta) horas semanais", "verificacao": "pendente"},
+    {"id": "A14", "texto": "As regras especiais da CLT para o motorista profissional empregado valem para o transporte rodoviário de cargas (enquadramento a confirmar com o cliente).", "fonte_id": "clt", "artigo": "art. 235-A, II", "trecho_citado": "II - de transporte rodoviário de cargas.", "verificacao": "pendente"},
+    {"id": "A15", "texto": "A jornada do motorista profissional é de 8 horas diárias, com prorrogação de até 2 horas extras, ou até 4 se previsto em norma coletiva.", "fonte_id": "clt", "artigo": "art. 235-C, caput", "trecho_citado": "A jornada diária de trabalho do motorista profissional será de 8 (oito) horas, admitindo-se a sua prorrogação por até 2 (duas) horas extraordinárias ou, mediante previsão em convenção ou acordo coletivo, por até 4 (quatro) horas extraordinárias.", "verificacao": "pendente"},
+    {"id": "A16", "texto": "A jornada do motorista pode estar registrada em diário de bordo, papeleta, ficha de trabalho externo, registrador de velocidade e tempo ou rastreadores instalados no veículo.", "fonte_id": "clt", "artigo": "art. 235-C, § 14", "trecho_citado": "anotações em diário de bordo, papeleta ou ficha de trabalho externo, ou no registrador instantâneo inalterável de velocidade e tempo, ou nos rastreadores ou sistemas e meios eletrônicos, instalados nos veículos, normatizados pelo Contran", "verificacao": "pendente"},
+    {"id": "A17", "texto": "Estabelecimento com mais de 20 trabalhadores deve anotar a hora de entrada e de saída.", "fonte_id": "clt", "artigo": "art. 74, § 2º", "trecho_citado": "Para os estabelecimentos com mais de 20 (vinte) trabalhadores será obrigatória a anotação da hora de entrada e de saída, em registro manual, mecânico ou eletrônico", "verificacao": "pendente"},
+    {"id": "A18", "texto": "Empregado em atividade externa incompatível com a fixação de horário fica fora do regime de jornada, mas essa condição deve estar anotada na CTPS e no registro de empregados.", "fonte_id": "clt", "artigo": "art. 62, I", "trecho_citado": "os empregados que exercem atividade externa incompatível com a fixação de horário de trabalho, devendo tal condição ser anotada na Carteira de Trabalho e Previdência Social e no registro de empregados;", "verificacao": "pendente"},
+    {"id": "A19", "texto": "Em regra, cabe ao trabalhador provar o fato constitutivo do seu direito, como a jornada extra; o juiz pode distribuir o ônus de outro modo, em decisão fundamentada.", "fonte_id": "clt", "artigo": "art. 818, I e § 1º", "trecho_citado": "I - ao reclamante, quanto ao fato constitutivo de seu direito;", "verificacao": "pendente"},
+    {"id": "A20", "texto": "A reclamação escrita deve ter pedido certo, determinado e com indicação do valor.", "fonte_id": "clt", "artigo": "art. 840, § 1º", "trecho_citado": "o pedido, que deverá ser certo, determinado e com indicação de seu valor", "verificacao": "pendente"},
+    {"id": "A21", "texto": "Pedido sem esses requisitos é extinto sem resolução do mérito.", "fonte_id": "clt", "artigo": "art. 840, § 3º", "trecho_citado": "Os pedidos que não atendam ao disposto no § 1o deste artigo serão julgados extintos sem resolução do mérito.", "verificacao": "pendente"},
+    {"id": "A22", "texto": "Na procedência parcial, há honorários de sucumbência recíproca: o trabalhador pode ter de pagar honorários sobre os pedidos que perder.", "fonte_id": "clt", "artigo": "art. 791-A, § 3º", "trecho_citado": "Na hipótese de procedência parcial, o juízo arbitrará honorários de sucumbência recíproca, vedada a compensação entre os honorários.", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "A garantia de emprego depende de o afastamento ter gerado auxílio-doença acidentário. Se não houve CAT ou o INSS concedeu benefício comum, o pedido fica mais difícil e depende de jurisprudência que não conferi.", "gravidade": "alta", "fundamentos": ["A7", "A8", "A9"]},
+    {"descricao": "Horas extras sem registro dependem de prova. A empresa pode alegar atividade externa sem controle de horário; isso depende da anotação na CTPS e da existência de registros no veículo.", "gravidade": "alta", "fundamentos": ["A16", "A17", "A18", "A19"]},
+    {"descricao": "A indenização pelo acidente pode exigir prova de culpa da empresa; a responsabilidade sem culpa depende de a atividade ser tratada como de risco. A empresa pode alegar culpa do motorista.", "gravidade": "media", "fundamentos": ["A10", "A11"]},
+    {"descricao": "Quanto mais tarde a ação, mais meses do início do contrato podem prescrever; depois de 2 anos do fim do contrato, perde-se o direito de ação.", "gravidade": "media", "fundamentos": ["A1"]},
+    {"descricao": "Pedido sem valor indicado pode ser extinto sem resolução do mérito; o cálculo depende de documentos que ainda faltam.", "gravidade": "media", "fundamentos": ["A20", "A21"]},
+    {"descricao": "Pedidos fracos, se perdidos, podem gerar honorários de sucumbência contra o cliente.", "gravidade": "media", "fundamentos": ["A22"]},
+    {"descricao": "O cálculo das horas extras pode sair errado se não separar os períodos antes e depois da EC 141/2026 e não considerar a jornada especial do motorista.", "gravidade": "media", "fundamentos": ["A13", "A15"]},
+    {"descricao": "Se a empresa não pagou nem a rescisão, pode haver dificuldade para receber na execução.", "gravidade": "media", "fundamentos": []}
+  ],
+  "alertas": [
+    {"tipo": "prescricao_decadencia", "mensagem": "Prescrição bienal: até 2 anos após o fim do contrato (data-base 15/10/2026, a conferir com a projeção do aviso prévio); data pela calculadora. Prescrição quinquenal: os meses de 02/2022 em diante começam a se perder a partir de 02/2027, se a contagem for do ajuizamento (conferir).", "gravidade": "media"},
+    {"tipo": "prazo", "mensagem": "O prazo de 10 dias para pagar a rescisão (art. 477, § 6º) já passou pelo relato: contrato encerrado em 15/10/2026 e nada pago até 28/11/2026. Isso sustenta a multa do art. 477, § 8º.", "gravidade": "media"},
+    {"tipo": "documento", "mensagem": "Sem os documentos da dispensa e a comunicação aos órgãos, o cliente pode não conseguir pedir o seguro-desemprego nem movimentar o FGTS. Há prazo administrativo para o seguro-desemprego que não conferi.", "gravidade": "alta"},
+    {"tipo": "documento", "mensagem": "A carta do INSS e a CAT são decisivas para a garantia de emprego; o catálogo de documentos não tem código para a CAT (pedida em pergunta).", "gravidade": "alta"},
+    {"tipo": "dado_sensivel", "mensagem": "O caso envolve dado de saúde (acidente e afastamento). A resposta não repete detalhes da lesão; laudos médicos só pelo canal de documento sensível do sistema.", "gravidade": "media"},
+    {"tipo": "fonte_pendente", "mensagem": "As 22 afirmações estão pendentes: os trechos vieram da base local (snapshot) e precisam ser conferidos no MCP 'leis', em especial a redação e a vigência do art. 7º, XIII, da CF (EC 141/2026).", "gravidade": "media"},
+    {"tipo": "outro", "mensagem": "Possível caso paralelo no previdenciário: espécie do benefício (acidentário ou comum) e eventual benefício por sequela são pedidos contra o INSS.", "gravidade": "baixa"}
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "Os trechos citados foram copiados da base local do advocacia-aberta (CLT, CF, CC e Lei 8.213 gerados em 12/11/2026). É um snapshot: não confere a vigência de hoje. Toda afirmação está pendente até a conferência no MCP 'leis'.",
+    "A base mostra o art. 7º, XIII, da CF com redação dada pela EC 141/2026 (40 horas semanais). Não conferi a data de vigência, a regra de transição nem a redação anterior; isso afeta o cálculo das horas extras de 02/2022 a 10/2026.",
+    "A base local não tem súmulas nem orientações do TST; não citei jurisprudência trabalhista. Os pontos que dependem dela estão em o_que_pesquisar.",
+    "O Tema 932 do STF foi achado na base local, mas não está em docs/fontes.json; por isso não virou afirmação.",
+    "Leis fora do catálogo de fontes (Lei 13.103/2015, Lei 8.036/1990, Lei 12.506/2011 e Lei 7.998/1990) não viraram afirmação; estão em o_que_pesquisar.",
+    "Não li os documentos entregues, só os códigos: não conferi as anotações da CTPS (datas, salário, atividade externa) nem os valores dos holerites.",
+    "Não calculei datas nem valores: prazos pela calculadora do sistema; verbas e correção pelo contador, com série oficial e memória de cálculo.",
+    "Faltam fatos: espécie e datas do benefício do INSS, emissão da CAT, como foi o acidente, a jornada real, o número de empregados, a forma de salário, o aviso prévio e a convenção coletiva.",
+    "Não perguntei dados de saúde (regra 12); se o advogado quiser laudos médicos, o pedido vai pelo canal de documento sensível.",
+    "A base registra que o § 4º do art. 791-A da CLT foi declarado inconstitucional (ADI 5766), mas não traz a decisão; o efeito sobre a gratuidade precisa ser conferido.",
+    "Não conferi conflito de interesses com a [EMPRESA_1]; quem confere é o sistema."
+  ]
+}

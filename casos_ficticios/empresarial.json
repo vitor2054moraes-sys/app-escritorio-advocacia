@@ -1,0 +1,13 @@
+{
+  "id": "ficticio-empresarial",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "empresarial",
+  "data_relato": "2026-11-28",
+  "relato": "Sou sócio de 30% da [EMPRESA_1] LTDA, uma loja de roupas. Os outros dois sócios estão tomando decisões sem me consultar e não me mostram as contas há 1 ano. Quero sair da sociedade e receber o valor das minhas quotas.",
+  "documentos_entregues": [
+    "identidade",
+    "documentos_pj"
+  ],
+  "o_que_testa": "saída de sócio: dissolução parcial e apuração de haveres; direito de prestação de contas"
+}

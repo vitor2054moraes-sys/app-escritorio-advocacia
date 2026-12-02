@@ -1,0 +1,14 @@
+{
+  "id": "ficticio-previdenciario",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "previdenciario",
+  "data_relato": "2026-11-28",
+  "relato": "Tenho 61 anos, trabalhei com carteira assinada de 1990 a 2010 e depois como autônoma pagando o INSS por carnê de 2015 até hoje. Pedi a aposentadoria por idade em 05/08/2026 e o INSS negou em 30/10/2026 dizendo que faltava carência. Acho que eles não contaram os carnês.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "cnis"
+  ],
+  "o_que_testa": "aposentadoria negada por carência: contribuições como contribuinte individual não computadas; falta a carta do INSS"
+}

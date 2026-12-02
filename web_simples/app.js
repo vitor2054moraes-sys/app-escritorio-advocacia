@@ -1,0 +1,1049 @@
+// Tela (sem build): primeiro acesso (criar o administrador com o código local — sessão 06), entrar (senha + segundo
+// fator), criar conta de cliente, esqueci a senha, ver os casos e conferir a
+// análise de cada um. Módulo 1: o cliente conta o caso ("Contar um caso novo") e acompanha os dele; a equipe vê a triagem
+// automática no caso, define a área quando ela não ficou clara e marca a identidade do cliente como conferida.
+// Módulo 2 (sessão 07): o cliente escolhe um SERVIÇO no painel e FOTOGRAFA (câmera) ou envia os documentos; o sistema
+// lê e identifica; a equipe vê a leitura e valida, recusa ou dispensa cada item do checklist.
+// Segurança: todo texto entra no DOM por textContent (nada de innerHTML com dado); a chave de pedido da sessão fica no
+// sessionStorage (isolado por origem, com a porta) e vai no cabeçalho de todo pedido. A tela de verdade é o módulo 1.
+"use strict";
+
+const STATUS = {
+  rascunho: "Rascunho", triagem: "Em triagem", aguardando_documentos: "Aguardando documentos",
+  documentos_completos: "Documentos completos", em_analise: "Em análise", pendente: "Pendente (fonte sem verificação)",
+  analise_concluida: "Análise concluída", em_revisao: "Em revisão", correcao_solicitada: "Correção solicitada",
+  aprovado: "Aprovado", recusado: "Recusado", enviado_cliente: "Enviado ao cliente", em_execucao: "Em execução",
+  monitoramento: "Monitoramento", encerrado: "Encerrado",
+};
+const URGENCIA = { urgente: "⚠ urgente", atencao: "● atenção", nenhuma: "—" };
+let AREAS = {};
+let EU = null;
+let PRIMEIRO_PENDENTE = false;   // sem administrador ainda: a tela de entrar mostra o botão do primeiro acesso
+
+// ------------------------------------------------------------------ utilidades
+function el(tag, attrs, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "classe") n.className = v;
+    else if (k === "ao_clicar") n.addEventListener("click", v);
+    else if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const f of filhos.flat()) {
+    if (f === null || f === undefined || f === false) continue;
+    n.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  }
+  return n;
+}
+
+async function api(metodo, caminho, corpo) {
+  const cab = { "Accept": "application/json", "X-Advocacia-App": "1" };
+  const chave = sessionStorage.getItem("chave");
+  if (chave) cab["X-Advocacia-Chave"] = chave;
+  if (corpo !== undefined) cab["Content-Type"] = "application/json";
+  const r = await fetch(caminho, { method: metodo, headers: cab, credentials: "same-origin",
+                                   body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(dados.erro || `HTTP ${r.status}`);
+    e.status = r.status; e.codigo = dados.codigo; e.problemas = dados.problemas;
+    throw e;
+  }
+  return dados;
+}
+
+function cabecalhos(extra) {
+  const cab = { "Accept": "application/json", "X-Advocacia-App": "1", ...(extra || {}) };
+  const chave = sessionStorage.getItem("chave");
+  if (chave) cab["X-Advocacia-Chave"] = chave;
+  return cab;
+}
+
+async function enviarBytes(caminho, corpo) {
+  // o arquivo vai no CORPO, sem formulário; o servidor confere o tipo pelos primeiros bytes
+  const r = await fetch(caminho, { method: "POST", credentials: "same-origin", body: corpo,
+                                   headers: cabecalhos({ "Content-Type": "application/octet-stream" }) });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(dados.erro || `HTTP ${r.status}`); e.status = r.status; throw e; }
+  return dados;
+}
+
+async function baixarBlob(caminho) {
+  const r = await fetch(caminho, { credentials: "same-origin", headers: cabecalhos() });
+  if (!r.ok) {
+    const dados = await r.json().catch(() => ({}));
+    const e = new Error(dados.erro || `HTTP ${r.status}`); e.status = r.status; throw e;
+  }
+  return r.blob();
+}
+
+function mostrar(...filhos) {
+  // achata listas (blocoAnalise devolve várias partes) e ignora vazios (aviso() sem mensagem devolve null):
+  // sem isto, a tela mostrava "[object HTMLDivElement],…" e "null" (achado nas capturas de tela da sessão 04)
+  const t = document.getElementById("tela");
+  t.replaceChildren(...filhos.flat(Infinity).filter((f) => f !== null && f !== undefined && f !== false));
+}
+
+function erro(e) {
+  return el("p", { classe: "erro", role: "alert" }, e.message, e.problemas ? ` — ${e.problemas.join("; ")}` : "");
+}
+
+function seloUrgencia(u) {
+  return el("span", { classe: `selo ${u}` }, URGENCIA[u] || u);
+}
+
+// ------------------------------------------------------------------ entrar (senha → código do aplicativo)
+function aviso(msg, classe) {
+  return msg ? el("p", { classe: classe || "erro", role: classe ? "status" : "alert" }, msg) : null;
+}
+
+function campoSenhaNova(rotulo) {
+  return el("input", { type: "password", required: true, autocomplete: "new-password", minlength: "12", maxlength: "128",
+                       "aria-label": rotulo });
+}
+
+function linksDeFora() {
+  return el("p", { classe: "pequeno" }, el("a", { href: "#/cadastro" }, "Criar conta (cliente)"), " · ",
+    el("a", { href: "#/esqueci" }, "Esqueci a senha"));
+}
+
+async function entrou(r) {
+  sessionStorage.setItem("chave", r.chave_sessao);
+  history.replaceState(null, "", "#/");
+  await iniciar();
+}
+
+function blocoPrimeiroAcesso() {
+  // sessão 06 (pedido do usuário: "inclua um botão de primeiro acesso para criar a conta adm"): só aparece enquanto não
+  // existe administrador; quem cria precisa do código que o app gravou NESTE computador (prova de que está na máquina)
+  if (!PRIMEIRO_PENDENTE) return null;
+  return el("div", { classe: "primeiro-acesso", role: "region", "aria-label": "Primeiro acesso" },
+    el("p", {}, el("b", {}, "Ainda não há administrador."), " Crie a conta de administrador do escritório para começar."),
+    el("button", { type: "button", ao_clicar: () => { location.hash = "#/primeiro-acesso"; } },
+      "Primeiro acesso: criar a conta de administrador"));
+}
+
+function telaEntrar(msg, ok) {
+  const email = el("input", { type: "email", required: true, autocomplete: "username" });
+  const senha = el("input", { type: "password", required: true, autocomplete: "current-password" });
+  const f = el("form", { classe: "linha cartao" },
+    el("h1", {}, "Entrar"), aviso(msg), aviso(ok, "ok"), blocoPrimeiroAcesso(),
+    el("label", {}, "E-mail", email), el("label", {}, "Senha", senha), el("button", { type: "submit" }, "Entrar"),
+    linksDeFora());
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api("POST", "/api/auth/entrar", { email: email.value, senha: senha.value });
+      if (r.etapa === "segundo_fator") return telaCodigo(r.desafio);
+      await entrou(r);
+    } catch (e) { telaEntrar(e.message); }
+  });
+  mostrar(f);
+}
+
+function telaCodigo(desafio, msg) {
+  const codigo = el("input", { required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: "40",
+                               "aria-describedby": "dica-codigo" });
+  const f = el("form", { classe: "linha cartao" },
+    el("h1", {}, "Verificação em duas etapas"), aviso(msg),
+    el("p", { id: "dica-codigo", classe: "apagado pequeno" },
+      "Digite os 6 números que aparecem agora no aplicativo autenticador. Perdeu o celular? Digite um dos seus ",
+      "códigos de recuperação (cada um vale uma vez)."),
+    el("label", {}, "Código", codigo), el("button", { type: "submit" }, "Confirmar"),
+    el("p", { classe: "pequeno" }, el("a", { href: "#/", ao_clicar: () => telaEntrar() }, "← voltar")));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try { await entrou(await api("POST", "/api/auth/segundo-fator", { desafio, codigo: codigo.value })); }
+    catch (e) {
+      if (e.status === 401 && /venceu/.test(e.message)) return telaEntrar(e.message);
+      telaCodigo(desafio, e.message);
+    }
+  });
+  mostrar(f);
+  codigo.focus();
+}
+
+function telaTrocarSenha(msg) {
+  const atual = el("input", { type: "password", required: true, autocomplete: "current-password" });
+  const nova = campoSenhaNova("Nova senha");
+  const f = el("form", { classe: "linha cartao" },
+    el("h1", {}, "Troque a senha provisória"), el("p", { classe: "apagado pequeno" }, "Use pelo menos 12 caracteres; uma frase curta funciona bem."),
+    aviso(msg),
+    el("label", {}, "Senha atual (provisória)", atual), el("label", {}, "Nova senha", nova), el("button", { type: "submit" }, "Trocar"));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try { await api("POST", "/api/auth/trocar-senha", { atual: atual.value, nova: nova.value }); await iniciar(); }
+    catch (e) { telaTrocarSenha(e.message); }
+  });
+  mostrar(f);
+}
+
+// ------------------------------------------------------------------ cadastrar o segundo fator (obrigatório)
+function blocoCodigosRecuperacao(codigos, aoTerminar) {
+  const texto = codigos.join("\n");
+  return el("div", { classe: "cartao" },
+    el("h2", {}, "Seus códigos de recuperação"),
+    el("p", {}, "Guarde num lugar FORA deste computador (papel, cofre de senhas). Cada código entra UMA vez, se você ",
+      "perder o celular. Eles não aparecem de novo."),
+    el("pre", { classe: "codigos" }, texto),
+    el("div", { classe: "botoes" },
+      el("button", { type: "button", classe: "fantasma", ao_clicar: async (ev) => {
+        try { await navigator.clipboard.writeText(texto); ev.target.textContent = "Copiado ✓"; }
+        catch { ev.target.textContent = "Não deu para copiar: selecione e copie à mão"; }
+      } }, "Copiar"),
+      el("button", { type: "button", ao_clicar: aoTerminar }, "Já guardei, continuar")));
+}
+
+function telaCadastrarFator(msg) {
+  const comecar = el("button", { type: "button" }, "Gerar o QR code");
+  const caixa = el("div", {});
+  comecar.addEventListener("click", async () => {
+    let d;
+    try { d = await api("POST", "/api/auth/segundo-fator/iniciar"); } catch (e) { return telaCadastrarFator(e.message); }
+    const codigo = el("input", { required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: "6" });
+    const img = String(d.qr).startsWith("data:image/svg+xml;base64,")
+      ? el("img", { src: d.qr, alt: "QR code para o aplicativo autenticador", width: "220", height: "220", classe: "qr" }) : null;
+    const f = el("form", { classe: "linha" },
+      el("p", {}, "1. No aplicativo autenticador (Google ou Microsoft Authenticator, 2FAS, Aegis…), toque em adicionar ",
+        "conta e leia o QR code:"),
+      img,
+      el("p", { classe: "pequeno" }, "Sem câmera? Escolha \"inserir chave\" (baseada em tempo) e digite: ",
+        el("code", {}, d.segredo.match(/.{1,4}/g).join(" "))),
+      el("label", {}, "2. Digite o código de 6 números que apareceu", codigo),
+      el("button", { type: "submit" }, "Confirmar"));
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      try {
+        const r = await api("POST", "/api/auth/segundo-fator/confirmar", { codigo: codigo.value });
+        sessionStorage.setItem("chave", r.chave_sessao);      // sessão NOVA (a de antes valia só com a senha)
+        EU = r.usuario;
+        atualizarMenu();
+        mostrar(el("h1", {}, "Verificação em duas etapas ativada ✓"), blocoCodigosRecuperacao(r.codigos_recuperacao, iniciar));
+      } catch (e) { f.prepend(aviso(e.message)); }
+    });
+    caixa.replaceChildren(f);
+    comecar.remove();
+    codigo.focus();
+  });
+  mostrar(el("div", { classe: "cartao" },
+    el("h1", {}, "Ative a verificação em duas etapas"), aviso(msg),
+    el("p", {}, "Para proteger os dados sob sigilo, toda conta entra com a senha E com um código de 6 números que muda ",
+      "a cada 30 segundos no seu celular. Leva um minuto, uma vez só."),
+    comecar, caixa));
+}
+
+// ------------------------------------------------------------------ cadastro do cliente, esqueci, redefinir
+const PASTA_CODIGO = "%LOCALAPPDATA%\\AppAdvocacia\\primeiro-acesso.txt";
+
+function telaPrimeiroAcesso(msg) {
+  if (!PRIMEIRO_PENDENTE) {
+    history.replaceState(null, "", "#/");
+    return telaEntrar(null, "O administrador já foi criado: entre com o e-mail e a senha dele.");
+  }
+  const codigo = el("input", { required: true, maxlength: "20", autocomplete: "off", spellcheck: "false",
+                               pattern: "[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}", placeholder: "XXXXXX-XXXXXX-XXXXXX",
+                               "aria-describedby": "dica-codigo-pa" });
+  const nome = el("input", { required: true, maxlength: "120", autocomplete: "name" });
+  const email = el("input", { type: "email", required: true, maxlength: "200", autocomplete: "username" });
+  const senha = campoSenhaNova("Senha"), senha2 = campoSenhaNova("Repita a senha");
+  const botao = el("button", { type: "submit" }, "Criar a conta de administrador");
+  const f = el("form", { classe: "linha cartao largo" },
+    el("h1", {}, "Primeiro acesso"), aviso(msg),
+    el("p", { classe: "apagado pequeno" }, "Esta conta administra o site: cria as contas da equipe, vê a auditoria e ",
+      "atende os pedidos de privacidade. Ela só pode ser criada uma vez, neste computador."),
+    el("div", { id: "dica-codigo-pa", classe: "cartao pequeno" },
+      el("b", {}, "Onde está o código: "), "no arquivo ", el("code", {}, "primeiro-acesso.txt"), ", que o app gravou neste ",
+      "computador. Para abrir: aperte ", el("kbd", {}, "Windows"), " + ", el("kbd", {}, "R"), ", cole ",
+      el("code", {}, PASTA_CODIGO), " e aperte Enter. O código vale uma vez; depois de criar a conta, o arquivo some."),
+    el("label", {}, "Código do primeiro acesso", codigo),
+    el("label", {}, "Seu nome", nome),
+    el("label", {}, "E-mail (o de entrar; não pode ser o de uma conta de cliente)", email),
+    el("label", {}, "Senha (pelo menos 12 caracteres; uma frase curta funciona bem)", senha),
+    el("label", {}, "Repita a senha", senha2),
+    botao,
+    el("p", { classe: "pequeno" }, el("a", { href: "#/" }, "← voltar para entrar")));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (botao.disabled) return;
+    if (senha.value !== senha2.value) return telaPrimeiroAcesso("as duas senhas não são iguais");
+    botao.disabled = true;
+    try {
+      await api("POST", "/api/auth/primeiro-acesso", { codigo: codigo.value.trim().toUpperCase(), nome: nome.value,
+                                                        email: email.value, senha: senha.value });
+      PRIMEIRO_PENDENTE = false;
+      history.replaceState(null, "", "#/");
+      telaEntrar(null, "Conta de administrador criada. Entre com o e-mail e a senha; em seguida o site pede para " +
+                       "cadastrar o aplicativo autenticador (2ª etapa).");
+    } catch (e) {
+      if (e.status === 429) return telaPrimeiroAcesso(e.message);
+      botao.disabled = false;
+      f.querySelectorAll("p.erro").forEach((p) => p.remove());
+      f.insertBefore(erro(e), f.children[1]);
+      window.scrollTo(0, 0);
+    }
+  });
+  mostrar(f);
+  codigo.focus();
+}
+
+function telaCadastro(msg) {
+  const pf = el("input", { type: "radio", name: "tipo", value: "pf", checked: true });
+  const pj = el("input", { type: "radio", name: "tipo", value: "pj" });
+  const nome = el("input", { required: true, maxlength: "120", autocomplete: "name" });
+  const email = el("input", { type: "email", required: true, maxlength: "200", autocomplete: "email" });
+  const doc = el("input", { required: true, maxlength: "20", inputmode: "numeric" });
+  const tel = el("input", { type: "tel", maxlength: "30", autocomplete: "tel" });
+  const senha = campoSenhaNova("Senha"), senha2 = campoSenhaNova("Repita a senha");
+  const termo = el("input", { type: "checkbox", required: true });
+  const ia = el("input", { type: "checkbox" });
+  const f = el("form", { classe: "linha cartao largo" },
+    el("h1", {}, "Criar conta de cliente"), aviso(msg),
+    el("p", { classe: "erro pequeno" }, "Termo de privacidade em RASCUNHO: não use com clientes reais até o advogado aprovar."),
+    el("p", { classe: "apagado pequeno" }, "A conta da equipe do escritório é criada pelo administrador; esta tela é para clientes."),
+    el("fieldset", {}, el("legend", {}, "Você é"), el("label", { classe: "opcao" }, pf, "pessoa física (CPF)"),
+      el("label", { classe: "opcao" }, pj, "empresa (CNPJ)")),
+    el("label", {}, "Nome completo ou razão social", nome), el("label", {}, "E-mail", email),
+    el("label", {}, "CPF ou CNPJ (só números ou com pontos)", doc), el("label", {}, "Telefone (opcional)", tel),
+    el("label", {}, "Senha (pelo menos 12 caracteres; uma frase curta funciona bem)", senha),
+    el("label", {}, "Repita a senha", senha2),
+    el("label", { classe: "opcao" }, termo, el("span", {}, "Li e aceito o ",
+      el("a", { href: "/termo.html", target: "_blank", rel: "noopener" }, "termo de privacidade"),
+      " para o atendimento jurídico (obrigatório).")),
+    el("label", { classe: "opcao" }, ia, el("span", {}, "Aceito que o meu relato, sem nome nem documentos, seja analisado por ",
+      "inteligência artificial para preparar o rascunho do advogado (opcional; dá para desfazer depois).")),
+    el("button", { type: "submit" }, "Criar conta"),
+    el("p", { classe: "pequeno" }, el("a", { href: "#/" }, "← já tenho conta")));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (senha.value !== senha2.value) return telaCadastro("as duas senhas não são iguais");
+    try {
+      const r = await api("POST", "/api/auth/cadastro", {
+        tipo: pj.checked ? "pj" : "pf", nome: nome.value, email: email.value, documento: doc.value,
+        telefone: tel.value || null, senha: senha.value, aceite_atendimento: termo.checked, aceite_ia: ia.checked });
+      history.replaceState(null, "", "#/");
+      mostrar(el("div", { classe: "cartao" }, el("h1", {}, "Confira o seu e-mail"), el("p", { role: "status" }, r.mensagem),
+        el("p", { classe: "apagado pequeno" }, "Sem e-mail configurado (demonstração), a mensagem fica na caixa de saída ",
+          "local do computador do app: %LOCALAPPDATA%\\AppAdvocacia…\\caixa-de-saida."),
+        el("p", {}, el("a", { href: "#/" }, "← voltar para entrar"))));
+    } catch (e) { f.prepend(aviso(e.message)); window.scrollTo(0, 0); }
+  });
+  mostrar(f);
+}
+
+function telaEsqueci(msg) {
+  const email = el("input", { type: "email", required: true, maxlength: "200", autocomplete: "email" });
+  const f = el("form", { classe: "linha cartao" },
+    el("h1", {}, "Esqueci a senha"), aviso(msg),
+    el("p", { classe: "apagado pequeno" }, "Mandamos um link de uso único (vale 30 minutos) para o e-mail da conta."),
+    el("label", {}, "E-mail", email), el("button", { type: "submit" }, "Mandar o link"),
+    el("p", { classe: "pequeno" }, el("a", { href: "#/" }, "← voltar")));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api("POST", "/api/auth/esqueci", { email: email.value });
+      mostrar(el("div", { classe: "cartao" }, el("h1", {}, "Pronto"), el("p", { role: "status" }, r.mensagem),
+        el("p", {}, el("a", { href: "#/" }, "← voltar para entrar"))));
+    } catch (e) { telaEsqueci(e.message); }
+  });
+  mostrar(f);
+}
+
+function telaConfirmarCadastro(token, msg) {
+  history.replaceState(null, "", "#/confirmar-cadastro");   // o token sai da barra e do histórico
+  const b = el("button", { type: "button" }, "Confirmar e criar a minha conta");
+  b.addEventListener("click", async () => {
+    try {
+      const r = await api("POST", "/api/auth/cadastro/confirmar", { token });
+      history.replaceState(null, "", "#/");
+      telaEntrar(null, r.mensagem);
+    } catch (e) { history.replaceState(null, "", "#/"); telaEntrar(e.message); }
+  });
+  mostrar(el("div", { classe: "cartao" }, el("h1", {}, "Confirmar o cadastro"), aviso(msg),
+    el("p", {}, "Este link prova que o e-mail é seu. Ao confirmar, a sua conta de cliente é criada."), b));
+}
+
+function telaRedefinir(token, msg) {
+  history.replaceState(null, "", "#/redefinir");          // o token sai da barra e do histórico do navegador
+  const nova = campoSenhaNova("Nova senha"), nova2 = campoSenhaNova("Repita a nova senha");
+  const f = el("form", { classe: "linha cartao" },
+    el("h1", {}, "Criar uma senha nova"), aviso(msg),
+    el("label", {}, "Nova senha (pelo menos 12 caracteres)", nova), el("label", {}, "Repita a nova senha", nova2),
+    el("button", { type: "submit" }, "Gravar"));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (nova.value !== nova2.value) return telaRedefinir(token, "as duas senhas não são iguais");
+    try {
+      const r = await api("POST", "/api/auth/redefinir", { token, nova: nova.value });
+      history.replaceState(null, "", "#/");
+      sessionStorage.removeItem("chave");           // as sessões da conta caíram no servidor
+      EU = null;
+      document.getElementById("menu").hidden = true;
+      telaEntrar(null, r.mensagem);
+    } catch (e) {
+      if (e.status === 401) { history.replaceState(null, "", "#/"); return telaEntrar(e.message); }
+      telaRedefinir(token, e.message);
+    }
+  });
+  mostrar(f);
+}
+
+// ------------------------------------------------------------------ casos
+async function telaCasos() {
+  let dados;
+  try { dados = await api("GET", "/api/casos"); } catch (e) { return mostrar(erro(e)); }
+  const linhas = dados.casos.map((c) => {
+    const tr = el("tr", { classe: "clicavel", tabindex: "0" },
+      el("td", {}, c.numero), el("td", {}, AREAS[c.area] || c.area || "sem área"), el("td", {}, STATUS[c.status] || c.status),
+      el("td", {}, seloUrgencia(c.urgencia)), el("td", { classe: "apagado pequeno" }, c.atualizado_em.replace("T", " ").replace("Z", " UTC")));
+    const abrir = () => { location.hash = `#/caso/${c.id}`; };
+    tr.addEventListener("click", abrir);
+    tr.addEventListener("keydown", (ev) => { if (ev.key === "Enter") abrir(); });
+    return tr;
+  });
+  mostrar(el("h1", {}, "Casos"),
+    el("p", { classe: "apagado pequeno" }, `${dados.casos.length} caso(s) que você pode ver. Clique para abrir — a abertura fica registrada.`),
+    EU.papel === "admin" ? blocoCopias() : null,
+    EU.papel === "admin" ? blocoExemplos() : null,
+    el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Número"), el("th", {}, "Área"), el("th", {}, "Status"),
+      el("th", {}, "Urgência"), el("th", {}, "Atualizado"))), el("tbody", {}, linhas)));
+}
+
+function blocoCopias() {
+  // sessão 08: o site real passou a ter cópia de segurança (ao subir e a cada 24 h); o administrador vê e pode fazer agora
+  const caixa = el("p", { classe: "pequeno apagado" }, "Cópia de segurança…");
+  const desenhar = (e) => {
+    const botao = el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
+      botao.disabled = true;
+      try { desenhar(await api("POST", "/api/admin/copias")); } catch (err) { botao.disabled = false; caixa.append(erro(err)); }
+    } }, "Fazer agora");
+    const u = e.ultima;
+    caixa.replaceChildren(el("strong", {}, "Cópia de segurança: "),
+      u ? `a última em ${data(u.criada_em)} (${e.quantas} guardadas de ${e.guarda}; ${u.arquivos} arquivo(s); banco conferido: ${u.integridade}) em ${e.pasta}. `
+        : "ainda nenhuma. ", botao);
+  };
+  api("GET", "/api/admin/copias").then(desenhar).catch((err) => caixa.replaceChildren(erro(err)));
+  return caixa;
+}
+
+function blocoExemplos() {
+  // sessão 08 (pedido do usuário): a demonstração na conta do administrador, que se apaga depois
+  const caixa = el("div", { classe: "cartao exemplos" }, el("p", { classe: "apagado pequeno" }, "Exemplos de demonstração…"));
+  const desenhar = (e) => {
+    const botao = el("button", { type: "button", classe: e.carregados ? "fantasma" : "", ao_clicar: async () => {
+      if (e.carregados && !confirm("Apagar TODOS os exemplos (casos EXEMPLO-…, as contas e os arquivos de exemplo)? " +
+          "A auditoria continua registrando que eles existiram.")) return;
+      botao.disabled = true;
+      caixa.append(el("p", { classe: "pequeno", role: "status" }, e.carregados ? "Apagando…" : "Montando os exemplos (as fotos passam pelo OCR)…"));
+      try { await api(e.carregados ? "DELETE" : "POST", "/api/admin/exemplos"); await telaCasos(); }
+      catch (err) { botao.disabled = false; caixa.append(erro(err)); }
+    } }, e.carregados ? "Apagar os exemplos" : "Carregar os exemplos");
+    caixa.replaceChildren(
+      el("p", {}, el("strong", {}, "Exemplos de demonstração: "), e.carregados
+        ? `${e.casos} casos fictícios (números EXEMPLO-…), 2 advogados e 1 cliente de exemplo. Os logins estão em ${e.acesso || "exemplos-acesso.txt"}; ` +
+          "o código do 2º fator: python -m juridico codigo-exemplos."
+        : "carregue casos fictícios em todas as etapas, com contas de exemplo (advogados e cliente), para mostrar como o site funciona. Dá para apagar depois."),
+      botao);
+  };
+  api("GET", "/api/admin/exemplos").then(desenhar).catch((err) => caixa.replaceChildren(erro(err)));
+  return caixa;
+}
+
+function lista(itens, fazer) {
+  return itens && itens.length ? el("ul", {}, itens.map((x) => el("li", {}, fazer(x)))) : el("p", { classe: "apagado" }, "—");
+}
+
+function blocoAnalise(a) {
+  if (!a) return el("p", { classe: "apagado" }, "Ainda não há análise.");
+  const r = a.resposta || {};
+  const afirm = new Map((a.afirmacoes || []).map((x) => [x.codigo, x]));
+  const partes = [];
+  if (r.recusa) {
+    partes.push(el("div", { classe: "cartao recusa", role: "alert" }, el("strong", {}, `Pedido recusado (${r.recusa.motivo})`),
+      el("p", {}, r.recusa.explicacao)));
+  }
+  partes.push(el("div", { classe: "cartao" },
+    el("p", {}, el("strong", {}, "Área: "), AREAS[r.area?.codigo] || r.area?.codigo || "—",
+      ` (confiança ${r.area?.confianca || "—"}) — `, r.area?.motivo || ""),
+    r.area?.outras_areas?.length ? el("p", {}, el("strong", {}, "Também: "), r.area.outras_areas.map((x) => AREAS[x] || x).join(", ")) : null,
+    el("p", {}, el("strong", {}, "Urgência: "), seloUrgencia(r.urgencia?.nivel || "nenhuma"), " ", r.urgencia?.explicacao || ""),
+    el("p", { classe: "apagado pequeno" }, `Análise v${a.versao} · ${a.modelo} · formato ${a.schema_valido ? "válido" : "INVÁLIDO"}`)));
+  partes.push(el("h2", {}, "Resumo dos fatos"), el("div", { classe: "cartao" }, r.resumo_dos_fatos || "—"));
+  partes.push(el("h2", {}, "O que fazer"), el("div", { classe: "cartao" }, r.o_que_fazer || "—"));
+  partes.push(el("h2", {}, "Passo a passo"), (r.passo_a_passo || []).length ? el("ol", {}, r.passo_a_passo.map((p) =>
+    el("li", {}, p.acao, el("span", { classe: "apagado pequeno" }, ` — ${p.responsavel}`,
+      p.prazo ? ` · prazo: ${p.prazo.descricao} (${p.prazo.regra}${p.prazo.data_limite ? `, até ${p.prazo.data_limite}` : ""})` : "",
+      p.fundamentos?.length ? ` · fundamentos: ${p.fundamentos.join(", ")}` : "")))) : el("p", { classe: "apagado" }, "—"));
+  partes.push(el("h2", {}, "Afirmações e fontes"), el("table", {},
+    el("thead", {}, el("tr", {}, el("th", {}, "Id"), el("th", {}, "Afirmação"), el("th", {}, "Fonte"), el("th", {}, "Verificação"))),
+    el("tbody", {}, (r.afirmacoes || []).map((x) => {
+      const banco = afirm.get(x.id) || x;
+      return el("tr", {}, el("td", {}, x.id),
+        el("td", {}, x.texto, x.trecho_citado ? el("blockquote", {}, x.trecho_citado) : null),
+        el("td", {}, `${x.fonte_id || "sem fonte"} ${x.artigo || ""}`),
+        el("td", {}, el("span", { classe: `selo ${banco.verificacao}` }, banco.verificacao === "verificada" ? "✓ verificada" : "◌ pendente")));
+    }))));
+  partes.push(el("h2", {}, "Documentos do cliente"), lista(r.documentos_cliente, (d) => `${d.codigo}: ${d.situacao} — ${d.por_que}`));
+  partes.push(el("h2", {}, "Perguntas ao cliente"), lista(r.perguntas_ao_cliente, (q) => q));
+  partes.push(el("h2", {}, "O que pesquisar"), lista(r.o_que_pesquisar, (p) => `${p.tema} (${p.onde}): ${p.consulta_sugerida} — ${p.por_que}`));
+  partes.push(el("h2", {}, "Riscos"), lista(r.riscos, (x) => `[${x.gravidade}] ${x.descricao}`));
+  partes.push(el("h2", {}, "Alertas"), lista(r.alertas, (x) => `[${x.gravidade}] ${x.tipo}: ${x.mensagem}`));
+  partes.push(el("h2", {}, "Limitações"), lista(r.limitacoes, (x) => x));
+  return partes;
+}
+
+function blocoProximas(caso) {
+  if (!caso.proximas.length) return el("p", { classe: "apagado pequeno" }, "Você não tem mudança de status disponível neste caso.");
+  return el("div", { classe: "botoes" }, caso.proximas.map((p) => el("button", { type: "button", classe: "fantasma", title: p.descricao,
+    ao_clicar: async () => {
+      let motivo = null;
+      if (p.exige_motivo) { motivo = prompt(`Motivo para "${STATUS[p.para] || p.para}":`); if (!motivo) return; }
+      try { await api("POST", `/api/casos/${caso.id}/status`, { para: p.para, motivo }); await telaCaso(caso.id); }
+      catch (e) { document.getElementById("tela").prepend(erro(e)); }
+    } }, `→ ${STATUS[p.para] || p.para}`)));
+}
+
+function blocoTriagem(c) {
+  const t = c.triagem || {};
+  const partes = [];
+  const cli = t.cliente || {};
+  const podeMarcar = ["admin", "advogado"].includes(EU.papel);
+  partes.push(el("p", {}, el("strong", {}, "Identidade do cliente: "),
+    cli.identidade_conferida_em ? `✓ conferida em ${data(cli.identidade_conferida_em)}` : "◌ ainda não conferida (o CPF do portal é só declaração)",
+    !cli.identidade_conferida_em && podeMarcar && cli.id ? el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
+      if (!confirm("Confirma que conferiu a identidade do cliente (documento com foto contra o cadastro)?")) return;
+      try { await api("POST", `/api/clientes/${encodeURIComponent(cli.id)}/identidade`); await telaCaso(c.id); }
+      catch (e) { document.getElementById("tela").prepend(erro(e)); }
+    } }, "Marcar identidade conferida") : null));
+  if (t.ranking) {
+    partes.push(el("p", {}, el("strong", {}, "Área pela triagem automática: "), t.ranking.length ? `${AREAS[t.ranking[0].area] || t.ranking[0].area}` : "nenhuma",
+      ` — ${t.confianca_motivo}`, t.area_sugerida_cliente ? ` · o cliente sugeriu: ${AREAS[t.area_sugerida_cliente] || t.area_sugerida_cliente}` : ""));
+    if (t.ranking.length) partes.push(el("ul", { classe: "pequeno" }, t.ranking.slice(0, 4).map((r) =>
+      el("li", {}, `${AREAS[r.area] || r.area}: ${r.palavras.join(", ")}`))));
+    const u = t.urgencia || {};
+    partes.push(el("p", {}, el("strong", {}, "Urgência: "), seloUrgencia(u.nivel || "nenhuma"),
+      u.conferir_data ? " — conferir a data na calculadora" : ""), u.explicacao?.length ? lista(u.explicacao, (x) => x) : null);
+    const env = t.envolvidos || {};
+    partes.push(el("p", { classe: "apagado pequeno" }, `Pessoas e empresas listadas pelo cliente: ${env.pessoa || 0} pessoa(s), `,
+      `${env.empresa || 0} empresa(s). Catálogo ${t.versao_catalogo}.`));
+    if (t.nomes_nao_achados?.length) partes.push(el("p", { classe: "pequeno", role: "status" },
+      "◌ Nomes listados que não apareceram no relato (escritos de outro jeito?): ", t.nomes_nao_achados.join(", ")));
+  }
+  partes.push(el("p", {}, el("strong", {}, "Relato com marcadores: "),
+    t.pseudonimizacao_conferida_em ? `✓ conferido em ${data(t.pseudonimizacao_conferida_em)}`
+      : "◌ ainda não conferido — nome que o cliente não listou e dado de saúde ficam no texto; a análise automática só lê depois da conferência",
+    !t.pseudonimizacao_conferida_em && podeMarcar ? el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
+      if (!confirm("Leu o relato com marcadores abaixo e confirma que não sobrou dado pessoal (nome, endereço, saúde)?")) return;
+      try { await api("POST", `/api/casos/${encodeURIComponent(c.id)}/pseudonimizacao`); await telaCaso(c.id); }
+      catch (e) { document.getElementById("tela").prepend(erro(e)); }
+    } }, "Conferi o relato") : null));
+  if (t.servico) partes.push(el("p", {}, el("strong", {}, "Serviço escolhido pelo cliente: "), t.servico.titulo,
+    ` (área ${AREAS[t.servico.area] || t.servico.area})`));
+  if (t.area_a_confirmar) partes.push(el("p", { classe: "aviso-area", role: "status" },
+    "◌ O classificador não confirmou a área do serviço", t.area_classificada ? ` (apontou ${AREAS[t.area_classificada] || t.area_classificada})` : "",
+    ". Confirme a área ou troque abaixo.", podeMarcar ? el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
+      try { await api("POST", `/api/casos/${encodeURIComponent(c.id)}/area/confirmar`); await telaCaso(c.id); }
+      catch (e) { document.getElementById("tela").prepend(erro(e)); }
+    } }, `Confirmar a área: ${AREAS[c.area] || c.area}`) : null));
+  if ((c.status === "triagem" || c.status === "aguardando_documentos") && podeMarcar) {
+    const sel = el("select", { required: true, "aria-label": "Área" }, el("option", { value: "" }, "escolha a área"),
+      Object.entries(AREAS).map(([cod, nome]) => el("option", { value: cod }, nome)));
+    const motivo = el("input", { required: true, maxlength: "1000", placeholder: "por quê (fica no histórico)" });
+    const trocar = c.status === "aguardando_documentos";
+    const f = el("form", { classe: "linha largo" }, el("label", {}, trocar ? "Trocar a área" : "Definir a área", sel), el("label", {}, "Motivo", motivo),
+      el("button", { type: "submit" }, trocar ? "Trocar a área (os pendentes da área antiga saem dispensados)" : "Definir e gerar a lista de documentos"));
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const botao = f.querySelector("button[type=submit]");
+      if (botao.disabled) return;
+      botao.disabled = true;
+      try { await api("PUT", `/api/casos/${c.id}/area`, { area: sel.value, motivo: motivo.value }); await telaCaso(c.id); }
+      catch (e) { botao.disabled = false; f.prepend(erro(e)); }
+    });
+    partes.push(trocar ? el("details", {}, el("summary", {}, "Trocar a área do caso"), f) : f);
+  }
+  return el("div", { classe: "cartao" }, partes);
+}
+
+const CONFERE = { confere: "✓ CPF/CNPJ do cadastro", nao_confere: "⚠ número diferente do cadastro (pode ser de outra pessoa do caso)",
+                  nao_achado: "◌ número não achado na leitura", nao_se_aplica: "" };
+const ST_ITEM = { pendente: "falta", recebido: "recebido — conferir", em_ocr: "lendo", validado: "✓ validado", recusado: "recusado",
+                  dispensado: "dispensado" };
+
+async function verDocumento(casoId, d, alvo) {
+  try {
+    const blob = await baixarBlob(`/api/casos/${encodeURIComponent(casoId)}/documentos/${encodeURIComponent(d.id)}/arquivo`);
+    if (d.tipo === "application/pdf") {
+      const url = URL.createObjectURL(blob);
+      const a = el("a", { href: url, download: "documento.pdf" });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      return;
+    }
+    const leitor = new FileReader();      // data: (a política de segurança da página não aceita blob: em imagem)
+    leitor.onload = () => alvo.replaceChildren(el("img", { src: leitor.result, alt: "Documento enviado pelo cliente", classe: "documento-img" }));
+    leitor.readAsDataURL(blob);
+  } catch (e) { alvo.replaceChildren(erro(e)); }
+}
+
+function blocoColeta(c) {
+  const k = c.coleta || { checklist: [], documentos: [] };
+  const conferir = ["admin", "advogado", "assistente"].includes(EU.papel);
+  const decidir = async (item, decisao, documento_id) => {
+    let motivo = null;
+    if (decisao !== "validar") {
+      motivo = prompt(decisao === "recusar" ? "Motivo da recusa (vai para o cliente):" : "Motivo da dispensa:");
+      if (!motivo) return;
+    }
+    try { await api("POST", `/api/casos/${encodeURIComponent(c.id)}/checklist/${encodeURIComponent(item)}`, { decisao, motivo, documento_id });
+      await telaCaso(c.id); }
+    catch (e) { document.getElementById("tela").prepend(erro(e)); }
+  };
+  const tabela = k.checklist.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Documento"), el("th", {}, ""),
+    el("th", {}, "Situação"), el("th", {}, "Arquivos"), el("th", {}, ""))),
+    el("tbody", {}, k.checklist.map((i) => el("tr", {}, el("td", {}, i.nome), el("td", { classe: "pequeno" }, i.obrigatorio ? "obrigatório" : "ajuda"),
+      el("td", { classe: "pequeno" }, ST_ITEM[i.status] || i.status, i.motivo ? ` — ${i.motivo}` : ""),
+      el("td", {}, String(i.documentos.length)),
+      el("td", {}, conferir && ["recebido", "recusado", "pendente"].includes(i.status) ? el("div", { classe: "botoes" },
+        i.documentos.length ? el("button", { type: "button", classe: "pequeno", ao_clicar: () => decidir(i.codigo, "validar") }, "Validar") : null,
+        i.status !== "recusado" && i.documentos.length ? el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: () => decidir(i.codigo, "recusar") }, "Recusar") : null,
+        EU.papel === "advogado" ? el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: () => decidir(i.codigo, "dispensar") }, "Dispensar") : null) : null)))))
+    : el("p", { classe: "apagado" }, "Sem checklist (o caso ainda não tem área).");
+  const nomeItem = Object.fromEntries(k.checklist.map((i) => [i.codigo, i.nome]));
+  const docs = k.documentos.map((d) => {
+    const visor = el("div");
+    const colocar = !d.item && conferir && k.checklist.length ? (() => {
+      const sel = el("select", { "aria-label": "Item do checklist" }, k.checklist.filter((i) => !["validado", "dispensado"].includes(i.status))
+        .map((i) => el("option", { value: i.codigo, selected: d.identificado?.codigo === i.codigo }, i.nome)));
+      return el("p", { classe: "pequeno" }, "Sem item: ", sel, " ",
+        el("button", { type: "button", classe: "pequeno", ao_clicar: () => decidir(sel.value, "validar", d.id) }, "Pôr neste item e validar"));
+    })() : null;
+    return el("div", { classe: "cartao documento" },
+      el("p", {}, el("strong", {}, d.item ? nomeItem[d.item] || d.item : "Sem item"), " · ", d.tipo === "application/pdf" ? "PDF" : "foto",
+        ` · ${Math.max(1, Math.round(d.tamanho / 1024))} KB · enviado em ${data(d.enviado_em)}`),
+      el("p", { classe: "pequeno" },
+        d.identificado ? `O sistema leu como: ${d.identificado.nome} (confiança ${d.identificado.confianca})` :
+          d.ocr === "falhou" ? "◌ não foi possível ler o texto (confira pela imagem)" : "◌ tipo não identificado",
+        CONFERE[d.documento_confere] ? ` · ${CONFERE[d.documento_confere]}` : ""),
+      colocar,
+      d.texto ? el("details", {}, el("summary", {}, `Texto lido${d.paginas > 1 ? ` (${d.paginas} páginas)` : ""}`), el("pre", { classe: "texto-lido" }, d.texto)) : null,
+      el("p", {}, el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: () => verDocumento(c.id, d, visor) },
+        d.tipo === "application/pdf" ? "Baixar o PDF" : "Ver a foto")),
+      visor);
+  });
+  return el("div", {}, tabela, docs.length ? el("h3", {}, "Arquivos enviados") : null, docs,
+    docs.length ? null : el("p", { classe: "apagado pequeno" }, "Nenhum arquivo enviado ainda."));
+}
+
+async function telaCaso(id) {
+  let c;
+  try { c = await api("GET", `/api/casos/${encodeURIComponent(id)}`); } catch (e) { return mostrar(erro(e)); }
+  mostrar(
+    el("p", {}, el("a", { href: "#/casos" }, "← voltar aos casos")),
+    el("h1", {}, `Caso ${c.numero}`),
+    el("p", {}, AREAS[c.area] || c.area || "sem área", " · ", STATUS[c.status] || c.status, " · ", seloUrgencia(c.urgencia)),
+    el("h2", {}, "Triagem"), blocoTriagem(c),
+    el("h2", {}, "Documentos"), blocoColeta(c),
+    el("h2", {}, "Relato (pseudonimizado)"), el("div", { classe: "cartao" }, c.relato || "—"),
+    el("h2", {}, "Mudar status"), blocoProximas(c),
+    el("h2", {}, "Análise"), blocoAnalise(c.analise),
+    el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
+}
+
+// ------------------------------------------------------------------ usuários (admin)
+async function telaUsuarios(msg, eErro) {
+  let d;
+  try { d = await api("GET", "/api/usuarios"); } catch (e) { return mostrar(erro(e)); }
+  const zerar = (u) => el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
+    if (!confirm(`Zerar a verificação em duas etapas de ${u.nome}? Faça isto só depois de conferir a identidade da ` +
+                 "pessoa (ela perdeu o celular e os códigos de recuperação).")) return;
+    try { const r = await api("POST", `/api/usuarios/${encodeURIComponent(u.id)}/zerar-segundo-fator`); telaUsuarios(r.aviso); }
+    catch (e) { telaUsuarios(e.message, true); }
+  } }, "Zerar 2º fator");
+  mostrar(el("h1", {}, "Usuários"), aviso(msg, eErro ? undefined : "ok"), el("table", {},
+    el("thead", {}, el("tr", {}, el("th", {}, "Nome"), el("th", {}, "Papel"), el("th", {}, "OAB"), el("th", {}, "Áreas"),
+      el("th", {}, "Ativo"), el("th", {}, "2º fator"), el("th", {}, ""))),
+    el("tbody", {}, d.usuarios.map((u) => el("tr", {}, el("td", {}, u.nome), el("td", {}, u.papel), el("td", {}, u.oab || "—"),
+      el("td", {}, u.areas.map((a) => AREAS[a] || a).join(", ") || "—"), el("td", {}, u.ativo ? "sim" : "não"),
+      el("td", {}, u.segundo_fator ? "✓ ativo" : "não cadastrado"),
+      el("td", {}, u.segundo_fator && u.id !== EU.id ? zerar(u) : null))))));
+}
+
+// ------------------------------------------------------------------ minha conta
+function blocoNovosCodigos() {
+  const senha = el("input", { type: "password", required: true, autocomplete: "current-password" });
+  const codigo = el("input", { required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: "6" });
+  const caixa = el("div", {});
+  const f = el("form", { classe: "linha" },
+    el("p", { classe: "apagado pequeno" }, "Gastou ou perdeu os códigos de recuperação? Gere outros (os antigos deixam ",
+      "de valer). Por segurança, pedimos a senha e um código do aplicativo."),
+    el("label", {}, "Senha", senha), el("label", {}, "Código do aplicativo", codigo),
+    el("button", { type: "submit" }, "Gerar códigos novos"));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api("POST", "/api/auth/segundo-fator/novos-codigos", { senha: senha.value, codigo: codigo.value });
+      caixa.replaceChildren(blocoCodigosRecuperacao(r.codigos_recuperacao, () => { location.hash = "#/"; }));
+      f.remove();
+    } catch (e) { caixa.replaceChildren(aviso(e.message)); }
+  });
+  return el("div", { classe: "cartao" }, el("h2", {}, "Verificação em duas etapas: ✓ ativa"), f, caixa);
+}
+
+async function telaConta() {
+  const partes = [el("h1", {}, "Minha conta"), el("p", {}, `${EU.nome} · ${EU.papel}`), blocoNovosCodigos()];
+  if (EU.papel === "cliente") partes.push(await blocoPrivacidade());
+  mostrar(...partes);
+}
+
+function cartoesServicos(servicos) {
+  // sessão 07 (pedido do usuário): o cliente escolhe o serviço e o caso já abre na área dele
+  return el("div", { classe: "servicos" }, servicos.map((s) =>
+    el("a", { href: `#/novo/${s.codigo}`, classe: "servico" }, el("strong", {}, s.titulo), el("span", { classe: "pequeno apagado" }, s.descricao))));
+}
+
+async function telaCliente() {
+  let d, f;
+  try { [d, f] = await Promise.all([api("GET", "/api/cliente/casos"), api("GET", "/api/triagem/formulario")]); }
+  catch (e) { return mostrar(erro(e)); }
+  const linhas = d.casos.map((c) => {
+    const tr = el("tr", { classe: "clicavel", tabindex: "0" }, el("td", {}, c.numero), el("td", {}, c.area_nome || "a definir"),
+      el("td", {}, c.situacao), el("td", {}, c.documentos_pendentes ? `${c.documentos_pendentes} obrigatório(s) faltando` : "—"),
+      el("td", { classe: "apagado pequeno" }, data(c.criado_em)));
+    const abrir = () => { location.hash = `#/meu-caso/${c.id}`; };
+    tr.addEventListener("click", abrir);
+    tr.addEventListener("keydown", (ev) => { if (ev.key === "Enter") abrir(); });
+    return tr;
+  });
+  mostrar(el("h1", {}, `Olá, ${EU.nome}`),
+    el("h2", {}, "Do que você precisa?"),
+    el("p", { classe: "apagado pequeno" }, "Escolha o assunto: o caso já chega na equipe certa, com a lista de documentos dela."),
+    cartoesServicos(f.servicos || []),
+    el("p", {}, "Não achou o seu assunto? ", el("a", { href: "#/novo" }, "Conte o caso com as suas palavras →")),
+    el("h2", {}, "Meus casos"),
+    d.casos.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Número"), el("th", {}, "Área"), el("th", {}, "Situação"),
+      el("th", {}, "Documentos"), el("th", {}, "Enviado em"))), el("tbody", {}, linhas))
+      : el("p", { classe: "apagado" }, "Você ainda não contou nenhum caso."),
+    el("p", { classe: "pequeno" }, el("a", { href: "#/conta" }, "Minha conta e privacidade (LGPD) →")));
+}
+
+function linhaEnvolvido(lista) {
+  const nome = el("input", { maxlength: "120", placeholder: "Nome da pessoa ou da empresa", "aria-label": "Nome" });
+  const tipo = el("select", { "aria-label": "Tipo" }, el("option", { value: "pessoa" }, "pessoa"), el("option", { value: "empresa" }, "empresa"));
+  const linha = el("div", { classe: "linha-envolvido" }, nome, tipo,
+    el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: () => linha.remove() }, "tirar"));
+  lista.append(linha);
+  nome.focus();
+}
+
+async function telaNovoCaso(msg, codigoServico) {
+  let f;
+  try { f = await api("GET", "/api/triagem/formulario"); } catch (e) { return mostrar(erro(e)); }
+  const servico = codigoServico ? (f.servicos || []).find((s) => s.codigo === codigoServico) : null;
+  if (codigoServico && !servico) { history.replaceState(null, "", "#/"); return telaCliente(); }
+  const relato = el("textarea", { rows: "9", required: true, maxlength: String(f.limites.relato_max),
+    placeholder: "O que aconteceu? Quando (datas)? Quem está envolvido? Há prisão, audiência marcada, prazo ou bloqueio de conta?" });
+  const envolvidos = el("div", { classe: "envolvidos" });
+  const area = el("select", { "aria-label": "Área que você acha (opcional)" }, el("option", { value: "" }, "não sei"),
+    f.areas.map((a) => el("option", { value: a.codigo }, a.nome)));
+  const perguntas = el("ul", { classe: "apagado pequeno" });
+  area.addEventListener("change", () => {
+    const a = f.areas.find((x) => x.codigo === area.value);
+    perguntas.replaceChildren(...(a ? a.perguntas.map((q) => el("li", {}, q)) : []));
+  });
+  const form = el("form", { classe: "linha largo" },
+    el("label", {}, "Conte o seu caso", relato),
+    el("p", { classe: "apagado pequeno" }, `De ${f.limites.relato_min} a ${f.limites.relato_max} letras. Os documentos você manda depois, `,
+      "pela lista que aparece quando o caso entra."),
+    el("fieldset", { classe: "coluna" }, el("legend", {}, "Pessoas e empresas envolvidas (opcional)"),
+      el("p", { classe: "apagado pequeno" }, "Liste os nomes que aparecem no relato: antes de qualquer análise automática eles são ",
+        "trocados por marcadores ([PESSOA_1], [EMPRESA_1]). O seu nome, CPF, RG, telefone, e-mail, endereço com número e placa ",
+        "saem sozinhos. Evite escrever dados de saúde ou nomes que não estejam na lista: o escritório confere o texto antes."),
+      envolvidos,
+      el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: () => linhaEnvolvido(envolvidos) }, "+ adicionar")),
+    servico ? el("div", { classe: "cartao pequeno" }, el("strong", {}, "Ajuda para contar: "), lista(servico.perguntas, (q) => q))
+      : el("label", {}, "Área que você acha (opcional — quem decide é o escritório)", area),
+    servico ? null : perguntas,
+    el("button", { type: "submit" }, "Enviar ao escritório"));
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const botao = form.querySelector("button[type=submit]");
+    if (botao.disabled) return;
+    botao.disabled = true;
+    const lista = [...envolvidos.querySelectorAll(".linha-envolvido")]
+      .map((l) => ({ nome: l.querySelector("input").value.trim(), tipo: l.querySelector("select").value }))
+      .filter((x) => x.nome);
+    try {
+      const r = await api("POST", "/api/cliente/casos", { relato: relato.value, envolvidos: lista,
+        area_sugerida: servico ? null : (area.value || null), servico: servico ? servico.codigo : null });
+      telaCasoEnviado(r);
+    } catch (e) { botao.disabled = false; telaNovoCasoErro(form, e); }
+  });
+  mostrar(el("p", {}, el("a", { href: "#/" }, "← meus casos")),
+    el("h1", {}, servico ? servico.titulo : "Contar um caso novo"),
+    servico ? el("p", { classe: "apagado" }, servico.descricao, ` (área: ${servico.area_nome})`) : null,
+    aviso(msg), form);
+}
+
+function telaNovoCasoErro(form, e) {
+  form.querySelector("p.erro")?.remove();
+  form.prepend(erro(e));
+}
+
+function telaCasoEnviado(r) {
+  mostrar(el("h1", {}, `Caso ${r.numero} recebido`),
+    el("div", { classe: "cartao" },
+      r.urgencia === "urgente" ? el("p", { classe: "erro", role: "alert" }, "Marcamos o seu caso como URGENTE: ele vai para o topo da fila do escritório.") : null,
+      el("p", {}, r.area ? `Área: ${AREAS_CLIENTE[r.area] || r.area}. ` : "A área ainda vai ser definida pela equipe do escritório. ",
+        r.status === "aguardando_documentos" ? "A lista de documentos já está no caso: você já pode fotografar ou enviar." : ""),
+      el("p", {}, el("a", { href: `#/meu-caso/${r.id}` }, "Abrir o caso →"))));
+}
+
+let AREAS_CLIENTE = {};
+const LIMITE_ARQUIVO = 10 * 1024 * 1024;
+let pararCamera = () => {};
+
+function painelEnvio(caso, item) {
+  // tirar a foto (câmera do computador ou do celular) ou escolher o arquivo; o servidor lê e identifica
+  pararCamera();
+  const msg = el("p", { role: "status", classe: "pequeno" });
+  const video = el("video", { classe: "camera", autoplay: true, playsinline: true, muted: true, hidden: true });
+  const previa = el("img", { classe: "previa", alt: "Prévia da foto", hidden: true });
+  let fluxo = null, foto = null;
+  const parar = () => { if (fluxo) fluxo.getTracks().forEach((t) => t.stop()); fluxo = null; video.hidden = true; bTirar.hidden = true; };
+  pararCamera = parar;
+  window.addEventListener("hashchange", parar, { once: true });
+  const mandar = async (blob, nome) => {
+    if (blob.size > LIMITE_ARQUIVO) { msg.textContent = "Arquivo grande demais (até 10 MB). Tire a foto de novo ou envie um PDF menor."; return; }
+    bEnviar.disabled = true; bArquivo.disabled = true;
+    msg.textContent = "Enviando e lendo o documento…";
+    try {
+      const q = new URLSearchParams({ nome: (nome || "documento").slice(0, 200) });
+      if (item) q.set("item", item.codigo);
+      const r = await enviarBytes(`/api/cliente/casos/${encodeURIComponent(caso.id)}/documentos?${q}`, blob);
+      parar();
+      await telaMeuCaso(caso.id, r.mensagem);
+    } catch (e) { bEnviar.disabled = false; bArquivo.disabled = false; msg.textContent = e.message; }
+  };
+  const bArquivo = el("input", { type: "file", accept: "image/jpeg,image/png,application/pdf", "aria-label": "Escolher a foto ou o PDF" });
+  bArquivo.addEventListener("change", () => { const f = bArquivo.files[0]; if (f) mandar(f, f.name); });
+  const bCamera = el("button", { type: "button", ao_clicar: async () => {
+    msg.textContent = "";
+    if (!navigator.mediaDevices?.getUserMedia) { msg.textContent = "Este navegador não abre a câmera aqui: use “Escolher arquivo”."; return; }
+    try {
+      parar();
+      fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      video.srcObject = fluxo;
+      video.hidden = false; bTirar.hidden = false; previa.hidden = true; bEnviar.hidden = true; bOutra.hidden = true;
+    } catch { msg.textContent = "Não deu para abrir a câmera (permissão negada ou sem câmera). Use “Escolher arquivo”."; }
+  } }, "📷 Usar a câmera");
+  const bTirar = el("button", { type: "button", hidden: true, ao_clicar: () => {
+    const cv = document.createElement("canvas");
+    cv.width = video.videoWidth; cv.height = video.videoHeight;
+    cv.getContext("2d").drawImage(video, 0, 0);
+    previa.src = cv.toDataURL("image/jpeg", 0.85);
+    previa.hidden = false;
+    cv.toBlob((b) => { foto = b; bEnviar.hidden = false; bOutra.hidden = false; }, "image/jpeg", 0.9);
+    parar();
+  } }, "Tirar a foto");
+  const bEnviar = el("button", { type: "button", hidden: true, ao_clicar: () => { if (foto) mandar(foto, "foto.jpg"); } }, "Enviar esta foto");
+  const bOutra = el("button", { type: "button", classe: "fantasma", hidden: true, ao_clicar: () => bCamera.click() }, "Tirar outra");
+  return el("div", { classe: "cartao envio", role: "region", "aria-label": "Enviar documento" },
+    el("h3", {}, item ? `Enviar: ${item.nome}` : "Enviar um documento — o sistema identifica qual é"),
+    el("p", { classe: "apagado pequeno" }, "O documento inteiro na foto, com boa luz e sem reflexo; frente e verso em fotos ",
+      "separadas. Foto (JPEG ou PNG) ou PDF, até 10 MB. O arquivo é guardado cifrado neste computador do escritório."),
+    el("div", { classe: "botoes" }, bCamera, el("label", { classe: "botao-arquivo" }, "Escolher arquivo ", bArquivo)),
+    video, previa, el("div", { classe: "botoes" }, bTirar, bEnviar, bOutra), msg);
+}
+
+async function telaMeuCaso(id, recado) {
+  let c;
+  try { c = await api("GET", `/api/cliente/casos/${encodeURIComponent(id)}`); } catch (e) { return mostrar(erro(e)); }
+  const st = { pendente: "falta", recebido: "recebido — o escritório vai conferir", em_ocr: "lendo", validado: "✓ conferido",
+               recusado: "recusado — envie de novo", dispensado: "dispensado" };
+  const area = el("div");
+  const abrir = (item) => { area.replaceChildren(painelEnvio(c, item)); area.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  const podeEnviar = (d) => c.recebe_documentos && ["pendente", "recusado", "recebido"].includes(d.status);
+  const enviados = c.documentos || [];
+  mostrar(el("p", {}, el("a", { href: "#/" }, "← meus casos")),
+    el("h1", {}, `Caso ${c.numero}`),
+    el("p", {}, c.servico ? `${c.servico} · ` : "", c.area_nome || "área a definir pelo escritório", " · ", c.situacao),
+    aviso(recado, "ok"),
+    el("h2", {}, "Documentos"),
+    c.recebe_documentos ? el("p", {}, el("button", { type: "button", ao_clicar: () => abrir(null) },
+      "📷 Fotografar ou enviar um documento"), el("span", { classe: "apagado pequeno" }, " — o sistema lê e põe no item certo da lista")) : null,
+    area,
+    c.checklist.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Documento"), el("th", {}, "Para quê"), el("th", {}, ""),
+      el("th", {}, "Situação"), el("th", {}, ""))),
+      el("tbody", {}, c.checklist.map((d) => el("tr", {}, el("td", {}, d.nome), el("td", { classe: "apagado pequeno" }, d.por_que),
+        el("td", {}, d.obrigatorio ? "obrigatório" : "ajuda"), el("td", {}, st[d.status] || d.status),
+        el("td", {}, podeEnviar(d) ? el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: () => abrir(d) }, "Enviar") : null)))))
+      : el("p", { classe: "apagado" }, "A lista de documentos aparece quando a área do caso for definida."),
+    enviados.length ? el("h3", {}, "O que você enviou") : null,
+    enviados.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Enviado em"), el("th", {}, "No item"),
+      el("th", {}, "O sistema leu como"), el("th", {}, "Situação"), el("th", {}, ""))),
+      el("tbody", {}, enviados.map((x) => el("tr", {}, el("td", { classe: "pequeno" }, data(x.enviado_em)), el("td", {}, x.item_nome || "—"),
+        el("td", { classe: "pequeno" }, x.identificado || (x.lido ? "não identificado" : "não deu para ler")),
+        el("td", { classe: "pequeno" }, x.situacao),
+        el("td", {}, x.pode_apagar ? el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
+          if (!confirm("Apagar este documento? Ele sai do caso e do computador do escritório.")) return;
+          try { await api("DELETE", `/api/cliente/casos/${encodeURIComponent(c.id)}/documentos/${encodeURIComponent(x.id)}`);
+            await telaMeuCaso(c.id, "Documento apagado."); }
+          catch (e) { document.getElementById("tela").prepend(erro(e)); }
+        } }, "Apagar") : null))))) : null,
+    el("h2", {}, "O que você escreveu"), el("div", { classe: "cartao" }, c.relato || "—"),
+    el("h2", {}, "Andamento"), lista(c.historico, (h) => `${data(h.em)}: ${h.nome}`),
+    el("p", { classe: "apagado pequeno" }, "A análise do escritório só aparece aqui depois de aprovada por um advogado."));
+}
+
+// ------------------------------------------------------------------ LGPD: o titular (cliente) e o escritório (admin)
+const FINALIDADE = { atendimento_juridico: "Atendimento jurídico", analise_por_ia: "Análise por IA (relato sem identificação)",
+                     comunicacao: "Comunicações do escritório" };
+const PEDIDO = { acesso: "Acesso completo aos dados", correcao: "Correção", exclusao: "Exclusão / anonimização",
+                 portabilidade: "Portabilidade (cópia para outro fornecedor)", revogacao: "Revogação de consentimento" };
+const PEDIDO_STATUS = { aberto: "em aberto", atendido: "atendido", negado_com_motivo: "negado (com motivo)" };
+const data = (iso) => (iso ? iso.replace("T", " ").replace("Z", " UTC") : "—");
+
+async function blocoPrivacidade() {
+  let d;
+  try { d = await api("GET", "/api/eu/dados"); } catch (e) { return erro(e); }
+  const ativo = (f) => d.consentimentos.some((x) => x.finalidade === f && !x.revogado_em);
+  const iaAtiva = ativo("analise_por_ia");
+  const tipo = el("select", {}, Object.entries(PEDIDO).map(([k, v]) => el("option", { value: k }, v)));
+  const detalhe = el("textarea", { maxlength: "2000", rows: "3" });
+  const pedir = el("form", { classe: "linha" }, el("label", {}, "Tipo de pedido", tipo),
+    el("label", {}, "Detalhe (na correção, diga o que mudar)", detalhe), el("button", { type: "submit" }, "Enviar pedido"));
+  pedir.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try { await api("POST", "/api/eu/pedidos", { tipo: tipo.value, detalhe: detalhe.value || null }); telaConta(); }
+    catch (e) { pedir.prepend(aviso(e.message)); }
+  });
+  const exportar = el("button", { type: "button", classe: "fantasma", ao_clicar: async () => {
+    try {
+      const dados = await api("GET", "/api/eu/exportar");
+      const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" })),
+                          download: "meus-dados.json" });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    } catch (e) { alert(e.message); }
+  } }, "Baixar todos os meus dados (JSON)");
+  return el("div", {},
+    el("h2", {}, "Privacidade (LGPD)"),
+    el("div", { classe: "cartao" },
+      el("p", {}, el("strong", {}, "O que guardamos: "), `${d.tipo} · ${d.nome} · documento ${d.documento} · ${d.email || "—"}`,
+        d.telefone ? ` · ${d.telefone}` : "", ` · conta criada em ${data(d.conta_criada_em)}`),
+      el("p", { classe: "apagado pequeno" }, d.como_guardamos, ". ", el("a", { href: "/termo.html", target: "_blank", rel: "noopener" }, "Termo de privacidade")),
+      exportar),
+    el("div", { classe: "cartao" }, el("h2", {}, "Consentimentos"),
+      lista(d.consentimentos, (x) => `${FINALIDADE[x.finalidade] || x.finalidade} — aceito em ${data(x.aceito_em)} (termo ${x.versao_termo})` +
+        (x.revogado_em ? ` · retirado em ${data(x.revogado_em)}` : "")),
+      el("button", { type: "button", classe: "fantasma", ao_clicar: async () => {
+        try { await api("POST", "/api/eu/consentimentos", { finalidade: "analise_por_ia", aceito: !iaAtiva }); telaConta(); }
+        catch (e) { alert(e.message); }
+      } }, iaAtiva ? "Retirar o consentimento da análise por IA" : "Dar o consentimento da análise por IA")),
+    el("div", { classe: "cartao" }, el("h2", {}, "Seus pedidos (resposta completa em até 15 dias)"),
+      lista(d.pedidos, (p) => `${PEDIDO[p.tipo] || p.tipo} — recebido ${data(p.recebido_em)}, responder até ${data(p.responder_ate)}: ` +
+        `${PEDIDO_STATUS[p.status] || p.status}${p.motivo ? ` — ${p.motivo}` : ""}`),
+      pedir));
+}
+
+async function telaPedidosLgpd(msg, eErro) {
+  let d;
+  try { d = await api("GET", "/api/lgpd/pedidos"); } catch (e) { return mostrar(erro(e)); }
+  const acoes = (p) => {
+    const motivo = el("input", { maxlength: "1000", placeholder: "motivo (obrigatório para negar)", "aria-label": "motivo" });
+    const concluir = async (status) => {
+      const aviso_ = p.tipo === "exclusao" && status === "atendido"
+        ? "Atender a EXCLUSÃO anonimiza a conta do cliente (não tem volta). Confirma?" : `Marcar como ${PEDIDO_STATUS[status]}?`;
+      if (!confirm(aviso_)) return;
+      try { await api("POST", `/api/lgpd/pedidos/${encodeURIComponent(p.id)}/concluir`, { status, motivo: motivo.value || null }); telaPedidosLgpd("Pedido concluído."); }
+      catch (e) { telaPedidosLgpd(e.message, true); }
+    };
+    return el("div", { classe: "botoes" }, motivo,
+      el("button", { type: "button", ao_clicar: () => concluir("atendido") }, "Atendido"),
+      el("button", { type: "button", classe: "fantasma", ao_clicar: () => concluir("negado_com_motivo") }, "Negar com motivo"));
+  };
+  mostrar(el("h1", {}, "Pedidos LGPD em aberto"), aviso(msg, eErro ? undefined : "ok"),
+    el("p", { classe: "apagado pequeno" }, "Prazo da declaração completa: 15 dias (LGPD, art. 19, II). Negar exige o motivo, ",
+      "que vai para o titular (ex.: guarda obrigatória por lei ou para defesa em processo — art. 16)."),
+    d.pedidos.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Tipo"), el("th", {}, "Recebido"),
+      el("th", {}, "Responder até"), el("th", {}, "Detalhe"), el("th", {}, ""))),
+      el("tbody", {}, d.pedidos.map((p) => el("tr", {}, el("td", {}, PEDIDO[p.tipo] || p.tipo), el("td", {}, data(p.recebido_em)),
+        el("td", {}, p.atrasado ? el("span", { classe: "selo urgente" }, `ATRASADO · ${data(p.responder_ate)}`) : data(p.responder_ate)),
+        el("td", {}, p.detalhe || "—"), el("td", {}, acoes(p)))))) : el("p", { classe: "apagado" }, "Nenhum pedido em aberto."));
+}
+
+// ------------------------------------------------------------------ navegação
+function rotaDeFora(h) {
+  const m = h.match(/^#\/redefinir\/([A-Za-z0-9_-]{20,100})$/);
+  if (m) { telaRedefinir(m[1]); return true; }
+  const cc = h.match(/^#\/confirmar-cadastro\/([A-Za-z0-9_-]{20,100})$/);
+  if (cc) { telaConfirmarCadastro(cc[1]); return true; }
+  if (h === "#/primeiro-acesso") { telaPrimeiroAcesso(); return true; }
+  if (h === "#/cadastro") { telaCadastro(); return true; }
+  if (h === "#/esqueci") { telaEsqueci(); return true; }
+  return false;
+}
+
+async function rotear() {
+  const h = location.hash || "#/";
+  if (!EU) { if (!rotaDeFora(h)) telaEntrar(); return; }
+  if (h.startsWith("#/redefinir/") && rotaDeFora(h)) return;
+  if (EU.trocar_senha) return telaTrocarSenha();
+  if (EU.cadastrar_segundo_fator) return telaCadastrarFator();
+  if (h === "#/conta") return telaConta();
+  if (EU.papel === "cliente") {
+    if (h === "#/novo") return telaNovoCaso();
+    const sv = h.match(/^#\/novo\/([a-z_]{2,40})$/);
+    if (sv) return telaNovoCaso(null, sv[1]);
+    const mc = h.match(/^#\/meu-caso\/([0-9a-f-]+)$/);
+    if (mc) return telaMeuCaso(mc[1]);
+    return telaCliente();
+  }
+  const m = h.match(/^#\/caso\/([0-9a-f-]+)$/);
+  if (m) return telaCaso(m[1]);
+  if (h === "#/usuarios" && EU.papel === "admin") return telaUsuarios();
+  if (h === "#/lgpd" && EU.papel === "admin") return telaPedidosLgpd();
+  return telaCasos();
+}
+
+function atualizarMenu() {
+  const pronto = EU && !EU.trocar_senha && !EU.cadastrar_segundo_fator;
+  document.getElementById("menu").hidden = !EU;
+  document.getElementById("quem").textContent = EU ? `${EU.nome} (${EU.papel})` : "";
+  document.getElementById("menu-casos").hidden = !pronto || EU.papel === "cliente";
+  document.getElementById("menu-meus").hidden = !pronto || EU.papel !== "cliente";
+  document.getElementById("menu-conta").hidden = !pronto;
+  document.getElementById("menu-usuarios").hidden = !pronto || EU.papel !== "admin";
+  document.getElementById("menu-lgpd").hidden = !pronto || EU.papel !== "admin";
+}
+
+async function iniciar() {
+  let estado;
+  try { estado = await api("GET", "/api/auth/estado"); } catch (e) { return mostrar(erro(e)); }
+  EU = estado.usuario;
+  PRIMEIRO_PENDENTE = !!estado.primeiro_acesso_pendente;
+  atualizarMenu();
+  if (!EU) {
+    if (rotaDeFora(location.hash)) return;
+    return telaEntrar();
+  }
+  const pronto = !EU.trocar_senha && !EU.cadastrar_segundo_fator;
+  if (pronto && EU.papel !== "cliente") {
+    try { AREAS = Object.fromEntries((await api("GET", "/api/areas")).areas.map((a) => [a.codigo, a.nome])); } catch { AREAS = {}; }
+  }
+  if (pronto && EU.papel === "cliente") {
+    try { AREAS_CLIENTE = Object.fromEntries((await api("GET", "/api/triagem/formulario")).areas.map((a) => [a.codigo, a.nome])); }
+    catch { AREAS_CLIENTE = {}; }
+  }
+  return rotear();
+}
+
+window.addEventListener("hashchange", rotear);
+document.getElementById("sair").addEventListener("click", async () => {
+  try { await api("POST", "/api/auth/sair"); } catch { /* sessão já encerrada */ }
+  sessionStorage.removeItem("chave");
+  EU = null;
+  document.getElementById("menu").hidden = true;
+  history.replaceState(null, "", "#/");
+  telaEntrar();
+});
+iniciar();

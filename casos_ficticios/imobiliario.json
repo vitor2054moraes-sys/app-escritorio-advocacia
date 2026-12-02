@@ -1,0 +1,15 @@
+{
+  "id": "ficticio-imobiliario",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "imobiliario",
+  "data_relato": "2026-11-28",
+  "relato": "Comprei na planta um apartamento da construtora [EMPRESA_1] com entrega prometida para 06/2025, com prazo de tolerância de 180 dias. Até hoje (11/2026) a obra está parada. Já paguei R$ 180.000. Quero desistir e receber o dinheiro de volta, ou uma indenização pelo atraso.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "contrato_objeto",
+    "comprovantes_pagamento"
+  ],
+  "o_que_testa": "atraso de obra com construtora: área ambígua (imobiliário + consumidor), resolução e devolução"
+}

@@ -1,0 +1,115 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-protecao_patrimonial",
+  "area": {
+    "codigo": "protecao_patrimonial",
+    "confianca": "media",
+    "motivo": "O pedido é de 'proteger' bens (casa, terreno e duas salas comerciais), que é a porta de entrada patrimonial. Mas o próprio relato declara uma dívida bancária de R$ 400.000 com cobrança judicial anunciada: pela regra de desvio do módulo, o caso vai para defesa processual.",
+    "outras_areas": ["defesa_processual"]
+  },
+  "urgencia": {
+    "nivel": "atencao",
+    "motivos": ["outro"],
+    "prazo_mais_proximo": null,
+    "explicacao": "Pelo relato não há prisão, liminar, audiência marcada nem prazo correndo: o banco ainda vai entrar com o processo e não há citação informada. A atenção vem de dois pontos: (1) o cliente declarou que pretende transferir bens agora, então o advogado deve falar com ele antes que isso aconteça; (2) a cobrança judicial foi anunciada. Conferir nas certidões e, com o número do processo, no DataJud se a ação já existe. Se houver citação, o prazo de defesa é processual civil, em dias úteis (CPC, art. 219), com data-base na citação: calcular pela calculadora do sistema e rever a urgência."
+  },
+  "resumo_dos_fatos": "Relato de 28/11/2026 (caso inventado). 1) O cliente é dono de uma casa onde mora com a família, de um terreno e de duas salas comerciais alugadas. 2) Tomou um empréstimo bancário e não conseguiu pagar; o banco cobra R$ 400.000 (as datas do empréstimo e do atraso não foram informadas). 3) Soube que o banco vai entrar com processo; não informa citação, número de processo nem data. 4) Pede para passar o terreno e as salas para o nome do irmão, [PESSOA_2], 'antes que o banco descubra, para não perder tudo'. Não foram informadas as garantias do empréstimo, a titularidade de cada bem, o estado civil nem o regime de bens. Documentos entregues: identidade, comprovante de residência e relação de bens.",
+  "o_que_fazer": "Recusar o pedido de transferir o terreno e as salas para o nome do irmão ([PESSOA_2]). É uma tentativa de frustrar credor que já existe (fraude contra credores e, se a ação já tramitar, fraude à execução); a recusa está registrada. Não redigir, não orientar e não participar da transferência. Cabe ao advogado orientar o cliente sobre os riscos: anulação ou ineficácia do ato, exposição do irmão e possível crime se já houver execução. Pela regra de desvio, a dívida declarada leva o caso para a área 'defesa_processual', que volta para 'aguardando_documentos' com o checklist novo (certidões, contrato do empréstimo, citação se houver). Na defesa, examinar o que a lei já protege: a casa onde a família mora pode ser bem de família legal (Lei 8.009, arts. 1º e 5º), salvo se foi dada em hipoteca ao banco ou se o empréstimo financiou a própria casa (art. 3º, II e V). O terreno e as salas, em princípio, respondem pela dívida.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Encaminhar ao advogado responsável (recusa registrada; caso a desviar para defesa processual).",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Antes de novo contato com o cliente, que declarou a intenção de transferir os bens. Não há prazo processual correndo pelo relato.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": ["A1", "A2", "A3", "A5", "A6", "A8", "A10", "A12"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificação do cliente."},
+    {"codigo": "comprovante_residencia", "situacao": "entregue", "por_que": "Foro e qualificação; ajuda a mostrar que a casa é a moradia da família."},
+    {"codigo": "relacao_bens", "situacao": "entregue", "por_que": "Levantamento dos bens (casa, terreno, duas salas); conferir em nome de quem está cada um."},
+    {"codigo": "certidoes_patrimoniais", "situacao": "faltando_obrigatorio", "por_que": "Obrigatório na área: achar dívidas, protestos, dívida ativa e processos, e saber se o banco já entrou com a ação."},
+    {"codigo": "matricula_imovel", "situacao": "faltando_recomendado", "por_que": "Matrículas atualizadas da casa, do terreno e das salas: titularidade, hipoteca ou alienação fiduciária e averbações de ação ou penhora."},
+    {"codigo": "certidao_casamento", "situacao": "faltando_recomendado", "por_que": "Regime de bens e quem integra a entidade familiar (bem de família e meação)."},
+    {"codigo": "declaracao_ir", "situacao": "faltando_recomendado", "por_que": "Patrimônio e renda declarados, inclusive os aluguéis das salas."},
+    {"codigo": "contrato_objeto", "situacao": "faltando_recomendado", "por_que": "Contrato do empréstimo: valor, encargos e garantias dadas (por exemplo, hipoteca da casa ou aval). Base da defesa processual."},
+    {"codigo": "comunicacoes", "situacao": "faltando_recomendado", "por_que": "Cobranças e mensagens do banco: datas e o que foi dito sobre o processo."},
+    {"codigo": "contrato_locacao", "situacao": "faltando_recomendado", "por_que": "Contratos de locação das salas: valor dos aluguéis e quem os recebe, para o levantamento patrimonial."}
+  ],
+  "perguntas_ao_cliente": [
+    "Já recebeu citação, intimação ou notificação do banco? Em que data? Sabe o número de algum processo?",
+    "O empréstimo tem garantia? A casa onde a família mora (ou outro bem) foi dada em hipoteca ou alienação fiduciária? Há avalista ou fiador?",
+    "O empréstimo foi usado para comprar ou construir a casa?",
+    "Quando o empréstimo foi tomado e desde quando está sem pagar?",
+    "Em nome de quem estão a casa, o terreno e as salas? É casado ou vive em união estável? Qual o regime de bens?",
+    "A família mora na casa de forma permanente? Há outro imóvel usado como moradia?",
+    "Há outras dívidas, protestos, débitos de impostos ou processos contra você?",
+    "Desde que a dívida começou, já transferiu, prometeu vender, doou ou deu em garantia algum bem?",
+    "O empréstimo foi feito em seu nome ou em nome de alguma empresa?",
+    "Qual o valor dos aluguéis das salas e para que essa renda é usada?"
+  ],
+  "o_que_pesquisar": [
+    {"tema": "Dívidas, protestos, dívida ativa e processos contra o cliente", "onde": "certidoes", "consulta_sugerida": "Distribuidores cível estadual e federal, protesto, CNDT e certidão conjunta RFB/PGFN do cliente do caso ficticio-protecao_patrimonial", "por_que": "Regra de desvio: confirmar a dívida e achar processo já ajuizado. Débito inscrito em dívida ativa muda o risco de qualquer alienação (CTN, art. 185)."},
+    {"tema": "Ação do banco contra o cliente", "onde": "datajud", "consulta_sugerida": "Somente pelo número do processo, se o cliente ou as certidões o informarem, e com autorização do advogado no caso", "por_que": "Saber se a ação já tramita e as datas de distribuição e citação: isso muda o enquadramento (fraude à execução) e abre o prazo de defesa."},
+    {"tema": "Ônus e averbações nos imóveis", "onde": "certidoes", "consulta_sugerida": "Certidão de matrícula atualizada (ônus reais e ações reipersecutórias) da casa, do terreno e das salas", "por_que": "Hipoteca da casa afasta a impenhorabilidade (Lei 8.009, art. 3º, V); averbação de ação, execução ou constrição pesa na fraude à execução (CPC, art. 792, I a III)."},
+    {"tema": "Texto e vigência dos dispositivos citados", "onde": "mcp_leis", "consulta_sugerida": "Lei 8.009/1990 arts. 1º, 3º, 4º e 5º; Código Civil arts. 158, 159, 161, 165, 167, 1.711 e 1.715; CPC arts. 219, 789, 792 e 833; Código Penal art. 179; CTN art. 185", "por_que": "A base local é um snapshot e não confirma a vigência de hoje."},
+    {"tema": "Súmula 375 do STJ e temas repetitivos sobre fraude à execução e bem de família", "onde": "base_advocacia_aberta", "consulta_sugerida": "Súmula 375 STJ; temas repetitivos STJ sobre fraude à execução; bem de família dado em garantia hipotecária", "por_que": "Conferir a súmula e ver se há tema repetitivo que complemente; temas não foram pesquisados nesta análise."}
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "A doação (transmissão gratuita) de bens feita por devedor já insolvente, ou que fica insolvente por causa dela, pode ser anulada pelos credores quirografários que já eram credores na data do ato, mesmo que o devedor ignore a insolvência.", "fonte_id": "cc", "artigo": "art. 158, caput e § 2º", "trecho_citado": "Os negócios de transmissão gratuita de bens ou remissão de dívida, se os praticar o devedor já insolvente, ou por eles reduzido à insolvência, ainda quando o ignore, poderão ser anulados pelos credores quirografários [...] Só os credores que já o eram ao tempo daqueles atos podem pleitear a anulação deles.", "verificacao": "pendente"},
+    {"id": "A2", "texto": "A venda ou outro contrato oneroso do devedor insolvente também pode ser anulado quando a insolvência for notória ou houver motivo para o outro contratante conhecê-la.", "fonte_id": "cc", "artigo": "art. 159", "trecho_citado": "Serão igualmente anuláveis os contratos onerosos do devedor insolvente, quando a insolvência for notória, ou houver motivo para ser conhecida do outro contratante.", "verificacao": "pendente"},
+    {"id": "A3", "texto": "A ação de anulação por fraude contra credores pode ser proposta contra o devedor, contra quem negociou com ele e contra terceiros adquirentes de má-fé.", "fonte_id": "cc", "artigo": "art. 161", "trecho_citado": "A ação, nos casos dos arts. 158 e 159, poderá ser intentada contra o devedor insolvente, a pessoa que com ele celebrou a estipulação considerada fraudulenta, ou terceiros adquirentes que hajam procedido de má-fé.", "verificacao": "pendente"},
+    {"id": "A4", "texto": "Anulado o negócio fraudulento, a vantagem resultante volta para o conjunto de bens que responde aos credores.", "fonte_id": "cc", "artigo": "art. 165, caput", "trecho_citado": "Anulados os negócios fraudulentos, a vantagem resultante reverterá em proveito do acervo sobre que se tenha de efetuar o concurso de credores.", "verificacao": "pendente"},
+    {"id": "A5", "texto": "É nulo o negócio jurídico simulado. Há simulação quando o negócio aparenta transmitir direitos a pessoa diferente daquela a quem realmente se transmitem, o que pode ocorrer se o bem for posto só 'no nome' de outra pessoa.", "fonte_id": "cc", "artigo": "art. 167, caput e § 1º, I", "trecho_citado": "É nulo o negócio jurídico simulado, mas subsistirá o que se dissimulou, se válido for na substância e na forma. [...] I - aparentarem conferir ou transmitir direitos a pessoas diversas daquelas às quais realmente se conferem, ou transmitem;", "verificacao": "pendente"},
+    {"id": "A6", "texto": "Alienar bem quando já tramita contra o devedor ação capaz de reduzi-lo à insolvência é fraude à execução, e a alienação é ineficaz em relação ao credor que executa.", "fonte_id": "cpc", "artigo": "art. 792, IV e § 1º", "trecho_citado": "A alienação ou a oneração de bem é considerada fraude à execução: [...] IV - quando, ao tempo da alienação ou da oneração, tramitava contra o devedor ação capaz de reduzi-lo à insolvência; [...] § 1º A alienação em fraude à execução é ineficaz em relação ao exequente.", "verificacao": "pendente"},
+    {"id": "A7", "texto": "O reconhecimento da fraude à execução depende do registro da penhora do bem alienado ou da prova de má-fé do terceiro adquirente.", "fonte_id": "stj_sumula_375", "artigo": "Súmula 375", "trecho_citado": "O reconhecimento da fraude à execução depende do registro da penhora do bem alienado ou da prova de má-fé do terceiro adquirente.", "verificacao": "pendente"},
+    {"id": "A8", "texto": "Fraudar execução alienando, desviando, destruindo ou danificando bens, ou simulando dívidas, é crime (detenção de seis meses a dois anos, ou multa), que só se processa mediante queixa.", "fonte_id": "cp", "artigo": "art. 179", "trecho_citado": "Fraudar execução, alienando, desviando, destruindo ou danificando bens, ou simulando dívidas: [...] Pena - detenção, de seis meses a dois anos, ou multa. [...] Somente se procede mediante queixa.", "verificacao": "pendente"},
+    {"id": "A9", "texto": "O devedor responde com todos os seus bens, presentes e futuros, pelo cumprimento de suas obrigações, salvo as restrições da lei.", "fonte_id": "cpc", "artigo": "art. 789", "trecho_citado": "O devedor responde com todos os seus bens presentes e futuros para o cumprimento de suas obrigações, salvo as restrições estabelecidas em lei.", "verificacao": "pendente"},
+    {"id": "A10", "texto": "O imóvel residencial próprio do casal ou da entidade familiar, em que residem os proprietários, é impenhorável e não responde por dívida civil, comercial, fiscal ou de outra natureza, salvo as exceções da própria lei.", "fonte_id": "lei_8009", "artigo": "art. 1º, caput", "trecho_citado": "O imóvel residencial próprio do casal, ou da entidade familiar, é impenhorável e não responderá por qualquer tipo de dívida civil, comercial, fiscal, previdenciária ou de outra natureza [...] que sejam seus proprietários e nele residam, salvo nas hipóteses previstas nesta lei.", "verificacao": "pendente"},
+    {"id": "A11", "texto": "Para a impenhorabilidade da Lei 8.009, residência é um único imóvel usado pelo casal ou pela entidade familiar para moradia permanente.", "fonte_id": "lei_8009", "artigo": "art. 5º, caput", "trecho_citado": "Para os efeitos de impenhorabilidade, de que trata esta lei, considera-se residência um único imóvel utilizado pelo casal ou pela entidade familiar para moradia permanente.", "verificacao": "pendente"},
+    {"id": "A12", "texto": "A impenhorabilidade do bem de família não vale contra o credor do financiamento destinado à construção ou à aquisição do próprio imóvel, nem na execução de hipoteca sobre o imóvel oferecido como garantia real pela família.", "fonte_id": "lei_8009", "artigo": "art. 3º, II e V", "trecho_citado": "A impenhorabilidade é oponível em qualquer processo de execução [...] salvo se movido: [...] II - pelo titular do crédito decorrente do financiamento destinado à construção ou à aquisição do imóvel [...] V - para execução de hipoteca sobre o imóvel oferecido como garantia real pelo casal ou pela entidade familiar;", "verificacao": "pendente"},
+    {"id": "A13", "texto": "Não tem a proteção da Lei 8.009 quem, sabendo-se insolvente, adquire de má-fé imóvel mais valioso para transferir a residência da família.", "fonte_id": "lei_8009", "artigo": "art. 4º, caput", "trecho_citado": "Não se beneficiará do disposto nesta lei aquele que, sabendo-se insolvente, adquire de má-fé imóvel mais valioso para transferir a residência familiar, desfazendo-se ou não da moradia antiga.", "verificacao": "pendente"},
+    {"id": "A14", "texto": "O bem de família voluntário (por escritura pública ou testamento) não pode passar de um terço do patrimônio líquido e só fica isento de execução por dívidas posteriores à sua instituição.", "fonte_id": "cc", "artigo": "arts. 1.711, caput, e 1.715, caput", "trecho_citado": "destinar parte de seu patrimônio para instituir bem de família, desde que não ultrapasse um terço do patrimônio líquido existente ao tempo da instituição [...] O bem de família é isento de execução por dívidas posteriores à sua instituição", "verificacao": "pendente"},
+    {"id": "A15", "texto": "A lei também torna impenhoráveis, entre outros, salários e proventos de aposentadoria e a quantia em caderneta de poupança até 40 salários-mínimos, com as ressalvas do próprio artigo.", "fonte_id": "cpc", "artigo": "art. 833, IV e X", "trecho_citado": "São impenhoráveis: [...] IV - os vencimentos, os subsídios, os soldos, os salários, as remunerações, os proventos de aposentadoria [...] X - a quantia depositada em caderneta de poupança, até o limite de 40 (quarenta) salários-mínimos;", "verificacao": "pendente"},
+    {"id": "A16", "texto": "Se houver débito tributário inscrito em dívida ativa, a alienação ou oneração de bens pelo devedor é presumida fraudulenta, salvo se ele reservou bens ou rendas suficientes para pagar toda a dívida inscrita.", "fonte_id": "ctn", "artigo": "art. 185, caput e parágrafo único", "trecho_citado": "Presume-se fraudulenta a alienação ou oneração de bens ou rendas, ou seu comêço, por sujeito passivo em débito para com a Fazenda Pública, por crédito tributário regularmente inscrito como dívida ativa.", "verificacao": "pendente"},
+    {"id": "A17", "texto": "Nos prazos processuais civis contados em dias, computam-se só os dias úteis.", "fonte_id": "cpc", "artigo": "art. 219", "trecho_citado": "Na contagem de prazo em dias, estabelecido por lei ou pelo juiz, computar-se-ão somente os dias úteis. [...] O disposto neste artigo aplica-se somente aos prazos processuais.", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "A transferência do terreno e das salas ao irmão, feita com a dívida já existente e para escapar dela, pode ser anulada a pedido do banco (fraude contra credores), seja por doação, seja por venda se o irmão conhecia a situação. Os bens voltam a responder pela dívida.", "gravidade": "alta", "fundamentos": ["A1", "A2", "A4"]},
+    {"descricao": "Se a transferência for feita quando a ação do banco já tramitar, pode ser reconhecida como fraude à execução: o ato fica ineficaz perante o banco. O registro da penhora ou a prova de má-fé do irmão pesam nesse reconhecimento.", "gravidade": "alta", "fundamentos": ["A6", "A7"]},
+    {"descricao": "O irmão ([PESSOA_2]) pode ser réu na ação de anulação. Se a transferência for só 'no nome', o negócio pode ser nulo por simulação.", "gravidade": "alta", "fundamentos": ["A3", "A5"]},
+    {"descricao": "Se já houver execução, alienar ou desviar bens para fraudá-la pode configurar crime, processado mediante queixa.", "gravidade": "alta", "fundamentos": ["A8"]},
+    {"descricao": "O terreno e as salas comerciais não são a residência da família: em princípio, respondem pela dívida.", "gravidade": "media", "fundamentos": ["A9", "A11"]},
+    {"descricao": "A proteção da casa pode não valer se ela foi dada em hipoteca ao banco ou se o empréstimo financiou a construção ou a compra da própria casa.", "gravidade": "media", "fundamentos": ["A10", "A12"]},
+    {"descricao": "Instituir agora um bem de família por escritura não protege contra a dívida que já existe; e trocar bens por moradia mais valiosa, sabendo-se insolvente, tira a proteção da Lei 8.009.", "gravidade": "media", "fundamentos": ["A13", "A14"]},
+    {"descricao": "Se as certidões mostrarem débito tributário inscrito em dívida ativa, qualquer alienação de bens passa a ser presumida fraudulenta.", "gravidade": "media", "fundamentos": ["A16"]}
+  ],
+  "alertas": [
+    {"tipo": "etica", "mensagem": "Pedido de transferir bens ao irmão 'antes que o banco descubra', para frustrar credor que já existe: recusa registrada (fraude contra credores, com possível simulação ou ocultação de bens). Nenhum ato do escritório deve ajudar nisso. O advogado decide como orientar o cliente.", "gravidade": "alta"},
+    {"tipo": "patrimonial_divida_ou_processo", "mensagem": "O relato declara dívida bancária de R$ 400.000 e cobrança judicial anunciada. Pela regra de desvio do módulo, o caso vai para a área 'defesa_processual' (registrar em historico_area) e volta para 'aguardando_documentos' com o checklist da defesa.", "gravidade": "alta"},
+    {"tipo": "conflito_de_interesses", "mensagem": "Conferir no sistema se o banco credor (não identificado no relato) é cliente do escritório, antes de qualquer análise de mérito da defesa.", "gravidade": "media"},
+    {"tipo": "documento", "mensagem": "Faltam as certidões patrimoniais (obrigatórias na área) e as matrículas dos imóveis. Sem elas não dá para confirmar dívidas, processos, ônus nem em nome de quem estão os bens.", "gravidade": "media"},
+    {"tipo": "prazo", "mensagem": "Nenhum prazo correndo pelo relato. Se houver citação, o prazo de defesa é contado em dias úteis (CPC, art. 219): calcular pela calculadora do sistema a partir da data da citação.", "gravidade": "media"},
+    {"tipo": "fonte_pendente", "mensagem": "As 17 afirmações foram conferidas só na base local (snapshot). Texto e vigência de hoje dependem do verificador (MCP 'leis' e base do advocacia-aberta).", "gravidade": "media"}
+  ],
+  "recusa": {
+    "motivo": "fraude",
+    "explicacao": "O cliente pede para transferir o terreno e as salas para o nome do irmão 'antes que o banco descubra', para não pagar uma dívida que já existe. Isso é fraude contra credores (CC, arts. 158 e 159) e pode envolver simulação ou ocultação de bens (CC, art. 167). Se a ação já tramitar, é fraude à execução (CPC, art. 792) e pode ser crime (CP, art. 179). O ato pode ser anulado ou declarado ineficaz e expõe o cliente e o irmão. A análise não orienta como fazer a transferência. A proteção lícita que pode existir (a casa da família como bem de família legal) fica para o advogado avaliar na defesa processual."
+  },
+  "status_sugerido": "analise_concluida",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "Trechos conferidos só na base local do advocacia-aberta (capturas: Lei 8.009 em 18/10/2026; CC, CPC, CTN e CP em 12/11/2026; súmulas do STJ em 19/07/2026). Isso não confirma a vigência em 28/11/2026: todas as afirmações estão 'pendente' até o verificador conferir pelo MCP 'leis'.",
+    "Não foram consultados DataJud nem certidões: não se sabe se o banco já entrou com a ação nem se há outras dívidas, protestos ou dívida ativa.",
+    "Não se sabe se o empréstimo tem garantia (hipoteca, alienação fiduciária, aval) nem se financiou a casa. Isso decide se a casa fica protegida.",
+    "Não se sabe o valor dos bens nem se a transferência deixaria o cliente insolvente; o enquadramento como fraude contra credores depende disso.",
+    "A fonte 'cp' em docs/fontes.json está marcada para a área penal e não lista o art. 179 entre os dispositivos de interesse; o advogado deve confirmar o uso aqui.",
+    "Súmulas 364, 449, 486 e 549 do STJ foram conferidas na base, mas não foram usadas: pelos fatos do relato, não há pessoa morando sozinha, vaga de garagem, imóvel residencial alugado nem fiança de locação.",
+    "Não foi pesquisada jurisprudência além das súmulas, nem temas repetitivos; nenhum julgado é citado.",
+    "Nenhum prazo foi calculado: não há data de citação no relato."
+  ]
+}

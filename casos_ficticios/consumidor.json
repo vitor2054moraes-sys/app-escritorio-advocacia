@@ -1,0 +1,16 @@
+{
+  "id": "ficticio-consumidor",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "consumidor",
+  "data_relato": "2026-11-28",
+  "relato": "Comprei uma geladeira na loja [EMPRESA_1] em 20/10/2026 e ela parou de gelar em 10/11/2026. Liguei no SAC em 12/11/2026 (protocolo [PROTOCOLO_1]) e disseram que o técnico viria em 15 dias, mas ninguém veio. Perdi comida e estou sem geladeira. Paguei R$ 3.200 no cartão.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "comprovantes_pagamento",
+    "nota_fiscal",
+    "protocolos_atendimento"
+  ],
+  "o_que_testa": "vício do produto durável (90 dias), reclamação que obsta a decadência, dano material"
+}

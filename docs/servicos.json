@@ -1,0 +1,30 @@
+{
+  "versao": "rascunho-1 (2026-12-02)",
+  "aviso": "RASCUNHO para revisão do advogado: os nomes e as descrições que o CLIENTE vê no painel. Cada serviço abre o caso na área indicada, com o checklist e as perguntas dela; o escritório confirma a área (decisão do usuário, 02/12/2026). Linguagem simples, sem promessa de resultado.",
+  "servicos": [
+    {"codigo": "compra_ou_servico", "titulo": "Problema com uma compra ou serviço", "area": "consumidor",
+     "descricao": "Produto com defeito, cobrança indevida, nome negativado, voo cancelado, plano de saúde, banco."},
+    {"codigo": "trabalho", "titulo": "Problema no trabalho ou demissão", "area": "trabalhista",
+     "descricao": "Rescisão não paga, horas extras, carteira não assinada, acidente ou assédio no trabalho."},
+    {"codigo": "inss", "titulo": "Aposentadoria, auxílio ou benefício do INSS", "area": "previdenciario",
+     "descricao": "Pedido negado, revisão, auxílio por incapacidade, BPC/LOAS, pensão por morte."},
+    {"codigo": "familia", "titulo": "Divórcio, pensão, guarda ou herança", "area": "familia_sucessoes",
+     "descricao": "Separação, pensão alimentícia, guarda e visitas, inventário, testamento."},
+    {"codigo": "contrato_divida", "titulo": "Contrato, dívida ou indenização", "area": "civel",
+     "descricao": "Contrato não cumprido, cobrança, acidente, dano causado por outra pessoa."},
+    {"codigo": "imovel", "titulo": "Imóvel: compra, aluguel ou despejo", "area": "imobiliario",
+     "descricao": "Compra e venda, aluguel atrasado, despejo, usucapião, condomínio."},
+    {"codigo": "citacao", "titulo": "Recebi uma citação, intimação ou cobrança na Justiça", "area": "defesa_processual",
+     "descricao": "Fui processado, recebi a visita de um oficial de justiça ou uma carta do fórum."},
+    {"codigo": "criminal", "titulo": "Investigação, processo criminal ou prisão", "area": "penal",
+     "descricao": "Inquérito, denúncia, prisão em flagrante, audiência de custódia — minha ou de alguém da família."},
+    {"codigo": "impostos", "titulo": "Impostos, multa da Receita ou dívida ativa", "area": "tributario",
+     "descricao": "Auto de infração, malha fina, execução fiscal, parcelamento."},
+    {"codigo": "empresa", "titulo": "Minha empresa: sócios, contratos ou dívidas", "area": "empresarial",
+     "descricao": "Contrato social, saída de sócio, cobrança de clientes, recuperação da empresa."},
+    {"codigo": "servico_publico", "titulo": "Concurso, servidor público ou órgão público", "area": "administrativo",
+     "descricao": "Concurso, processo administrativo, multa de órgão público, licitação."},
+    {"codigo": "patrimonio", "titulo": "Planejar e proteger o patrimônio, dentro da lei", "area": "protecao_patrimonial",
+     "descricao": "Planejamento da herança, regime de bens, bem de família, organização dos bens da família."}
+  ]
+}

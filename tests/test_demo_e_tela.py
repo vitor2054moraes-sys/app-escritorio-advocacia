@@ -1,0 +1,141 @@
+"""Demonstração com dados fictícios e a tela de conferência provisória."""
+import json
+import re
+import shutil
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from conftest import APP, codigo_primeiro_acesso, criar_admin
+from juridico import demo, locais
+from juridico.api.app import criar_app, montar_servicos
+from juridico.config import RAIZ
+
+
+@pytest.fixture
+def casos_teste(tmp_path, monkeypatch):
+    """Dois casos: um com resposta do advogado-agente (o exemplo do modelo) e um sem resposta ainda."""
+    pasta = tmp_path / "casos"
+    (pasta / "respostas").mkdir(parents=True)
+    for area in ("consumidor", "civel"):
+        shutil.copy(RAIZ / "casos_ficticios" / f"{area}.json", pasta / f"{area}.json")
+    exemplo = json.loads((RAIZ / "docs" / "exemplo_resposta.json").read_text(encoding="utf-8"))
+    (pasta / "respostas" / "consumidor.json").write_text(json.dumps(exemplo, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(demo, "CASOS", pasta)
+    return pasta
+
+
+def test_demo_so_monta_em_pasta_demo(tmp_path):
+    with pytest.raises(RuntimeError, match="-demo"):
+        demo.carregar(locais.Local(tmp_path / "AppAdvocacia"))
+
+
+def test_demo_passa_pelo_fluxo_de_verdade(tmp_path, casos_teste):
+    local = locais.Local(tmp_path / "AppAdvocacia-demo")
+    r = demo.carregar(local)
+    por_area = {c["area"]: c for c in r["casos"]}
+    assert por_area["consumidor"]["status"] == "em_revisao" and por_area["consumidor"]["analise"]
+    assert por_area["civel"]["status"] == "aguardando_documentos" and not por_area["civel"]["analise"]
+    texto = (local.raiz / "acesso-demo.txt").read_text(encoding="utf-8")
+    assert "admin@demo.invalid" in texto and texto.count("@demo.invalid") == 14      # 13 da equipe + o cliente
+    assert "chave do aplicativo:" in texto
+    s = montar_servicos(local)
+    assert s.auditoria.verificar()["ok"]
+    h = s.banco.t("historico_status")
+    with s.banco.leitura() as c:
+        caminhos = [(x.de, x.para) for x in c.execute(select(h).order_by(h.c.caso_id, h.c.ordem))]
+    assert ("pendente", "em_revisao") in caminhos and ("documentos_completos", "em_analise") in caminhos
+    s.banco.fechar()
+
+
+def test_demo_admin_ve_tudo_e_advogado_so_a_area(tmp_path, casos_teste):
+    local = locais.Local(tmp_path / "AppAdvocacia-demo")
+    demo.carregar(local)
+    senhas = {}
+    linhas = (local.raiz / "acesso-demo.txt").read_text(encoding="utf-8").splitlines()
+    for i, ln in enumerate(linhas):
+        if ln.strip().startswith("e-mail:"):
+            senhas[ln.split(":", 1)[1].strip()] = linhas[i + 1].split(":", 1)[1].strip()
+    app = criar_app(montar_servicos(local), hosts_extra=("testserver",))
+
+    assert demo.segredo_demo(local)
+
+    def entrar(email):
+        c = TestClient(app, headers=APP)
+        r = c.post("/api/auth/entrar", json={"email": email, "senha": senhas[email]})
+        assert r.status_code == 200 and r.json()["etapa"] == "segundo_fator", r.text   # a equipe já tem o fator
+        # o mesmo código serve para contas diferentes (o "não repetir" é por conta)
+        r = c.post("/api/auth/segundo-fator", json={"desafio": r.json()["desafio"], "codigo": demo.codigo_agora(local)})
+        assert r.status_code == 200, r.text
+        c.headers["X-Advocacia-Chave"] = r.json()["chave_sessao"]
+        return c
+    admin, consumidor, penal = entrar("admin@demo.invalid"), entrar("consumidor@demo.invalid"), entrar("penal@demo.invalid")
+    assert len(admin.get("/api/casos").json()["casos"]) == 2
+    assert [c["area"] for c in consumidor.get("/api/casos").json()["casos"]] == ["consumidor"]
+    assert penal.get("/api/casos").json()["casos"] == []
+    cid = consumidor.get("/api/casos").json()["casos"][0]["id"]
+    caso = admin.get(f"/api/casos/{cid}").json()
+    assert caso["analise"]["resposta"]["caso_id"] == "caso-exemplo-0001" and caso["relato"].startswith("Comprei")
+    assert {p["para"] for p in consumidor.get(f"/api/casos/{cid}").json()["proximas"]} >= {"aprovado", "correcao_solicitada"}
+    cli = TestClient(app, headers=APP)       # o cliente fictício entra e cai no cadastro do segundo fator
+    r = cli.post("/api/auth/entrar", json={"email": "cliente@demo.invalid", "senha": senhas["cliente@demo.invalid"]})
+    assert r.status_code == 200 and r.json()["papel"] == "cliente" and r.json()["cadastrar_segundo_fator"] is True
+
+
+def test_tela_servida_com_os_cabecalhos(cliente):
+    r = cliente.get("/")
+    assert r.status_code == 200 and "App de Advocacia" in r.text and "default-src 'self'" in r.headers["content-security-policy"]
+    js = cliente.get("/app.js")
+    assert js.status_code == 200 and "X-Advocacia-Chave" in js.text
+    assert cliente.get("/api/nao-existe").json()["erro"] == "rota da API não encontrada"   # a tela não engole a API
+
+
+def test_tela_entra_sem_innerhtml():
+    js = (RAIZ / "web_simples" / "app.js").read_text(encoding="utf-8")
+    codigo = "\n".join(ln for ln in js.splitlines() if not ln.strip().startswith("//"))
+    assert "innerHTML" not in codigo and "insertAdjacentHTML" not in codigo and "eval(" not in codigo
+
+
+def test_termo_servido_tem_a_versao_que_o_cadastro_grava(cliente):
+    from juridico.casos_de_uso.contas import VERSAO_TERMO
+    r = cliente.get("/termo.html")
+    assert r.status_code == 200 and VERSAO_TERMO in r.text and "art. 18" in r.text
+    js = cliente.get("/app.js").text
+    assert all(x in js for x in ("#/cadastro", "#/esqueci", "/api/auth/segundo-fator", "textContent"))
+    assert not re.search(r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write", js)   # só textContent
+
+
+def test_tela_achata_listas_e_o_hidden_vale(cliente):
+    """Achados das capturas de tela da sessão 04: a análise aparecia como "[object HTMLDivElement]", um "null" solto
+    aparecia nas telas do admin e o menu (com "Sair") aparecia para quem não entrou."""
+    js = cliente.get("/app.js").text
+    corpo = js[js.index("function mostrar"):js.index("function erro")]
+    assert ".flat(Infinity)" in corpo and "f !== null" in corpo
+    assert "[hidden] { display: none !important; }" in cliente.get("/estilo.css").text
+
+
+def test_tela_tem_o_botao_do_primeiro_acesso(cliente, servicos):
+    """Sessão 06 (pedido do usuário: "inclua um botão de primeiro acesso para criar a conta adm"). O botão só aparece
+    sem administrador; o código continua só no arquivo deste computador — nem a página nem a API o mostram."""
+    js = cliente.get("/app.js").text
+    assert all(x in js for x in ("#/primeiro-acesso", "/api/auth/primeiro-acesso", "Primeiro acesso: criar a conta de administrador",
+                                 "primeiro-acesso.txt"))
+    bloco = js[js.index("function blocoPrimeiroAcesso"):js.index("function telaEntrar")]
+    assert "if (!PRIMEIRO_PENDENTE) return null;" in bloco               # com administrador, o botão some
+    assert "PRIMEIRO_PENDENTE = !!estado.primeiro_acesso_pendente;" in js
+    assert cliente.get("/api/auth/estado").json()["primeiro_acesso_pendente"] is True
+    codigo = codigo_primeiro_acesso(servicos)
+    for caminho in ("/", "/app.js", "/estilo.css", "/api/auth/estado"):
+        assert codigo not in cliente.get(caminho).text
+    criar_admin(cliente, servicos)
+    assert cliente.get("/api/auth/estado").json()["primeiro_acesso_pendente"] is False
+
+
+def test_tela_tem_os_servicos_e_o_envio_de_documentos(cliente):
+    """Sessão 07: os cartões de serviço no painel do cliente, a câmera/arquivo no caso e a conferência da equipe."""
+    js = cliente.get("/app.js").text
+    assert all(x in js for x in ("cartoesServicos", "#/novo/", "getUserMedia", "enviarBytes", "/documentos?",
+                                 "blocoColeta", "/checklist/", "/area/confirmar", "readAsDataURL"))
+    assert not re.search(r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write", js)
+    assert ".servicos" in cliente.get("/estilo.css").text

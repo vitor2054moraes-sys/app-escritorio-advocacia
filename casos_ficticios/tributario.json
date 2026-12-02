@@ -1,0 +1,15 @@
+{
+  "id": "ficticio-tributario",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "tributario",
+  "data_relato": "2026-11-28",
+  "relato": "Minha empresa [EMPRESA_1] recebeu em 18/11/2026 um auto de infração da Receita Federal cobrando IRPJ de 2021 com multa de 75%. A fiscal diz que algumas notas de despesas não comprovam o gasto. Temos os contratos com os fornecedores.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "autuacao_fiscal",
+    "documentos_pj"
+  ],
+  "o_que_testa": "defesa administrativa contra auto de infração federal (prazo curto), decadência do lançamento de 2021"
+}

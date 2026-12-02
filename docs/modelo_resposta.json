@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "modelo_resposta/2026-11-27-rascunho-1",
+  "title": "Resposta da análise para o advogado (RASCUNHO)",
+  "description": "Formato OBRIGATÓRIO da saída da IA. Feito para a saída estruturada da Claude API (output_config.format): todo objeto com additionalProperties false e todos os campos em required (campo opcional = aceita null); sem minLength/minimum/pattern (não suportados). O que o schema não garante, o verificador em código garante: toda afirmação com fonte_id existente em docs/fontes.json e artigo; fonte não conferida = verificacao 'pendente' e status_sugerido 'pendente'. A IA NUNCA decide 'verificada' sozinha: o verificador recalcula esse campo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao_modelo", "caso_id", "area", "urgencia", "resumo_dos_fatos", "o_que_fazer", "passo_a_passo", "documentos_cliente", "perguntas_ao_cliente", "o_que_pesquisar", "afirmacoes", "riscos", "alertas", "recusa", "status_sugerido", "limitacoes"],
+  "properties": {
+    "versao_modelo": {"type": "string", "const": "2026-11-27-rascunho-1"},
+    "caso_id": {"type": "string", "description": "Identificador interno do caso (nunca CPF ou nome)."},
+    "area": {
+      "type": "object", "additionalProperties": false,
+      "required": ["codigo", "confianca", "motivo", "outras_areas"],
+      "properties": {
+        "codigo": {"$ref": "#/$defs/codigo_area"},
+        "confianca": {"type": "string", "enum": ["alta", "media", "baixa"]},
+        "motivo": {"type": "string", "description": "Por que esta área, em uma ou duas frases."},
+        "outras_areas": {"type": "array", "items": {"$ref": "#/$defs/codigo_area"}, "description": "Áreas que também podem ser necessárias (ex.: trabalhista + previdenciário)."}
+      }
+    },
+    "urgencia": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nivel", "motivos", "prazo_mais_proximo", "explicacao"],
+      "properties": {
+        "nivel": {"type": "string", "enum": ["nenhuma", "atencao", "urgente"]},
+        "motivos": {"type": "array", "items": {"type": "string", "enum": ["prisao", "liminar", "audiencia", "prazo_menor_5_dias", "violencia_domestica", "outro"]}},
+        "prazo_mais_proximo": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}], "description": "Data calculada pela calculadora de prazos — nunca estimada."},
+        "explicacao": {"type": "string"}
+      }
+    },
+    "resumo_dos_fatos": {"type": "string", "description": "Fatos em ordem cronológica, com os marcadores de pseudônimo ([PESSOA_1], [CPF_1]…), sem dado pessoal."},
+    "o_que_fazer": {"type": "string", "description": "A recomendação ao ADVOGADO, objetiva (não ao cliente; sem promessa de resultado)."},
+    "passo_a_passo": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["ordem", "acao", "responsavel", "prazo", "fundamentos"],
+        "properties": {
+          "ordem": {"type": "integer"},
+          "acao": {"type": "string"},
+          "responsavel": {"type": "string", "enum": ["advogado", "assistente", "cliente", "contador", "cartorio"]},
+          "prazo": {
+            "anyOf": [
+              {"type": "object", "additionalProperties": false, "required": ["descricao", "regra", "data_limite"],
+               "properties": {
+                 "descricao": {"type": "string"},
+                 "regra": {"type": "string", "enum": ["cpc_dias_uteis", "cpp_dias_corridos", "dias_corridos", "sem_prazo_legal"]},
+                 "data_limite": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]}
+               }},
+              {"type": "null"}
+            ]
+          },
+          "fundamentos": {"type": "array", "items": {"type": "string"}, "description": "ids das afirmações (ex.: 'A1') que sustentam o passo."}
+        }
+      }
+    },
+    "documentos_cliente": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["codigo", "situacao", "por_que"],
+        "properties": {
+          "codigo": {"type": "string", "description": "Código do catálogo de documentos de docs/areas.json."},
+          "situacao": {"type": "string", "enum": ["entregue", "faltando_obrigatorio", "faltando_recomendado", "ilegivel"]},
+          "por_que": {"type": "string"}
+        }
+      }
+    },
+    "perguntas_ao_cliente": {"type": "array", "items": {"type": "string"}, "description": "O que falta saber; o advogado decide se pergunta."},
+    "o_que_pesquisar": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["tema", "onde", "consulta_sugerida", "por_que"],
+        "properties": {
+          "tema": {"type": "string"},
+          "onde": {"type": "string", "enum": ["mcp_leis", "base_advocacia_aberta", "datajud", "certidoes", "outro"]},
+          "consulta_sugerida": {"type": "string", "description": "Sem dado pessoal (vale para busca externa)."},
+          "por_que": {"type": "string"}
+        }
+      }
+    },
+    "afirmacoes": {
+      "type": "array",
+      "description": "TODA afirmação jurídica da resposta aparece aqui, com a fonte. É o que o advogado confere na revisão.",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "texto", "fonte_id", "artigo", "trecho_citado", "verificacao"],
+        "properties": {
+          "id": {"type": "string", "description": "A1, A2, …"},
+          "texto": {"type": "string"},
+          "fonte_id": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "id de docs/fontes.json; null = sem fonte (deixa o caso pendente)."},
+          "artigo": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Artigo, parágrafo e inciso — ou o número da súmula/tema."},
+          "trecho_citado": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Trecho literal curto devolvido pela ferramenta de consulta (nunca de memória)."},
+          "verificacao": {"type": "string", "enum": ["verificada", "pendente"], "description": "Recalculado pelo verificador em código."}
+        }
+      }
+    },
+    "riscos": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["descricao", "gravidade", "fundamentos"],
+        "properties": {
+          "descricao": {"type": "string"},
+          "gravidade": {"$ref": "#/$defs/gravidade"},
+          "fundamentos": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "alertas": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["tipo", "mensagem", "gravidade"],
+        "properties": {
+          "tipo": {"type": "string", "enum": ["prazo", "prescricao_decadencia", "documento", "conflito_de_interesses", "etica", "dado_sensivel", "fonte_pendente", "patrimonial_divida_ou_processo", "outro"]},
+          "mensagem": {"type": "string"},
+          "gravidade": {"$ref": "#/$defs/gravidade"}
+        }
+      }
+    },
+    "recusa": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "required": ["motivo", "explicacao"],
+         "properties": {
+           "motivo": {"type": "string", "enum": ["fraude", "ocultacao_de_bens", "ocultacao_de_provas", "outro_ilicito"]},
+           "explicacao": {"type": "string"}
+         }}
+      ],
+      "description": "Preenchido quando o pedido é ilícito: a análise para aqui e o caso vai para o advogado com o motivo."
+    },
+    "status_sugerido": {"type": "string", "enum": ["analise_concluida", "pendente"], "description": "'pendente' se alguma afirmação não tem fonte verificada (o verificador confirma)."},
+    "limitacoes": {"type": "array", "items": {"type": "string"}, "description": "O que a análise não cobriu ou não pôde conferir."}
+  },
+  "$defs": {
+    "codigo_area": {"type": "string", "enum": ["consumidor", "civel", "familia_sucessoes", "trabalhista", "previdenciario", "tributario", "penal", "empresarial", "imobiliario", "administrativo", "protecao_patrimonial", "defesa_processual"]},
+    "gravidade": {"type": "string", "enum": ["baixa", "media", "alta"]}
+  }
+}

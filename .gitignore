@@ -1,0 +1,30 @@
+# segredos (só no .env; nunca no git)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# repositórios de terceiros: referência local, baixados de novo com docs/repos.md (não vão para este git)
+repos/
+# grafo do Graphify: gerado de novo a qualquer hora
+graph/
+# Python / Node
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+.next/
+# dados de clientes NUNCA ficam na pasta do projeto
+uploads/
+dados_locais/
+.coverage
+htmlcov/
+# nunca no git, mesmo se o app rodar sem LOCALAPPDATA (ele recusa, mas por garantia)
+.local/
+*.chave
+*.ancora
+*.log
+
+# relatórios e arquivos temporários (varredura etc.) — regenerados
+.tmp/

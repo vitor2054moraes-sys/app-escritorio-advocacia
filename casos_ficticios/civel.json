@@ -1,0 +1,15 @@
+{
+  "id": "ficticio-civel",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "civel",
+  "data_relato": "2026-11-28",
+  "relato": "Emprestei R$ 15.000 para meu vizinho [PESSOA_2] em março de 2023, com um contrato simples assinado por nós dois, para ele pagar em 12 parcelas. Ele pagou 3 parcelas e parou em julho de 2023. Mandei mensagens e ele diz que vai pagar, mas nunca paga.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "contrato_objeto",
+    "comunicacoes"
+  ],
+  "o_que_testa": "cobrança de dívida em contrato particular, prescrição, juizado especial"
+}

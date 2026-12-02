@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App de Advocacia — conferência</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <strong>App de Advocacia</strong>
+    <span class="selo-rascunho">versão em teste</span>
+    <nav id="menu" hidden>
+      <a href="#/casos" id="menu-casos" hidden>Casos</a>
+      <a href="#/" id="menu-meus" hidden>Meus casos</a>
+      <a href="#/usuarios" id="menu-usuarios" hidden>Usuários</a>
+      <a href="#/lgpd" id="menu-lgpd" hidden>Pedidos LGPD</a>
+      <a href="#/conta" id="menu-conta" hidden>Minha conta</a>
+      <span id="quem"></span>
+      <button type="button" id="sair">Sair</button>
+    </nav>
+  </header>
+  <main id="tela" aria-live="polite"></main>
+  <noscript>Esta tela precisa de JavaScript.</noscript>
+</body>
+</html>

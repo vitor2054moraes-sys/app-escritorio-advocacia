@@ -1,0 +1,15 @@
+{
+  "id": "ficticio-trabalhista",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "trabalhista",
+  "data_relato": "2026-11-28",
+  "relato": "Trabalhei de 02/2022 a 15/10/2026 na [EMPRESA_1] como motorista. Em 10/09/2026 sofri um acidente com o caminhão da empresa durante uma entrega e machuquei o joelho; fiquei 30 dias afastado pelo INSS. Quando voltei, fui demitido sem justa causa e até hoje não pagaram a rescisão. Fazia muitas horas extras que não apareciam no holerite.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "ctps",
+    "holerites"
+  ],
+  "o_que_testa": "verbas rescisórias atrasadas (multa do art. 477), horas extras sem registro, acidente de trabalho (também previdenciário)"
+}

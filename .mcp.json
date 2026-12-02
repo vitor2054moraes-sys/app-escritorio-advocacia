@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "leis": {
+      "command": "uvx",
+      "args": ["leis-mcp@0.3.0", "serve"]
+    },
+    "juridico": {
+      "command": "uvx",
+      "args": ["mcp-juridico-brasil@0.1.0"]
+    }
+  }
+}

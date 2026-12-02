@@ -1,0 +1,482 @@
+"""Rotas HTTP do módulo 0. Finas: validam a forma do pedido e chamam os casos de uso.
+Rotas `def` (não `async`): o FastAPI as roda numa linha de execução separada, e o banco não trava o servidor."""
+from __future__ import annotations
+
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from .. import config
+from ..casos_de_uso import areas as uc_areas
+from ..casos_de_uso.casos import Ator
+from ..casos_de_uso.coleta import TAMANHO_MAX, ArquivoGrande
+from ..casos_de_uso.contas import Desafio, Sessao, Usuario
+from ..casos_de_uso.triagem import Envolvido
+from .politica import exige, publica
+
+api = APIRouter(prefix="/api")
+
+
+def _servicos(request: Request):
+    return request.app.state.servicos
+
+
+def _usuario_publico(u: Usuario) -> dict:
+    return {"id": u.id, "nome": u.nome, "papel": u.papel, "trocar_senha": u.trocar_senha, "areas": sorted(u.areas),
+            "cadastrar_segundo_fator": u.cadastrar_segundo_fator}
+
+
+def _url_base(request: Request) -> str:
+    # URL FIXA do app (porta inclusive), nunca a do cabeçalho Host: o TrustedHost confere o nome mas não a porta, e um
+    # programa local poderia pôr outra porta no link do e-mail e roubar o token (revisão de segurança, sessão 04)
+    return request.app.state.url_publica
+
+
+def _abrir_sessao(request: Request, response: Response, s: Sessao) -> dict:
+    _servicos(request).contas.sair(request.cookies.get(config.COOKIE_SESSAO))   # a sessão anterior deste navegador acaba
+    response.set_cookie(config.COOKIE_SESSAO, s.token, httponly=True, samesite="strict", secure=False, path="/",
+                        max_age=config.SESSAO_MAX_HORAS * 3600)   # secure=False: o app é http em 127.0.0.1
+    # a chave de pedido vai no corpo: a tela guarda no sessionStorage e manda no cabeçalho X-Advocacia-Chave
+    return {**_usuario_publico(s.usuario), "etapa": "pronto", "chave_sessao": s.chave}
+
+
+# ------------------------------------------------------------------ público
+@api.get("/saude", dependencies=[Depends(publica())])
+def saude():
+    return {"ok": True, "nome": config.NOME, "versao": config.VERSAO}
+
+
+@api.get("/auth/estado", dependencies=[Depends(publica())])
+def estado(request: Request):
+    s = _servicos(request)
+    u = s.contas.validar_sessao(request.cookies.get(config.COOKIE_SESSAO), request.headers.get(config.CABECALHO_CHAVE))
+    return {"primeiro_acesso_pendente": s.contas.primeiro_acesso_pendente(), "logado": u is not None,
+            "usuario": _usuario_publico(u) if u else None}
+
+
+class PedidoPrimeiroAcesso(BaseModel):
+    codigo: str = Field(max_length=40, pattern=r"^[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}$")
+    nome: str = Field(min_length=1, max_length=120)
+    email: str = Field(max_length=200)
+    senha: str = Field(max_length=200)
+
+
+@api.post("/auth/primeiro-acesso", status_code=201, dependencies=[Depends(publica())])
+def primeiro_acesso(p: PedidoPrimeiroAcesso, request: Request):
+    u = _servicos(request).contas.criar_primeiro_admin(p.codigo, p.nome, p.email, p.senha)
+    return _usuario_publico(u)
+
+
+class PedidoEntrar(BaseModel):
+    email: str = Field(max_length=200)
+    senha: str = Field(max_length=200)
+
+
+@api.post("/auth/entrar", dependencies=[Depends(publica())])
+def entrar(p: PedidoEntrar, request: Request, response: Response):
+    r = _servicos(request).contas.entrar(p.email, p.senha)
+    if isinstance(r, Desafio):     # falta o código do aplicativo (2ª etapa)
+        return {"etapa": "segundo_fator", "desafio": r.token}
+    return _abrir_sessao(request, response, r)
+
+
+class PedidoSegundoFator(BaseModel):
+    desafio: str = Field(max_length=100)
+    codigo: str = Field(max_length=40)
+
+
+@api.post("/auth/segundo-fator", dependencies=[Depends(publica())])
+def segundo_fator(p: PedidoSegundoFator, request: Request, response: Response):
+    return _abrir_sessao(request, response, _servicos(request).contas.concluir_segundo_fator(p.desafio, p.codigo))
+
+
+@api.post("/auth/segundo-fator/iniciar")
+def iniciar_segundo_fator(request: Request, u: Usuario = Depends(exige(com_pendencia=True))):
+    d = _servicos(request).contas.iniciar_segundo_fator(u)
+    return {"segredo": d["segredo"], "uri": d["uri"], "qr": d["qr"]}
+
+
+class PedidoCodigo(BaseModel):
+    codigo: str = Field(max_length=40)
+
+
+@api.post("/auth/segundo-fator/confirmar")
+def confirmar_segundo_fator(p: PedidoCodigo, request: Request, response: Response,
+                            u: Usuario = Depends(exige(com_pendencia=True))):
+    codigos, sessao = _servicos(request).contas.confirmar_segundo_fator(u, p.codigo)
+    # sessão NOVA (cookie e chave): a que foi aberta só com a senha não vira sessão plena
+    return {**_abrir_sessao(request, response, sessao), "codigos_recuperacao": codigos,
+            "usuario": _usuario_publico(sessao.usuario),
+            "aviso": "Guarde estes códigos fora do computador (papel ou gerenciador de senhas). Cada um vale uma vez."}
+
+
+class PedidoNovosCodigos(BaseModel):
+    senha: str = Field(max_length=200)
+    codigo: str = Field(max_length=40)
+
+
+@api.post("/auth/segundo-fator/novos-codigos")
+def novos_codigos(p: PedidoNovosCodigos, request: Request, u: Usuario = Depends(exige())):
+    return {"codigos_recuperacao": _servicos(request).contas.novos_codigos_recuperacao(u, p.senha, p.codigo)}
+
+
+class PedidoCadastro(BaseModel):
+    tipo: Literal["pf", "pj"]
+    nome: str = Field(min_length=1, max_length=120)
+    email: str = Field(max_length=200)
+    documento: str = Field(max_length=20)
+    telefone: str | None = Field(None, max_length=30)
+    senha: str = Field(max_length=200)
+    aceite_atendimento: bool
+    aceite_ia: bool = False
+
+
+@api.post("/auth/cadastro", status_code=202, dependencies=[Depends(publica())])
+def cadastro(p: PedidoCadastro, request: Request):
+    _servicos(request).contas.cadastrar_cliente(p.tipo, p.nome, p.email, p.documento, p.senha, p.aceite_atendimento,
+                                                p.aceite_ia, p.telefone, url_base=_url_base(request))
+    # a MESMA resposta sempre (não revela quem já é cliente): a conta só nasce pelo link mandado ao e-mail
+    return {"mensagem": "Pronto. Mandamos uma mensagem para o seu e-mail: abra o link dela para criar a conta "
+                        "(vale 2 horas). Se o e-mail já tinha conta, a mensagem explica o que fazer."}
+
+
+class PedidoToken(BaseModel):
+    token: str = Field(max_length=100)
+
+
+@api.post("/auth/cadastro/confirmar", dependencies=[Depends(publica())])
+def confirmar_cadastro(p: PedidoToken, request: Request):
+    _servicos(request).contas.confirmar_cadastro(p.token, _url_base(request))
+    return {"mensagem": "Conta criada. Entre com o seu e-mail e a senha que você escolheu."}
+
+
+class PedidoEsqueci(BaseModel):
+    email: str = Field(max_length=200)
+
+
+@api.post("/auth/esqueci", status_code=202, dependencies=[Depends(publica())])
+def esqueci(p: PedidoEsqueci, request: Request):
+    _servicos(request).contas.pedir_redefinicao(p.email, _url_base(request))
+    return {"mensagem": "Se houver uma conta com esse e-mail, mandamos um link para criar uma senha nova "
+                        "(vale 30 minutos e só uma vez)."}
+
+
+class PedidoRedefinir(BaseModel):
+    token: str = Field(max_length=100)
+    nova: str = Field(max_length=200)
+
+
+@api.post("/auth/redefinir", dependencies=[Depends(publica())])
+def redefinir(p: PedidoRedefinir, request: Request):
+    _servicos(request).contas.redefinir_senha(p.token, p.nova)
+    return {"mensagem": "Senha nova gravada. Entre com ela (o código do aplicativo continua valendo)."}
+
+
+@api.post("/auth/sair")
+def sair(request: Request, response: Response, _u: Usuario = Depends(exige(com_pendencia=True))):
+    _servicos(request).contas.sair(request.cookies.get(config.COOKIE_SESSAO))
+    response.delete_cookie(config.COOKIE_SESSAO, path="/")
+    return {"ok": True}
+
+
+class PedidoTrocarSenha(BaseModel):
+    atual: str = Field(max_length=200)
+    nova: str = Field(max_length=200)
+
+
+@api.post("/auth/trocar-senha")
+def trocar_senha(p: PedidoTrocarSenha, request: Request, u: Usuario = Depends(exige(com_pendencia=True))):
+    novo = _servicos(request).contas.trocar_senha(u, p.atual, p.nova, request.cookies.get(config.COOKIE_SESSAO))
+    return _usuario_publico(novo)
+
+
+# ------------------------------------------------------------------ usuários (administrador)
+@api.get("/usuarios")
+def usuarios(request: Request, u: Usuario = Depends(exige("admin"))):
+    return {"usuarios": _servicos(request).contas.listar(u)}
+
+
+class PedidoUsuario(BaseModel):
+    nome: str = Field(min_length=1, max_length=120)
+    email: str = Field(max_length=200)
+    papel: Literal["admin", "advogado", "assistente", "contador", "cartorio"]
+    oab_numero: str | None = Field(None, max_length=20)
+    oab_uf: str | None = Field(None, max_length=2)
+    areas: list[str] = Field(default_factory=list, max_length=20)
+
+
+@api.post("/usuarios", status_code=201)
+def criar_usuario(p: PedidoUsuario, request: Request, u: Usuario = Depends(exige("admin"))):
+    novo, provisoria = _servicos(request).contas.criar_usuario(u, p.nome, p.email, p.papel, p.oab_numero, p.oab_uf, p.areas)
+    return {"usuario": _usuario_publico(novo), "senha_provisoria": provisoria,
+            "aviso": "Mostrada só agora. Entregue à pessoa por um canal seguro; ela troca no primeiro login."}
+
+
+class PedidoAreas(BaseModel):
+    areas: list[str] = Field(max_length=20)
+
+
+@api.put("/usuarios/{uid}/areas")
+def definir_areas(uid: str, p: PedidoAreas, request: Request, u: Usuario = Depends(exige("admin"))):
+    return _usuario_publico(_servicos(request).contas.definir_areas(u, uid, p.areas))
+
+
+@api.post("/usuarios/{uid}/senha-provisoria")
+def nova_senha_provisoria(uid: str, request: Request, u: Usuario = Depends(exige("admin"))):
+    return {"senha_provisoria": _servicos(request).contas.nova_senha_provisoria(u, uid),
+            "aviso": "Mostrada só agora; vale 72 horas. As sessões da pessoa foram encerradas."}
+
+
+@api.post("/usuarios/{uid}/zerar-segundo-fator")
+def zerar_segundo_fator(uid: str, request: Request, u: Usuario = Depends(exige("admin"))):
+    _servicos(request).contas.zerar_segundo_fator(u, uid)
+    return {"ok": True, "aviso": "Feito. As sessões da pessoa caíram; no próximo login ela cadastra o aplicativo de novo."}
+
+
+@api.post("/usuarios/{uid}/desativar")
+def desativar(uid: str, request: Request, u: Usuario = Depends(exige("admin"))):
+    _servicos(request).contas.desativar(u, uid)
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------ áreas, fluxo, casos
+@api.get("/areas")
+def areas(request: Request, _u: Usuario = Depends(exige())):
+    return {"areas": uc_areas.listar(_servicos(request).banco)}
+
+
+@api.get("/fluxo")
+def fluxo(request: Request, _u: Usuario = Depends(exige())):
+    f = _servicos(request).casos.fluxo
+    return {"transicoes": [{"de": t.de, "para": t.para, "quem": sorted(t.quem), "exige_motivo": t.exige_motivo,
+                            "descricao": t.descricao} for t in f.todas()]}
+
+
+@api.get("/casos")
+def listar_casos(request: Request, u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
+    return {"casos": _servicos(request).casos.listar(u)}
+
+
+@api.get("/casos/{cid}")
+def ver_caso(cid: str, request: Request, u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
+    s = _servicos(request)
+    caso = s.casos.ver(u, cid)                     # confere o acesso e registra a leitura ANTES da triagem
+    return {**caso, "triagem": s.triagem.ver_triagem(cid), "coleta": s.coleta.da_equipe(cid)}
+
+
+# ------------------------------------------------------------------ triagem (módulo 1)
+class EnvolvidoPedido(BaseModel):
+    nome: str = Field(min_length=2, max_length=120)
+    tipo: Literal["pessoa", "empresa"] = "pessoa"
+
+
+class PedidoRelato(BaseModel):
+    relato: str = Field(min_length=1, max_length=8000)
+    envolvidos: list[EnvolvidoPedido] = Field(default_factory=list, max_length=20)
+    area_sugerida: str | None = Field(None, max_length=40)
+    servico: str | None = Field(None, max_length=40)     # sessão 07: o serviço escolhido no painel
+
+
+@api.get("/triagem/formulario")
+def triagem_formulario(request: Request, _u: Usuario = Depends(exige("cliente"))):
+    return _servicos(request).triagem.formulario()
+
+
+@api.post("/cliente/casos", status_code=201)
+def enviar_relato(p: PedidoRelato, request: Request, u: Usuario = Depends(exige("cliente"))):
+    return _servicos(request).triagem.enviar_relato(u, p.relato, [Envolvido(e.nome, e.tipo) for e in p.envolvidos],
+                                                     p.area_sugerida or None, p.servico or None)
+
+
+@api.get("/cliente/casos")
+def meus_casos(request: Request, u: Usuario = Depends(exige("cliente"))):
+    return {"casos": _servicos(request).triagem.meus_casos(u)}
+
+
+@api.get("/cliente/casos/{cid}")
+def meu_caso(cid: str, request: Request, u: Usuario = Depends(exige("cliente"))):
+    s = _servicos(request)
+    caso = s.triagem.meu_caso(u, cid)              # confere o dono (caso alheio: 404 e auditoria) ANTES dos documentos
+    return {**caso, "documentos": s.coleta.do_cliente(cid)}
+
+
+class PedidoArea(BaseModel):
+    area: str = Field(min_length=1, max_length=40)
+    motivo: str = Field(min_length=1, max_length=1000)
+
+
+@api.put("/casos/{cid}/area")
+def definir_area(cid: str, p: PedidoArea, request: Request, u: Usuario = Depends(exige("admin", "advogado"))):
+    return _servicos(request).triagem.definir_area(u, cid, p.area, p.motivo)
+
+
+@api.post("/casos/{cid}/area/confirmar")
+def confirmar_area(cid: str, request: Request, u: Usuario = Depends(exige("admin", "advogado"))):
+    return _servicos(request).triagem.confirmar_area(u, cid)
+
+
+# ------------------------------------------------------------------ coleta (módulo 2): fotos e arquivos dos documentos
+ITEM = r"^[a-z][a-z0-9_]{1,39}$"
+ID = r"^[0-9a-f-]{36}$"
+
+
+async def _corpo_limitado(request: Request, maximo: int) -> bytes:
+    """O corpo do pedido com teto: recusa pelo Content-Length e, sem ele, para de ler ao passar do limite."""
+    declarado = request.headers.get("content-length", "")
+    if declarado.isdigit() and int(declarado) > maximo:
+        raise ArquivoGrande(f"arquivo grande demais (até {maximo // (1024 * 1024)} MB)")
+    partes, total = [], 0
+    async for pedaco in request.stream():
+        total += len(pedaco)
+        if total > maximo:
+            raise ArquivoGrande(f"arquivo grande demais (até {maximo // (1024 * 1024)} MB)")
+        partes.append(pedaco)
+    return b"".join(partes)
+
+
+@api.post("/cliente/casos/{cid}/documentos", status_code=201)
+async def enviar_documento(request: Request, cid: str = Path(..., pattern=ID),
+                           item: str | None = Query(None, pattern=ITEM), nome: str | None = Query(None, max_length=200),
+                           u: Usuario = Depends(exige("cliente"))):
+    """O arquivo vai no CORPO (bytes da foto ou do PDF), sem formulário: o tipo é conferido pelos primeiros bytes."""
+    dados = await _corpo_limitado(request, TAMANHO_MAX)
+    return await run_in_threadpool(_servicos(request).coleta.enviar, u, cid, dados, nome, item)
+
+
+@api.delete("/cliente/casos/{cid}/documentos/{did}")
+def apagar_documento(request: Request, cid: str = Path(..., pattern=ID), did: str = Path(..., pattern=ID),
+                     u: Usuario = Depends(exige("cliente"))):
+    return _servicos(request).coleta.remover(u, cid, did)
+
+
+@api.get("/casos/{cid}/documentos/{did}/arquivo")
+def ver_arquivo(request: Request, cid: str = Path(..., pattern=ID), did: str = Path(..., pattern=ID),
+                u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
+    dados, mime = _servicos(request).coleta.arquivo(u, cid, did)
+    extensao = {"image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf"}[mime]
+    return Response(dados, media_type=mime, headers={"Content-Disposition": f'inline; filename="documento.{extensao}"',
+                                                     "Cache-Control": "no-store"})
+
+
+class PedidoConferencia(BaseModel):
+    decisao: Literal["validar", "recusar", "dispensar"]
+    motivo: str | None = Field(None, max_length=1000)
+    documento_id: str | None = Field(None, pattern=ID)
+
+
+@api.post("/casos/{cid}/checklist/{item}")
+def conferir_documento(p: PedidoConferencia, request: Request, cid: str = Path(..., pattern=ID),
+                       item: str = Path(..., pattern=ITEM), u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
+    return _servicos(request).coleta.conferir(u, cid, item, p.decisao, p.motivo, p.documento_id)
+
+
+# ------------------------------------------------------------------ cópia de segurança (sessão 08, só o administrador)
+@api.get("/admin/copias")
+def copias_estado(request: Request, _u: Usuario = Depends(exige("admin"))):
+    from ..infra import copia_seguranca as cs
+    local = _servicos(request).local
+    return {"ultima": cs.ultima(local), "quantas": len(cs.listar(local)), "guarda": cs.COPIAS_MAX,
+            "pasta": f"%LOCALAPPDATA%\\{local.raiz.name}\\copias"}
+
+
+@api.post("/admin/copias", status_code=201)
+def copias_fazer(request: Request, u: Usuario = Depends(exige("admin"))):
+    from ..infra import copia_seguranca as cs
+    s = _servicos(request)
+    feita = cs.fazer(s.local)
+    with s.banco.transacao() as c:
+        s.auditoria.registrar(c, ator_tipo="usuario", ator_id=u.id, acao="copia.feita", detalhe={"pasta": feita.name})
+    return copias_estado(request, u)
+
+
+# ------------------------------------------------------------------ exemplos de demonstração (sessão 08, só o administrador)
+@api.get("/admin/exemplos")
+def exemplos_estado(request: Request, _u: Usuario = Depends(exige("admin"))):
+    return _servicos(request).exemplos.estado()
+
+
+@api.post("/admin/exemplos", status_code=201)
+def exemplos_carregar(request: Request, u: Usuario = Depends(exige("admin"))):
+    return _servicos(request).exemplos.carregar(u)
+
+
+@api.delete("/admin/exemplos")
+def exemplos_apagar(request: Request, u: Usuario = Depends(exige("admin"))):
+    return _servicos(request).exemplos.apagar(u)
+
+
+@api.post("/casos/{cid}/pseudonimizacao")
+def conferir_pseudonimizacao(cid: str, request: Request, u: Usuario = Depends(exige("admin", "advogado"))):
+    return _servicos(request).triagem.conferir_pseudonimizacao(u, cid)
+
+
+@api.post("/clientes/{cliente_id}/identidade")
+def conferir_identidade(cliente_id: str, request: Request, u: Usuario = Depends(exige("admin", "advogado"))):
+    return _servicos(request).triagem.conferir_identidade(u, cliente_id)
+
+
+class PedidoStatus(BaseModel):
+    para: str = Field(min_length=1, max_length=40)
+    motivo: str | None = Field(None, max_length=1000)
+
+
+@api.post("/casos/{cid}/status")
+def mudar_status(cid: str, p: PedidoStatus, request: Request,
+                 u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
+    return _servicos(request).casos.mudar_status(Ator.de_usuario(u), cid, p.para, p.motivo, usuario=u)
+
+
+# ------------------------------------------------------------------ auditoria
+@api.get("/auditoria/verificar")
+def verificar_auditoria(request: Request, _u: Usuario = Depends(exige("admin"))):
+    return _servicos(request).auditoria.verificar()
+
+
+# ------------------------------------------------------------------ LGPD: o titular (cliente) e o escritório (admin)
+@api.get("/eu/dados")
+def meus_dados(request: Request, u: Usuario = Depends(exige("cliente"))):
+    return _servicos(request).privacidade.meus_dados(u)
+
+
+@api.get("/eu/exportar")
+def exportar_meus_dados(request: Request, u: Usuario = Depends(exige("cliente"))):
+    dados = _servicos(request).privacidade.meus_dados(u, completo=True)
+    return JSONResponse(dados, headers={"Content-Disposition": 'attachment; filename="meus-dados.json"'})
+
+
+class PedidoConsentimento(BaseModel):
+    finalidade: Literal["analise_por_ia", "comunicacao"]
+    aceito: bool
+
+
+@api.post("/eu/consentimentos")
+def consentir(p: PedidoConsentimento, request: Request, u: Usuario = Depends(exige("cliente"))):
+    return {"consentimentos": _servicos(request).privacidade.consentir(u, p.finalidade, p.aceito)}
+
+
+class PedidoDoTitular(BaseModel):
+    tipo: Literal["acesso", "correcao", "exclusao", "portabilidade", "revogacao"]
+    detalhe: str | None = Field(None, max_length=2000)
+
+
+@api.post("/eu/pedidos", status_code=201)
+def pedido_do_titular(p: PedidoDoTitular, request: Request, u: Usuario = Depends(exige("cliente"))):
+    return _servicos(request).privacidade.pedir(u, p.tipo, p.detalhe)
+
+
+@api.get("/lgpd/pedidos")
+def pedidos_lgpd(request: Request, u: Usuario = Depends(exige("admin"))):
+    return {"pedidos": _servicos(request).privacidade.pedidos_abertos(u)}
+
+
+class PedidoConcluir(BaseModel):
+    status: Literal["atendido", "negado_com_motivo"]
+    motivo: str | None = Field(None, max_length=1000)
+
+
+@api.post("/lgpd/pedidos/{pid}/concluir")
+def concluir_pedido_lgpd(pid: str, p: PedidoConcluir, request: Request, u: Usuario = Depends(exige("admin"))):
+    return _servicos(request).privacidade.concluir(u, pid, p.status, p.motivo)

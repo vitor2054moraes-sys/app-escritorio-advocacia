@@ -1,0 +1,221 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-defesa_processual",
+  "area": {
+    "codigo": "defesa_processual",
+    "confianca": "alta",
+    "motivo": "Já existe execução de título extrajudicial (cheque) contra o cliente, com citação e bloqueio em conta. Processo já em andamento contra o cliente é defesa processual (desempate com o cível em docs/areas.json).",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "urgente",
+    "motivos": ["prazo_menor_5_dias", "liminar"],
+    "prazo_mais_proximo": null,
+    "explicacao": "Urgente, com pedido de conferência hoje. (1) Houve bloqueio de R$ 4.000 na conta onde cai o salário: é medida urgente da categoria 'liminar ou medida urgente' do catálogo (bloqueio de conta, penhora on-line). (2) Para provar que o valor bloqueado é impenhorável, o executado tem 5 dias, contados da intimação do bloqueio (art. 854, §§ 2º e 3º), em dias úteis (art. 219). O relato não diz se nem quando houve essa intimação. Se ela veio junto com a citação, em 18/11/2026, esse prazo pode já ter vencido na data do relato (28/11/2026). (3) Os embargos à execução têm 15 dias úteis (arts. 915 e 219), contados na forma do art. 231: juntada do mandado ou do aviso de recebimento, ou consulta à citação eletrônica. A data-base é 18/11/2026 ou posterior e não está no relato. Calcular as duas datas pela calculadora (data-base: a intimação do bloqueio e o marco do art. 231), com alerta para feriados estaduais e municipais. Na dúvida sobre as datas, o caso fica urgente."
+  },
+  "resumo_dos_fatos": "Relato de 28/11/2026. A [EMPRESA_1] move uma execução contra o cliente, cobrando um cheque de R$ 22.000 de 2021 (a data exata do cheque não foi informada). Em 18/11/2026 o cliente recebeu a citação; a forma (oficial de justiça, correio ou meio eletrônico) não foi informada. No mesmo dia, R$ 4.000 foram bloqueados na conta em que o cliente recebe o salário. O relato não diz se houve intimação formal do bloqueio. O cliente acha que o cheque já tinha sido pago em dinheiro, mas não diz quando, a quem, se tem recibo nem se o cheque foi devolvido. Entregou identidade, comprovante de residência e a citação; o conteúdo da citação não veio no caso.",
+  "o_que_fazer": "Tratar como urgente, em duas frentes com prazo correndo. (1) Bloqueio: conferir hoje nos autos se e quando o cliente foi intimado do bloqueio (A8). Pedir já os extratos da conta e o comprovante do salário. Peticionar o desbloqueio por impenhorabilidade do salário (A11, A9), mostrando que o valor bloqueado é salário e que as exceções do § 2º não se aplicam (A12): a dívida é de cheque, não alimentar. Avaliar, como pedido subsidiário, o inciso X (A13). Antes, ver os Temas 1230, 1235 e 1285 do STJ (o_que_pesquisar), que tratam da mitigação da impenhorabilidade do salário, do momento de alegar e do saldo em conta corrente. Se o prazo de 5 dias já passou, avaliar a simples petição (A15) e os embargos (A14), conferindo o risco de preclusão. Sem manifestação, o bloqueio vira penhora (A10). (2) Embargos à execução, em 15 dias úteis contados na forma do art. 231 (A3 a A6), pela calculadora. Matérias a avaliar, conforme a prova: (a) prescrição do cheque e perda da força executiva (A16, A17, A18). A regra própria está na Lei do Cheque (Lei 7.357/1985), que existe na base local mas está fora do catálogo: pesquisar antes de alegar, com os marcos (emissão, apresentação, protesto, propositura, despacho de citação e providências do credor: A19 a A22). (b) Pagamento em dinheiro (A24): só se sustenta com prova (A25, A26). Como o cheque ficou com o credor, a presunção do art. 324 não ajuda (A27), e o cliente deve contar com o ônus de provar (A28). Provado o pagamento, avaliar o pedido do dobro (A29), que depende de má-fé segundo precedentes fora do catálogo. (c) Conferir o cálculo; excesso exige valor correto e demonstrativo (A30). Os embargos não suspendem a execução sem garantia suficiente (A31): R$ 4.000 não cobrem R$ 22.000, e novos bloqueios podem vir. Avaliar a gratuidade (A33). O parcelamento do art. 916 (A32) só cabe se a dívida for reconhecida e implica renúncia aos embargos: a escolha é do advogado com o cliente. Nada garante o resultado: a defesa do pagamento depende de prova que o cliente ainda não mostrou.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Hoje: ler a citação entregue e acessar os autos (pelo número do processo; DataJud só com autorização do advogado no caso). Fixar: forma e data da citação; data da juntada do mandado ou do aviso de recebimento (ou da consulta à citação eletrônica); a decisão que mandou bloquear; se e quando o cliente foi intimado do bloqueio. Lançar na calculadora os dois prazos: 5 dias do art. 854, § 3º, e 15 dias úteis dos embargos.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Imediato. O prazo de 5 dias para provar a impenhorabilidade conta da intimação do bloqueio (art. 854, §§ 2º e 3º), em dias úteis (art. 219). Se a intimação foi em 18/11/2026, pode já ter vencido. Calcular pela calculadora.",
+        "regra": "cpc_dias_uteis",
+        "data_limite": null
+      },
+      "fundamentos": ["A4", "A5", "A6", "A7", "A8", "A9"]
+    },
+    {
+      "ordem": 2,
+      "acao": "Pedir ao cliente, com urgência: extratos da conta dos últimos meses (mostrando o crédito do salário e o bloqueio), o holerite ou comprovante do crédito do salário do mês do bloqueio e a informação se a conta é conta-salário ou conta corrente comum.",
+      "responsavel": "assistente",
+      "prazo": {
+        "descricao": "Junto com o passo 1: sem esses documentos não há como provar a impenhorabilidade dentro dos 5 dias do art. 854, § 3º.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": ["A9", "A11"]
+    },
+    {
+      "ordem": 3,
+      "acao": "Peticionar o desbloqueio dos R$ 4.000 por impenhorabilidade do salário, com extratos e comprovante do salário. Mostrar que o valor bloqueado é salário do mês (e não sobra de meses anteriores ou crédito de outra origem) e que as exceções do § 2º não se aplicam. Avaliar o pedido subsidiário pelo inciso X, à luz dos Temas 1235 e 1285 do STJ (o_que_pesquisar). Se o prazo de 5 dias já tiver passado, avaliar a simples petição do art. 917, § 1º, e a alegação nos embargos (art. 917, II), conferindo antes o risco de preclusão.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "5 dias contados da intimação do bloqueio (art. 854, § 3º), em dias úteis (art. 219). Calcular pela calculadora.",
+        "regra": "cpc_dias_uteis",
+        "data_limite": null
+      },
+      "fundamentos": ["A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15"]
+    },
+    {
+      "ordem": 4,
+      "acao": "Pesquisar a prescrição do cheque antes de alegá-la: Lei 7.357/1985 (fora do catálogo) e súmulas e temas do STJ (o_que_pesquisar). Levantar os marcos nos autos e com o cliente: data de emissão escrita no cheque; data de apresentação ao banco e de devolução; eventual protesto; data da propositura da execução; despacho que ordenou a citação; providências do credor para citar; tentativas frustradas de citação ou de penhora antes de 18/11/2026.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Antes do protocolo dos embargos (15 dias úteis, art. 915, contados na forma do art. 231). Calcular pela calculadora.",
+        "regra": "cpc_dias_uteis",
+        "data_limite": null
+      },
+      "fundamentos": ["A1", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23"]
+    },
+    {
+      "ordem": 5,
+      "acao": "Pedir a certidão de protesto (pesquisa nacional) em nome do cliente, para saber se o cheque foi protestado, quando e por quem.",
+      "responsavel": "assistente",
+      "prazo": {
+        "descricao": "A tempo de entrar na análise da prescrição (passo 4), antes dos embargos.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": ["A21"]
+    },
+    {
+      "ordem": 6,
+      "acao": "Reunir a prova do pagamento em dinheiro: recibo ou quitação, extrato do saque da época, mensagens com a [EMPRESA_1] e nomes de quem presenciou. Explicar por que o cheque não foi devolvido. Só documentos autênticos da época.",
+      "responsavel": "cliente",
+      "prazo": {
+        "descricao": "Precisa estar pronto antes do protocolo dos embargos; quanto antes, melhor.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": ["A24", "A25", "A26", "A27", "A28"]
+    },
+    {
+      "ordem": 7,
+      "acao": "Conferir o cálculo da execução: valor do cheque, correção, juros e seus termos iniciais (Tema 942 do STJ, em o_que_pesquisar). Se houver excesso, preparar o demonstrativo com o valor correto.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A30"]
+    },
+    {
+      "ordem": 8,
+      "acao": "Decidir a estratégia e protocolar os embargos à execução no prazo, com as matérias que tiverem base e prova: inexequibilidade ou prescrição (se confirmada), pagamento, impenhorabilidade (se ainda não resolvida) e excesso. Avaliar também: pedido de efeito suspensivo (exige garantia suficiente), gratuidade da justiça ou recolhimento das custas (Temas 674 e 675 do STJ, em o_que_pesquisar) e pedido do dobro, se o pagamento for provado (Tema 622 do STJ).",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Embargos: 15 dias úteis (arts. 915 e 219), contados na forma do art. 231 (juntada do mandado ou do aviso de recebimento, ou consulta à citação eletrônica). Data-base: 18/11/2026 ou posterior, a conferir nos autos. Calcular pela calculadora.",
+        "regra": "cpc_dias_uteis",
+        "data_limite": null
+      },
+      "fundamentos": ["A3", "A4", "A5", "A6", "A14", "A16", "A24", "A29", "A30", "A31", "A33"]
+    },
+    {
+      "ordem": 9,
+      "acao": "Só se o advogado e o cliente concluírem que a dívida é devida: avaliar o parcelamento do art. 916 (depósito de 30% mais custas e honorários, e o restante em até 6 parcelas). Ele exige reconhecer o crédito e importa renúncia aos embargos.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Mesmo prazo dos embargos (art. 916, caput). Calcular pela calculadora.",
+        "regra": "cpc_dias_uteis",
+        "data_limite": null
+      },
+      "fundamentos": ["A2", "A32"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificação do cliente."},
+    {"codigo": "comprovante_residencia", "situacao": "entregue", "por_que": "Qualificação e conferência do foro da execução."},
+    {"codigo": "citacao_intimacao", "situacao": "entregue", "por_que": "Mostra o juízo, o número do processo, o valor cobrado e a forma da citação, que define a data-base dos embargos (art. 231). O conteúdo não veio no caso: conferir hoje, inclusive se há intimação do bloqueio."},
+    {"codigo": "copia_processo", "situacao": "faltando_recomendado", "por_que": "Prioridade: petição inicial, cópia do cheque (data de emissão), data da propositura, despacho que ordenou a citação, juntada do mandado ou do aviso de recebimento, decisão do bloqueio e eventual intimação, e o cálculo do credor. Sem ela não dá para fixar os prazos nem analisar a prescrição."},
+    {"codigo": "comprovantes_pagamento", "situacao": "faltando_recomendado", "por_que": "Duas frentes. (1) Extratos da conta dos últimos meses, com o crédito do salário e o bloqueio, e o comprovante do salário do mês (o catálogo geral tem também o código 'holerites'). (2) Prova do pagamento do cheque em dinheiro: recibo, quitação, extrato do saque, mensagens."},
+    {"codigo": "certidoes_patrimoniais", "situacao": "faltando_recomendado", "por_que": "Sobretudo a certidão de protesto: mostra se o cheque foi protestado e quando (interrupção da prescrição), e se há outras cobranças ou processos."}
+  ],
+  "perguntas_ao_cliente": [
+    "Como recebeu a citação: por oficial de justiça, por carta com aviso de recebimento ou por meio eletrônico (e-mail, aplicativo)? Em que dia exato?",
+    "Recebeu alguma intimação do juízo sobre o bloqueio, ou soube pelo banco? Em que dia? Já tem advogado nesse processo?",
+    "Os R$ 4.000 bloqueados eram do salário daquele mês? Em que dia o salário caiu e qual o valor? Havia na conta dinheiro de meses anteriores ou de outra origem? A conta é conta-salário ou conta corrente comum?",
+    "Qual a data escrita no cheque? Era pré-datado? O cheque foi depositado e devolvido pelo banco? Quando?",
+    "Recebeu aviso de cartório de protesto sobre esse cheque?",
+    "Por que o cheque foi dado à [EMPRESA_1] (compra, serviço, empréstimo)?",
+    "Como foi o pagamento em dinheiro: quando, quanto, a quem e onde? Recebeu recibo ou mensagem confirmando? Sacou o dinheiro no banco (há extrato do saque)? Alguém presenciou?",
+    "Se pagou, por que o cheque ficou com a [EMPRESA_1]? Pediu a devolução?",
+    "O valor cobrado (R$ 22.000) é o valor escrito no cheque ou já inclui juros e correção?",
+    "Tem outras contas, poupança ou bens (imóvel, veículo)? Há outras cobranças ou processos contra você?",
+    "Consegue pagar as custas do processo sem prejuízo do sustento da família?"
+  ],
+  "o_que_pesquisar": [
+    {"tema": "Prazo de apresentação e prescrição da execução do cheque", "onde": "mcp_leis", "consulta_sugerida": "Lei 7.357/1985 (Lei do Cheque), arts. 33, 47, 59 e 60", "por_que": "Define se o cheque de 2021 ainda tinha força executiva quando a execução foi proposta. A lei está na base local (lei_l7357.json), mas fora de docs/fontes.json: não virou afirmação."},
+    {"tema": "Cobrança que resta ao credor depois da prescrição do cheque", "onde": "mcp_leis", "consulta_sugerida": "Lei 7.357/1985, arts. 61 e 62", "por_que": "Mede o risco de nova cobrança por outra via mesmo que a execução caia. Fora do catálogo."},
+    {"tema": "Ação monitória fundada em cheque prescrito e seu prazo", "onde": "base_advocacia_aberta", "consulta_sugerida": "Súmulas 299, 503 e 531 do STJ; Tema 628 do STJ", "por_que": "Achados na base local (sumulas_stj.json, flash_temas_stj.json), fora do catálogo. Mostram o caminho e o prazo do credor se a execução cair (ver A23)."},
+    {"tema": "Protesto do cheque e prazo para protestar", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 945 do STJ", "por_que": "Achado na base local, fora do catálogo. Se houve protesto, ele pode ter interrompido a prescrição (A21)."},
+    {"tema": "Mitigação da impenhorabilidade do salário em dívida não alimentar", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 1230 do STJ", "por_que": "Achado na base local (situação: acórdão publicado), fora do catálogo. Diz em que condições o salário pode ser penhorado em dívida comum e o que precisa ser provado."},
+    {"tema": "Impenhorabilidade de até 40 salários mínimos em conta corrente e sobras de meses anteriores", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 1285 do STJ", "por_que": "Achado na base local (situação: acórdão publicado), fora do catálogo. Diz se o saldo bloqueado fica protegido e o que acontece com sobras de salário de meses anteriores."},
+    {"tema": "Momento de alegar a impenhorabilidade e preclusão", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 1235 do STJ", "por_que": "Achado na base local, fora do catálogo. Importa se o prazo de 5 dias do art. 854, § 3º, já passou."},
+    {"tema": "Pedido do dobro por cobrança de dívida já paga", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 622 do STJ; Súmula 159 do STF", "por_que": "Achados na base local, fora do catálogo. Tratam da exigência de má-fé e da forma do pedido (A29)."},
+    {"tema": "Termo inicial de correção monetária e juros na cobrança de cheque", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 942 do STJ", "por_que": "Achado na base local, fora do catálogo. Serve para conferir o cálculo do credor e um possível excesso (A30)."},
+    {"tema": "Custas dos embargos e cancelamento da distribuição", "onde": "base_advocacia_aberta", "consulta_sugerida": "Temas 674 e 675 do STJ", "por_que": "Achados na base local, fora do catálogo. Risco de cancelamento dos embargos por falta de custas; avaliar a gratuidade (A33)."},
+    {"tema": "Reiteração automática de bloqueios (SISBAJUD)", "onde": "base_advocacia_aberta", "consulta_sugerida": "Tema 1325 do STJ", "por_que": "Achado na base local, fora do catálogo. Indica o risco de novos bloqueios na mesma conta."},
+    {"tema": "Andamento do processo", "onde": "datajud", "consulta_sugerida": "Número do processo que consta da citação (só com autorização do advogado no caso)", "por_que": "Data da propositura, despacho de citação, juntada do mandado, ordem de bloqueio e tentativas anteriores de citação."},
+    {"tema": "Protesto do cheque", "onde": "certidoes", "consulta_sugerida": "Certidão de protesto de títulos (pesquisa nacional)", "por_que": "Se e quando o cheque foi protestado (A21), e se há outros títulos."}
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "O cheque está na lista de títulos executivos extrajudiciais do CPC.", "fonte_id": "cpc", "artigo": "art. 784, I", "trecho_citado": "I - a letra de câmbio, a nota promissória, a duplicata, a debênture e o cheque;", "verificacao": "pendente"},
+    {"id": "A2", "texto": "Na execução por quantia certa, o executado é citado para pagar a dívida em 3 dias, contados da citação.", "fonte_id": "cpc", "artigo": "art. 829, caput", "trecho_citado": "O executado será citado para pagar a dívida no prazo de 3 (três) dias, contado da citação.", "verificacao": "pendente"},
+    {"id": "A3", "texto": "O executado pode se opor à execução por embargos, mesmo sem penhora, depósito ou caução.", "fonte_id": "cpc", "artigo": "art. 914, caput", "trecho_citado": "O executado, independentemente de penhora, depósito ou caução, poderá se opor à execução por meio de embargos.", "verificacao": "pendente"},
+    {"id": "A4", "texto": "Os embargos à execução são oferecidos em 15 dias, contados conforme o art. 231.", "fonte_id": "cpc", "artigo": "art. 915, caput", "trecho_citado": "Os embargos serão oferecidos no prazo de 15 (quinze) dias, contado, conforme o caso, na forma do art. 231.", "verificacao": "pendente"},
+    {"id": "A5", "texto": "Na contagem de prazo processual em dias, fixado por lei ou pelo juiz, contam só os dias úteis.", "fonte_id": "cpc", "artigo": "art. 219, caput e parágrafo único", "trecho_citado": "Na contagem de prazo em dias, estabelecido por lei ou pelo juiz, computar-se-ão somente os dias úteis.", "verificacao": "pendente"},
+    {"id": "A6", "texto": "O dia do começo do prazo depende da forma da citação: juntada do aviso de recebimento (correio), juntada do mandado cumprido (oficial de justiça), dia útil seguinte à consulta da citação eletrônica (ou ao fim do prazo para consultá-la), quinto dia útil seguinte à confirmação do recebimento da citação por meio eletrônico, entre outras hipóteses.", "fonte_id": "cpc", "artigo": "art. 231, caput, I, II, V e IX", "trecho_citado": "Salvo disposição em sentido diverso, considera-se dia do começo do prazo:", "verificacao": "pendente"},
+    {"id": "A7", "texto": "O bloqueio de dinheiro em conta para penhora é feito por sistema eletrônico, a pedido do exequente, sem aviso prévio ao executado, e limitado ao valor indicado na execução.", "fonte_id": "cpc", "artigo": "art. 854, caput", "trecho_citado": "o juiz, a requerimento do exequente, sem dar ciência prévia do ato ao executado, determinará às instituições financeiras", "verificacao": "pendente"},
+    {"id": "A8", "texto": "Feito o bloqueio, o executado é intimado na pessoa de seu advogado ou, se não tiver advogado, pessoalmente.", "fonte_id": "cpc", "artigo": "art. 854, § 2º", "trecho_citado": "Tornados indisponíveis os ativos financeiros do executado, este será intimado na pessoa de seu advogado ou, não o tendo, pessoalmente.", "verificacao": "pendente"},
+    {"id": "A9", "texto": "O executado tem 5 dias para comprovar que as quantias bloqueadas são impenhoráveis.", "fonte_id": "cpc", "artigo": "art. 854, § 3º, I", "trecho_citado": "Incumbe ao executado, no prazo de 5 (cinco) dias, comprovar que: I - as quantias tornadas indisponíveis são impenhoráveis;", "verificacao": "pendente"},
+    {"id": "A10", "texto": "Se a manifestação do executado não for apresentada ou for rejeitada, o bloqueio se converte em penhora, sem termo, e o valor vai para conta vinculada ao juízo.", "fonte_id": "cpc", "artigo": "art. 854, § 5º", "trecho_citado": "Rejeitada ou não apresentada a manifestação do executado, converter-se-á a indisponibilidade em penhora, sem necessidade de lavratura de termo", "verificacao": "pendente"},
+    {"id": "A11", "texto": "São impenhoráveis os salários, vencimentos, remunerações, proventos de aposentadoria e verbas semelhantes, ressalvado o § 2º.", "fonte_id": "cpc", "artigo": "art. 833, IV", "trecho_citado": "IV - os vencimentos, os subsídios, os soldos, os salários, as remunerações, os proventos de aposentadoria, as pensões, os pecúlios e os montepios", "verificacao": "pendente"},
+    {"id": "A12", "texto": "A impenhorabilidade dos incisos IV (salário) e X (poupança) não vale na penhora para pagar prestação alimentícia, nem para o que exceder 50 salários mínimos mensais.", "fonte_id": "cpc", "artigo": "art. 833, § 2º", "trecho_citado": "O disposto nos incisos IV e X do caput não se aplica à hipótese de penhora para pagamento de prestação alimentícia, independentemente de sua origem, bem como às importâncias excedentes a 50 (cinquenta) salários-mínimos mensais", "verificacao": "pendente"},
+    {"id": "A13", "texto": "É impenhorável a quantia depositada em caderneta de poupança, até 40 salários mínimos. O texto fala em poupança; se a proteção alcança saldo em conta corrente é questão de jurisprudência (Tema 1285 do STJ, em o_que_pesquisar).", "fonte_id": "cpc", "artigo": "art. 833, X", "trecho_citado": "X - a quantia depositada em caderneta de poupança, até o limite de 40 (quarenta) salários-mínimos;", "verificacao": "pendente"},
+    {"id": "A14", "texto": "Nos embargos, o executado pode alegar penhora incorreta.", "fonte_id": "cpc", "artigo": "art. 917, II", "trecho_citado": "II - penhora incorreta ou avaliação errônea;", "verificacao": "pendente"},
+    {"id": "A15", "texto": "A incorreção da penhora pode ser impugnada por simples petição, em 15 dias contados da ciência do ato.", "fonte_id": "cpc", "artigo": "art. 917, § 1º", "trecho_citado": "A incorreção da penhora ou da avaliação poderá ser impugnada por simples petição, no prazo de 15 (quinze) dias, contado da ciência do ato.", "verificacao": "pendente"},
+    {"id": "A16", "texto": "Nos embargos, o executado pode alegar inexequibilidade do título ou inexigibilidade da obrigação.", "fonte_id": "cpc", "artigo": "art. 917, I", "trecho_citado": "I - inexequibilidade do título ou inexigibilidade da obrigação;", "verificacao": "pendente"},
+    {"id": "A17", "texto": "É nula a execução se o título extrajudicial não corresponder a obrigação certa, líquida e exigível; essa nulidade pode ser pronunciada de ofício ou a pedido da parte, independentemente de embargos.", "fonte_id": "cpc", "artigo": "art. 803, I e parágrafo único", "trecho_citado": "A nulidade de que cuida este artigo será pronunciada pelo juiz, de ofício ou a requerimento da parte, independentemente de embargos à execução.", "verificacao": "pendente"},
+    {"id": "A18", "texto": "No Código Civil, prescreve em 3 anos, a contar do vencimento, a pretensão de pagamento de título de crédito, ressalvadas as disposições de lei especial. A lei especial do cheque (Lei 7.357/1985) está fora do catálogo: ver o_que_pesquisar.", "fonte_id": "cc", "artigo": "art. 206, § 3º, VIII", "trecho_citado": "VIII - a pretensão para haver o pagamento de título de crédito, a contar do vencimento, ressalvadas as disposições de lei especial;", "verificacao": "pendente"},
+    {"id": "A19", "texto": "Na execução, o despacho que ordena a citação interrompe a prescrição, desde que a citação se faça conforme o art. 240, § 2º; a interrupção retroage à data da propositura.", "fonte_id": "cpc", "artigo": "art. 802, caput e parágrafo único", "trecho_citado": "Na execução, o despacho que ordena a citação, desde que realizada em observância ao disposto no § 2º do art. 240, interrompe a prescrição, ainda que proferido por juízo incompetente.", "verificacao": "pendente"},
+    {"id": "A20", "texto": "Cabe ao autor tomar, em 10 dias, as providências para viabilizar a citação; se não tomar, a interrupção da prescrição não retroage à propositura.", "fonte_id": "cpc", "artigo": "art. 240, § 2º", "trecho_citado": "Incumbe ao autor adotar, no prazo de 10 (dez) dias, as providências necessárias para viabilizar a citação, sob pena de não se aplicar o disposto no § 1º.", "verificacao": "pendente"},
+    {"id": "A21", "texto": "A interrupção da prescrição só pode ocorrer uma vez; entre as causas estão o despacho do juiz que ordena a citação (inciso I) e o protesto cambial (inciso III).", "fonte_id": "cc", "artigo": "art. 202, caput, I e III", "trecho_citado": "A interrupção da prescrição, que somente poderá ocorrer uma vez, dar-se-á:", "verificacao": "pendente"},
+    {"id": "A22", "texto": "Na prescrição no curso do processo (intercorrente), o termo inicial é a ciência da primeira tentativa infrutífera de localizar o devedor ou bens penhoráveis.", "fonte_id": "cpc", "artigo": "art. 921, § 4º", "trecho_citado": "O termo inicial da prescrição no curso do processo será a ciência da primeira tentativa infrutífera de localização do devedor ou de bens penhoráveis", "verificacao": "pendente"},
+    {"id": "A23", "texto": "Prescreve em 5 anos a pretensão de cobrança de dívidas líquidas constantes de instrumento público ou particular. Se e como isso se aplica à cobrança do cheque fora da execução depende de súmula do STJ fora do catálogo (o_que_pesquisar).", "fonte_id": "cc", "artigo": "art. 206, § 5º, I", "trecho_citado": "I - a pretensão de cobrança de dívidas líquidas constantes de instrumento público ou particular;", "verificacao": "pendente"},
+    {"id": "A24", "texto": "Nos embargos, o executado pode alegar qualquer matéria que poderia usar como defesa em processo de conhecimento, como o pagamento.", "fonte_id": "cpc", "artigo": "art. 917, VI", "trecho_citado": "VI - qualquer matéria que lhe seria lícito deduzir como defesa em processo de conhecimento.", "verificacao": "pendente"},
+    {"id": "A25", "texto": "O devedor que paga tem direito a quitação regular e pode reter o pagamento enquanto ela não for dada.", "fonte_id": "cc", "artigo": "art. 319", "trecho_citado": "O devedor que paga tem direito a quitação regular, e pode reter o pagamento, enquanto não lhe seja dada.", "verificacao": "pendente"},
+    {"id": "A26", "texto": "A quitação indica valor e espécie da dívida, devedor, tempo e lugar do pagamento e assinatura do credor; mesmo sem esses requisitos, vale se dos seus termos ou das circunstâncias resultar que a dívida foi paga.", "fonte_id": "cc", "artigo": "art. 320, caput e parágrafo único", "trecho_citado": "Ainda sem os requisitos estabelecidos neste artigo valerá a quitação, se de seus termos ou das circunstâncias resultar haver sido paga a dívida.", "verificacao": "pendente"},
+    {"id": "A27", "texto": "A entrega do título ao devedor gera presunção de pagamento, que fica sem efeito se o credor provar, em 60 dias, a falta do pagamento.", "fonte_id": "cc", "artigo": "art. 324, caput e parágrafo único", "trecho_citado": "A entrega do título ao devedor firma a presunção do pagamento.", "verificacao": "pendente"},
+    {"id": "A28", "texto": "O ônus da prova cabe ao autor quanto ao fato constitutivo do seu direito e ao réu quanto a fato impeditivo, modificativo ou extintivo do direito do autor (como o pagamento). A aplicação nos embargos deve ser conferida pelo advogado; na prática, o cliente deve contar com a necessidade de provar o pagamento.", "fonte_id": "cpc", "artigo": "art. 373, I e II", "trecho_citado": "II - ao réu, quanto à existência de fato impeditivo, modificativo ou extintivo do direito do autor.", "verificacao": "pendente"},
+    {"id": "A29", "texto": "Quem cobra dívida já paga, sem ressalvar o que recebeu, fica obrigado a pagar ao devedor o dobro do que cobrou, salvo se houver prescrição. Precedentes fora do catálogo (Tema 622 do STJ; Súmula 159 do STF) tratam da exigência de má-fé e da forma do pedido: conferir.", "fonte_id": "cc", "artigo": "art. 940", "trecho_citado": "Aquele que demandar por dívida já paga, no todo ou em parte, sem ressalvar as quantias recebidas ou pedir mais do que for devido, ficará obrigado a pagar ao devedor, no primeiro caso, o dobro do que houver cobrado", "verificacao": "pendente"},
+    {"id": "A30", "texto": "Há excesso de execução quando o exequente pede mais do que o título. Quem alega excesso deve declarar o valor correto e apresentar demonstrativo discriminado e atualizado; sem isso, a alegação não é examinada.", "fonte_id": "cpc", "artigo": "art. 917, III e §§ 2º a 4º", "trecho_citado": "Quando alegar que o exequente, em excesso de execução, pleiteia quantia superior à do título, o embargante declarará na petição inicial o valor que entende correto, apresentando demonstrativo discriminado e atualizado de seu cálculo.", "verificacao": "pendente"},
+    {"id": "A31", "texto": "Os embargos não têm efeito suspensivo. O juiz pode atribuí-lo a pedido do embargante, se presentes os requisitos da tutela provisória e se a execução estiver garantida por penhora, depósito ou caução suficientes.", "fonte_id": "cpc", "artigo": "art. 919, caput e § 1º", "trecho_citado": "O juiz poderá, a requerimento do embargante, atribuir efeito suspensivo aos embargos quando verificados os requisitos para a concessão da tutela provisória e desde que a execução já esteja garantida por penhora, depósito ou caução suficientes.", "verificacao": "pendente"},
+    {"id": "A32", "texto": "No prazo dos embargos, reconhecendo o crédito e depositando 30% do valor em execução, mais custas e honorários, o executado pode pedir para pagar o restante em até 6 parcelas mensais, com correção e juros de 1% ao mês. Essa opção importa renúncia aos embargos.", "fonte_id": "cpc", "artigo": "art. 916, caput e § 6º", "trecho_citado": "A opção pelo parcelamento de que trata este artigo importa renúncia ao direito de opor embargos", "verificacao": "pendente"},
+    {"id": "A33", "texto": "A pessoa natural sem recursos para pagar custas, despesas processuais e honorários tem direito à gratuidade da justiça.", "fonte_id": "cpc", "artigo": "art. 98, caput", "trecho_citado": "A pessoa natural ou jurídica, brasileira ou estrangeira, com insuficiência de recursos para pagar as custas, as despesas processuais e os honorários advocatícios tem direito à gratuidade da justiça, na forma da lei.", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "Perder o prazo de 5 dias para provar a impenhorabilidade: o bloqueio se converte em penhora e o valor vai para o juízo. A alegação posterior pode esbarrar em preclusão (Tema 1235 do STJ, fora do catálogo).", "gravidade": "alta", "fundamentos": ["A8", "A9", "A10"]},
+    {"descricao": "Perder o prazo dos embargos: perde-se o meio próprio para alegar prescrição, pagamento e excesso. Resta, em tese, a nulidade por petição (A17), de alcance mais estreito.", "gravidade": "alta", "fundamentos": ["A4", "A5", "A6", "A17"]},
+    {"descricao": "Pagamento em dinheiro sem recibo é prova difícil. O cheque ficou com o credor, então não há a presunção do art. 324, e o ônus tende a ser do cliente. Sem prova, a alegação pode ser rejeitada.", "gravidade": "alta", "fundamentos": ["A25", "A26", "A27", "A28"]},
+    {"descricao": "A impenhorabilidade pode não ser reconhecida, no todo ou em parte: se o saldo bloqueado incluir sobras de meses anteriores ou créditos de outra origem, ou pela mitigação excepcional discutida no Tema 1230 do STJ (fora do catálogo).", "gravidade": "media", "fundamentos": ["A11", "A12", "A13"]},
+    {"descricao": "A prescrição do cheque depende de lei fora do catálogo e de marcos ainda desconhecidos (emissão, apresentação, protesto, propositura, despacho de citação). Mesmo se a execução cair, o credor pode tentar cobrar por outra via (ação monitória ou causal; ver o_que_pesquisar).", "gravidade": "media", "fundamentos": ["A18", "A19", "A20", "A21", "A22", "A23"]},
+    {"descricao": "Os embargos não suspendem a execução sem garantia suficiente: R$ 4.000 não cobrem R$ 22.000. Novos bloqueios ou penhoras podem vir durante os embargos (ver Tema 1325 do STJ, fora do catálogo).", "gravidade": "media", "fundamentos": ["A31"]},
+    {"descricao": "Custas: embargos sem custas recolhidas podem ter a distribuição cancelada (Temas 674 e 675 do STJ, fora do catálogo). Avaliar a gratuidade.", "gravidade": "media", "fundamentos": ["A33"]},
+    {"descricao": "O parcelamento do art. 916 exige reconhecer o crédito e importa renúncia aos embargos: é incompatível com as defesas de pagamento e de prescrição.", "gravidade": "baixa", "fundamentos": ["A32"]},
+    {"descricao": "O pedido do dobro só cabe se o pagamento for provado e, segundo precedentes fora do catálogo, se houver má-fé do credor; não deve ser tratado como certo.", "gravidade": "baixa", "fundamentos": ["A29"]}
+  ],
+  "alertas": [
+    {"tipo": "prazo", "mensagem": "Bloqueio de R$ 4.000 em 18/11/2026: o prazo de 5 dias (dias úteis) para provar a impenhorabilidade (art. 854, § 3º) conta da intimação do bloqueio e pode já ter vencido. Conferir hoje nos autos e calcular pela calculadora.", "gravidade": "alta"},
+    {"tipo": "prazo", "mensagem": "Embargos à execução: 15 dias úteis, contados na forma do art. 231 (data-base 18/11/2026 ou posterior, conforme a forma da citação). Calcular pela calculadora, com alerta para feriados estaduais e municipais.", "gravidade": "alta"},
+    {"tipo": "documento", "mensagem": "O conteúdo da citação não veio no caso e falta a cópia do processo. Faltam também os extratos da conta e o comprovante do salário, essenciais para o desbloqueio.", "gravidade": "alta"},
+    {"tipo": "prescricao_decadencia", "mensagem": "Possível prescrição da execução do cheque (cheque de 2021, citação em 2026). A regra própria está na Lei 7.357/1985, fora do catálogo: pesquisar e conferir os marcos antes de alegar.", "gravidade": "media"},
+    {"tipo": "etica", "mensagem": "A prova do pagamento tem de ser autêntica e da época (recibo, extrato, mensagens) ou testemunho verdadeiro. Recibo feito agora ou declaração falsa não pode ser usado; pedido nesse sentido é caso de recusa.", "gravidade": "media"},
+    {"tipo": "fonte_pendente", "mensagem": "A1 a A33 foram conferidas só na base local (snapshot) e seguem pendentes até o MCP 'leis'. Lei 7.357/1985, Súmulas 299, 503 e 531 do STJ, Súmula 159 do STF e Temas 622, 628, 674, 675, 942, 945, 1230, 1235, 1285 e 1325 do STJ estão fora do catálogo e não viraram afirmação.", "gravidade": "media"}
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "O conteúdo da citação não veio no caso: não sei a forma da citação, a data da juntada, o juízo, o valor exato cobrado nem se houve intimação do bloqueio.",
+    "Sem a cópia do processo, não conferi a data da propositura, o despacho de citação, a decisão de bloqueio nem o cálculo do credor.",
+    "Os trechos foram copiados da base local do advocacia-aberta (CPC e Código Civil gerados em 12/11/2026). A base é um snapshot e não confere a vigência de hoje: todas as afirmações ficam 'pendente' até o MCP 'leis'.",
+    "A Lei do Cheque (Lei 7.357/1985) está na base local (lei_l7357.json, gerada em 23/11/2026), mas fora de docs/fontes.json: não virou afirmação e a prescrição do cheque não foi analisada, só indicada para pesquisa.",
+    "Fora do catálogo (não viraram afirmação; estão em o_que_pesquisar): Súmulas 299, 503 e 531 do STJ, Súmula 159 do STF e Temas 622, 628, 674, 675, 942, 945, 1230, 1235, 1285 e 1325 do STJ, todos achados na base local. Os Temas 1230 e 1285 aparecem na base como 'acórdão publicado': conferir a situação atual.",
+    "Nenhum prazo foi calculado. A urgência foi avaliada só pelas regras e pelas datas do relato (citação em 18/11/2026, relato em 28/11/2026); a data-base depende da forma da citação e da intimação do bloqueio.",
+    "O trecho do art. 231 é só o caput; o inciso aplicável depende da forma da citação.",
+    "A regra do ônus da prova (A28) está escrita para o processo de conhecimento; sua aplicação nos embargos deve ser conferida.",
+    "Não sei a origem do saldo bloqueado nem o tipo da conta; a impenhorabilidade depende dos extratos.",
+    "Não conferi conflito de interesses com a [EMPRESA_1]: o sistema confere (regra 17).",
+    "O relato não indica o gênero do cliente; 'o cliente' é usado de forma genérica."
+  ]
+}

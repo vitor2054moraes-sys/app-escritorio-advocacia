@@ -1,0 +1,186 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-civel",
+  "area": {
+    "codigo": "civel",
+    "confianca": "alta",
+    "motivo": "Empréstimo de dinheiro entre particulares (vizinhos), com contrato escrito e parcelas não pagas: cobrança de dívida civil. Não há fornecedor habitual, então não é consumidor (regra de desempate).",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "atencao",
+    "motivos": ["outro"],
+    "prazo_mais_proximo": null,
+    "explicacao": "Não há prisão, liminar, audiência marcada, violência doméstica nem prazo processual em curso. O ponto de atenção é a prescrição: a cobrança de dívida líquida em contrato particular prescreve em 5 anos (CC, art. 206, § 5º, I), contados do vencimento de cada parcela não paga. A parcela em aberto mais antiga venceu, pelo relato, por volta de julho de 2023 (data exata a confirmar no contrato). Pelo relato o prazo não parece perto do fim, mas a data-limite deve sair da calculadora de prazos. Como já passaram mais de 3 anos, convém não adiar: há risco de a defesa discutir o enquadramento como reparação civil (3 anos)."
+  },
+  "resumo_dos_fatos": "Março de 2023: o cliente emprestou R$ 15.000 ao vizinho [PESSOA_2], com contrato simples assinado pelos dois, para pagamento em 12 parcelas. [PESSOA_2] pagou 3 parcelas e parou de pagar em julho de 2023. Desde então o cliente cobra por mensagens; [PESSOA_2] responde que vai pagar, mas não paga. O relato é de 28/11/2026. Não se sabe ainda: se o contrato tem testemunhas, as datas exatas de vencimento, se há juros ou multa, como o dinheiro foi entregue e as datas das mensagens.",
+  "o_que_fazer": "Tratar como cobrança de dívida líquida de contrato particular de empréstimo (mútuo) entre particulares. Primeiro, ler o contrato: se tiver duas testemunhas (ou assinatura eletrônica conferida por provedor), ele pode ser título executivo e cabe avaliar a execução, inclusive no juizado especial até 40 salários mínimos. Se não tiver, as vias são a ação de cobrança no juizado especial cível (até 40 salários mínimos, sem custas em 1º grau, com renúncia ao que passar do teto) ou a ação monitória na justiça comum. Antes de ajuizar, pode valer uma notificação extrajudicial com proposta de acordo; havendo acordo, formalizar confissão de dívida com duas testemunhas. Controlar a prescrição de 5 anos de cada parcela pela calculadora, sem contar com a interrupção pelas mensagens.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Pedir ao cliente o comprovante da entrega dos R$ 15.000 (transferência, PIX ou recibo) e dos 3 pagamentos recebidos, com datas e valores.",
+      "responsavel": "cliente",
+      "prazo": null,
+      "fundamentos": ["A1"]
+    },
+    {
+      "ordem": 2,
+      "acao": "Ler o contrato e anotar: testemunhas, forma de assinatura (papel ou eletrônica), datas de vencimento e valor de cada parcela, juros, multa, índice de correção, vencimento antecipado e foro.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A14", "A15", "A12"]
+    },
+    {
+      "ordem": 3,
+      "acao": "Lançar na calculadora de prazos a prescrição de cada parcela não paga (5 anos do vencimento) e registrar a data-limite da parcela mais antiga, sem considerar a possível interrupção pelas mensagens.",
+      "responsavel": "assistente",
+      "prazo": {
+        "descricao": "Prescrição de 5 anos da cobrança de cada parcela, contada do vencimento dela: calcular pela calculadora com as datas do contrato.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": ["A3", "A4", "A5", "A6"]
+    },
+    {
+      "ordem": 4,
+      "acao": "Calcular o débito atualizado desde cada vencimento: correção e juros do contrato, se houver; senão IPCA (série 433 do SGS) e juros pela taxa legal (Selic, série 4390, menos o IPCA), com memória de cálculo do sistema.",
+      "responsavel": "assistente",
+      "prazo": null,
+      "fundamentos": ["A2", "A9", "A10", "A11"]
+    },
+    {
+      "ordem": 5,
+      "acao": "Enviar notificação extrajudicial a [PESSOA_2] com o valor atualizado e proposta de acordo. Se houver acordo, formalizar termo de confissão de dívida assinado pelo devedor e por duas testemunhas. Orientar o cliente a parar a cobrança informal insistente ou com exposição do vizinho.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A2", "A14", "A13"]
+    },
+    {
+      "ordem": 6,
+      "acao": "Sem acordo, escolher a via: execução (se o contrato for título executivo), ação de cobrança no juizado especial cível (conferir o valor atualizado com 20 e 40 salários mínimos) ou ação monitória/procedimento comum na justiça comum se o valor passar do teto ou se o juizado não convier.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Ajuizar antes do fim da prescrição da parcela mais antiga: calcular pela calculadora.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": ["A3", "A14", "A16", "A17", "A18", "A19", "A20", "A21", "A22"]
+    },
+    {
+      "ordem": 7,
+      "acao": "Guardar as mensagens em que [PESSOA_2] promete pagar (prints com data e, se possível, exportação da conversa) e não apagar nada.",
+      "responsavel": "cliente",
+      "prazo": null,
+      "fundamentos": ["A5"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificar o cliente, que será o autor."},
+    {"codigo": "comprovante_residencia", "situacao": "entregue", "por_que": "Competência (foro) e qualificação."},
+    {"codigo": "contrato_objeto", "situacao": "entregue", "por_que": "Prova do empréstimo, do valor e das parcelas; é nele que se confere se há testemunhas (título executivo) e quais são as cláusulas."},
+    {"codigo": "comunicacoes", "situacao": "entregue", "por_que": "Prova das cobranças e de que o devedor reconhece a dívida, o que pode interromper a prescrição."},
+    {"codigo": "comprovantes_pagamento", "situacao": "faltando_recomendado", "por_que": "Prova de que o dinheiro foi entregue ao devedor e das 3 parcelas pagas (datas e valores), base do cálculo do saldo."}
+  ],
+  "perguntas_ao_cliente": [
+    "O contrato tem assinatura de duas testemunhas? Foi assinado em papel ou por plataforma de assinatura eletrônica?",
+    "Como o dinheiro foi entregue (transferência, PIX, dinheiro em espécie)? Tem o comprovante?",
+    "Quais eram as datas de vencimento e o valor de cada parcela? Em que data foi feito o último pagamento?",
+    "O contrato prevê juros, multa, índice de correção ou vencimento antecipado das parcelas?",
+    "Em que datas [PESSOA_2] escreveu que vai pagar? Nas mensagens ele fala do valor devido?",
+    "Já houve proposta de acordo ou de novo parcelamento?",
+    "Foi um empréstimo pontual ou você costuma emprestar dinheiro a outras pessoas?",
+    "Existe algum processo entre vocês dois, de qualquer lado?",
+    "Sabe se [PESSOA_2] tem renda ou bens (emprego, veículo, imóvel)? Isso pesa na escolha da via de cobrança."
+  ],
+  "o_que_pesquisar": [
+    {
+      "tema": "Vigência atual dos dispositivos citados",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "Lei 10.406/2002 arts. 187, 189, 202, 205, 206 (§ 3º, V e § 5º, I), 389, 397, 406, 586 e 591; Lei 13.105/2015 arts. 700 e 784; Lei 9.099/1995 arts. 3º, 9º, 53 e 54",
+      "por_que": "Os trechos vieram de um snapshot local (12/11/2026), que não confere a vigência de hoje."
+    },
+    {
+      "tema": "Início dos efeitos da Lei 14.905/2024 e regra de transição para juros e correção",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "Lei 14.905/2024 vigência e produção de efeitos; redação anterior dos arts. 389 e 406 do Código Civil",
+      "por_que": "O inadimplemento começou em 2023, antes da nova redação dos arts. 389 e 406 (a base marca 'Produção de efeitos'); o cálculo pode ter dois períodos. A Lei 14.905/2024 não está no catálogo de fontes."
+    },
+    {
+      "tema": "Valor do salário mínimo nacional vigente",
+      "onde": "outro",
+      "consulta_sugerida": "valor do salário mínimo nacional vigente na data do ajuizamento",
+      "por_que": "Comparar o débito atualizado com os limites de 20 e 40 salários mínimos da Lei 9.099."
+    },
+    {
+      "tema": "Prazo prescricional e termo inicial na cobrança de parcelas de contrato particular",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "prescrição cobrança dívida líquida instrumento particular parcelas termo inicial art. 206 § 5º I",
+      "por_que": "Confirmar o entendimento dos tribunais sobre 5 anos e o início em cada vencimento; não há súmula no catálogo sobre o tema e nada foi citado de memória."
+    },
+    {
+      "tema": "Limite de juros entre particulares (Lei de Usura), se o contrato previr juros",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "Decreto 22.626/1933 limite de juros em contrato entre pessoas físicas",
+      "por_que": "Juros acima do permitido podem ser reduzidos e enfraquecer a cobrança. O decreto não está no catálogo de fontes."
+    },
+    {
+      "tema": "Viabilidade da cobrança: outras dívidas e processos do devedor",
+      "onde": "certidoes",
+      "consulta_sugerida": "certidões de distribuição cível e de protesto do devedor (dados de identificação fornecidos pelo advogado, fora deste rascunho)",
+      "por_que": "Se o devedor não tiver bens penhoráveis, a execução no juizado é extinta; isso pesa na escolha da via."
+    }
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "Empréstimo de dinheiro é mútuo: quem recebeu deve restituir a mesma quantia.", "fonte_id": "cc", "artigo": "art. 586", "trecho_citado": "O mútuo é o empréstimo de coisas fungíveis. O mutuário é obrigado a restituir ao mutuante o que dele recebeu em coisa do mesmo gênero, qualidade e quantidade.", "verificacao": "pendente"},
+    {"id": "A2", "texto": "Parcela de valor certo não paga no vencimento põe o devedor em mora automaticamente, sem precisar de notificação.", "fonte_id": "cc", "artigo": "art. 397, caput", "trecho_citado": "O inadimplemento da obrigação, positiva e líquida, no seu termo, constitui de pleno direito em mora o devedor.", "verificacao": "pendente"},
+    {"id": "A3", "texto": "A cobrança de dívida líquida que consta de instrumento particular prescreve em 5 anos.", "fonte_id": "cc", "artigo": "art. 206, § 5º, I", "trecho_citado": "§ 5º Em cinco anos: I - a pretensão de cobrança de dívidas líquidas constantes de instrumento público ou particular;", "verificacao": "pendente"},
+    {"id": "A4", "texto": "A pretensão nasce quando o direito é violado; para cada parcela, pode-se sustentar que isso ocorre no vencimento não pago dela (entendimento a confirmar).", "fonte_id": "cc", "artigo": "art. 189", "trecho_citado": "Violado o direito, nasce para o titular a pretensão, a qual se extingue, pela prescrição, nos prazos a que aludem os arts. 205 e 206.", "verificacao": "pendente"},
+    {"id": "A5", "texto": "Ato inequívoco do devedor que reconheça a dívida, mesmo fora do processo (como uma mensagem), pode interromper a prescrição, e a interrupção só pode ocorrer uma vez.", "fonte_id": "cc", "artigo": "art. 202, caput e VI", "trecho_citado": "A interrupção da prescrição, que somente poderá ocorrer uma vez, dar-se-á: (...) VI - por qualquer ato inequívoco, ainda que extrajudicial, que importe reconhecimento do direito pelo devedor.", "verificacao": "pendente"},
+    {"id": "A6", "texto": "Interrompida, a prescrição volta a correr do zero a partir da data do ato que a interrompeu.", "fonte_id": "cc", "artigo": "art. 202, parágrafo único", "trecho_citado": "Parágrafo único. A prescrição interrompida recomeça a correr da data do ato que a interrompeu, ou do último ato do processo para a interromper.", "verificacao": "pendente"},
+    {"id": "A7", "texto": "A pretensão de reparação civil prescreve em 3 anos.", "fonte_id": "cc", "artigo": "art. 206, § 3º, V", "trecho_citado": "§ 3 o Em três anos: (...) V - a pretensão de reparação civil;", "verificacao": "pendente"},
+    {"id": "A8", "texto": "Quando a lei não fixa prazo menor, a prescrição é de 10 anos.", "fonte_id": "cc", "artigo": "art. 205", "trecho_citado": "A prescrição ocorre em dez anos, quando a lei não lhe haja fixado prazo menor.", "verificacao": "pendente"},
+    {"id": "A9", "texto": "Quem não cumpre a obrigação responde por perdas e danos, juros, atualização monetária e honorários de advogado.", "fonte_id": "cc", "artigo": "art. 389, caput", "trecho_citado": "Não cumprida a obrigação, responde o devedor por perdas e danos, mais juros, atualização monetária e honorários de advogado.", "verificacao": "pendente"},
+    {"id": "A10", "texto": "Se o contrato não fixou índice de correção, aplica-se o IPCA.", "fonte_id": "cc", "artigo": "art. 389, parágrafo único", "trecho_citado": "Na hipótese de o índice de atualização monetária não ter sido convencionado ou não estar previsto em lei específica, será aplicada a variação do Índice Nacional de Preços ao Consumidor Amplo (IPCA)", "verificacao": "pendente"},
+    {"id": "A11", "texto": "Juros não convencionados seguem a taxa legal, que é a Selic deduzido o IPCA.", "fonte_id": "cc", "artigo": "art. 406, § 1º", "trecho_citado": "§ 1º A taxa legal corresponderá à taxa referencial do Sistema Especial de Liquidação e de Custódia (Selic), deduzido o índice de atualização monetária de que trata o parágrafo único do art. 389 deste Código.", "verificacao": "pendente"},
+    {"id": "A12", "texto": "No mútuo para fins econômicos presumem-se devidos juros; sem taxa pactuada, vale a taxa legal. Em empréstimo pessoal entre vizinhos, isso depende do que o contrato diz.", "fonte_id": "cc", "artigo": "art. 591", "trecho_citado": "Destinando-se o mútuo a fins econômicos, presumem-se devidos juros. (...) Parágrafo único. Se a taxa de juros não for pactuada, aplica-se a taxa legal prevista no art. 406 deste Código.", "verificacao": "pendente"},
+    {"id": "A13", "texto": "Exercer um direito (como cobrar) além dos limites da boa-fé e dos bons costumes também é ato ilícito.", "fonte_id": "cc", "artigo": "art. 187", "trecho_citado": "Também comete ato ilícito o titular de um direito que, ao exercê-lo, excede manifestamente os limites impostos pelo seu fim econômico ou social, pela boa-fé ou pelos bons costumes.", "verificacao": "pendente"},
+    {"id": "A14", "texto": "Documento particular assinado pelo devedor e por duas testemunhas é título executivo extrajudicial.", "fonte_id": "cpc", "artigo": "art. 784, III", "trecho_citado": "São títulos executivos extrajudiciais: (...) III - o documento particular assinado pelo devedor e por 2 (duas) testemunhas;", "verificacao": "pendente"},
+    {"id": "A15", "texto": "Em título feito por meio eletrônico, as testemunhas são dispensadas quando a integridade for conferida por provedor de assinatura.", "fonte_id": "cpc", "artigo": "art. 784, § 4º", "trecho_citado": "§ 4º Nos títulos executivos constituídos ou atestados por meio eletrônico, é admitida qualquer modalidade de assinatura eletrônica prevista em lei, dispensada a assinatura de testemunhas quando sua integridade for conferida por provedor de assinatura.", "verificacao": "pendente"},
+    {"id": "A16", "texto": "Com prova escrita sem força de título executivo, cabe ação monitória para cobrar quantia em dinheiro.", "fonte_id": "cpc", "artigo": "art. 700, I", "trecho_citado": "A ação monitória pode ser proposta por aquele que afirmar, com base em prova escrita sem eficácia de título executivo, ter direito de exigir do devedor capaz: I - o pagamento de quantia em dinheiro;", "verificacao": "pendente"},
+    {"id": "A17", "texto": "O juizado especial cível julga causas de até 40 salários mínimos.", "fonte_id": "lei_9099", "artigo": "art. 3º, I", "trecho_citado": "O Juizado Especial Cível tem competência para conciliação, processo e julgamento das causas cíveis de menor complexidade, assim consideradas: I - as causas cujo valor não exceda a quarenta vezes o salário mínimo;", "verificacao": "pendente"},
+    {"id": "A18", "texto": "O juizado também executa títulos executivos extrajudiciais de até 40 salários mínimos.", "fonte_id": "lei_9099", "artigo": "art. 3º, § 1º, II", "trecho_citado": "§ 1º Compete ao Juizado Especial promover a execução: (...) II - dos títulos executivos extrajudiciais, no valor de até quarenta vezes o salário mínimo, observado o disposto no § 1º do art. 8º desta Lei.", "verificacao": "pendente"},
+    {"id": "A19", "texto": "Quem escolhe o juizado renuncia ao que passar de 40 salários mínimos, salvo em conciliação.", "fonte_id": "lei_9099", "artigo": "art. 3º, § 3º", "trecho_citado": "§ 3º A opção pelo procedimento previsto nesta Lei importará em renúncia ao crédito excedente ao limite estabelecido neste artigo, excetuada a hipótese de conciliação.", "verificacao": "pendente"},
+    {"id": "A20", "texto": "No juizado, até 20 salários mínimos a assistência de advogado é facultativa; acima disso é obrigatória.", "fonte_id": "lei_9099", "artigo": "art. 9º, caput", "trecho_citado": "Nas causas de valor até vinte salários mínimos, as partes comparecerão pessoalmente, podendo ser assistidas por advogado; nas de valor superior, a assistência é obrigatória.", "verificacao": "pendente"},
+    {"id": "A21", "texto": "Na execução de título extrajudicial no juizado, se o devedor não for encontrado ou não tiver bens penhoráveis, o processo é extinto.", "fonte_id": "lei_9099", "artigo": "art. 53, § 4º", "trecho_citado": "§ 4º Não encontrado o devedor ou inexistindo bens penhoráveis, o processo será imediatamente extinto, devolvendo-se os documentos ao autor.", "verificacao": "pendente"},
+    {"id": "A22", "texto": "No juizado, o primeiro grau não exige custas, taxas ou despesas.", "fonte_id": "lei_9099", "artigo": "art. 54, caput", "trecho_citado": "O acesso ao Juizado Especial independerá, em primeiro grau de jurisdição, do pagamento de custas, taxas ou despesas.", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "Discussão sobre o prazo de prescrição: se a pretensão for tratada como reparação civil (3 anos), as parcelas vencidas em 2023 podem ser alegadas prescritas. A petição deve enquadrar o pedido como cobrança de dívida líquida em instrumento particular (5 anos).", "gravidade": "alta", "fundamentos": ["A3", "A7", "A8"]},
+    {"descricao": "Contar com a interrupção da prescrição pelas mensagens é arriscado: depende de as mensagens serem reconhecimento inequívoco, e a interrupção só ocorre uma vez.", "gravidade": "media", "fundamentos": ["A5", "A6"]},
+    {"descricao": "Sem comprovante da entrega do dinheiro, o devedor pode negar o recebimento ou discutir o valor.", "gravidade": "media", "fundamentos": ["A1"]},
+    {"descricao": "Se o contrato não tem duas testemunhas nem assinatura eletrônica conferida por provedor, não é título executivo: será preciso processo de conhecimento (cobrança ou monitória), mais demorado que a execução.", "gravidade": "media", "fundamentos": ["A14", "A15", "A16"]},
+    {"descricao": "Mesmo com decisão favorável, o devedor pode não ter bens penhoráveis; na execução no juizado, isso extingue o processo.", "gravidade": "media", "fundamentos": ["A21"]},
+    {"descricao": "Se o débito atualizado passar de 40 salários mínimos, optar pelo juizado significa renunciar ao excedente (salvo acordo).", "gravidade": "baixa", "fundamentos": ["A17", "A19"]},
+    {"descricao": "Cobrança informal insistente ou que exponha o vizinho pode virar abuso de direito e motivo para pedido de indenização contra o cliente.", "gravidade": "baixa", "fundamentos": ["A13"]}
+  ],
+  "alertas": [
+    {"tipo": "prescricao_decadencia", "mensagem": "Prescrição de 5 anos da cobrança corre do vencimento de cada parcela não paga; a mais antiga venceu, pelo relato, por volta de julho de 2023. Data-limite a calcular pela calculadora, usando a data mais conservadora (sem a interrupção pelas mensagens).", "gravidade": "media"},
+    {"tipo": "documento", "mensagem": "Falta o comprovante da entrega dos R$ 15.000 e dos 3 pagamentos recebidos (comprovantes_pagamento).", "gravidade": "media"},
+    {"tipo": "fonte_pendente", "mensagem": "A1 a A22 foram conferidas só no snapshot local do vade-mecum (gerado em 12/11/2026); falta conferir a vigência no MCP 'leis'.", "gravidade": "media"},
+    {"tipo": "outro", "mensagem": "Os arts. 389 e 406 do CC estão na redação da Lei 14.905/2024 (a base marca 'Produção de efeitos'). Como a mora começou em 2023, conferir qual regra de juros e correção vale para cada período antes de calcular.", "gravidade": "media"},
+    {"tipo": "etica", "mensagem": "Orientar o cliente a não fazer cobrança vexatória ou ameaçadora do vizinho; a cobrança deve seguir por notificação formal ou pela via judicial.", "gravidade": "baixa"}
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Os trechos citados foram copiados do snapshot local do vade-mecum (gerado em 12/11/2026). 'Sem revogação registrada' não quer dizer vigente: a vigência de hoje não foi conferida.",
+    "Nenhuma data-limite foi calculada: a prescrição de cada parcela depende das datas de vencimento do contrato e deve sair da calculadora de prazos.",
+    "A análise usa só o relato: o contrato e as mensagens não foram lidos (testemunhas, juros, multa, datas e forma de assinatura são desconhecidos).",
+    "O valor atualizado não foi calculado: correção e juros só pela série oficial do SGS, com memória de cálculo, e com a regra de transição da Lei 14.905/2024 a conferir.",
+    "Lei 14.905/2024, Decreto 22.626/1933 (Lei de Usura) e o valor do salário mínimo não estão no catálogo de fontes: não viraram afirmação e estão em 'o_que_pesquisar'.",
+    "Não foi conferida jurisprudência sobre o prazo de prescrição ou seu termo inicial; nenhuma súmula do catálogo trata do tema.",
+    "fotos_videos (recomendado da área) e boletim_ocorrencia (condicional) não foram pedidos: o relato não traz dano físico, acidente nem crime.",
+    "Conflito de interesses (se [PESSOA_2] é cliente do escritório) não foi conferido aqui; é checagem do sistema.",
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica."
+  ]
+}

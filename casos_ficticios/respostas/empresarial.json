@@ -1,0 +1,585 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-empresarial",
+  "area": {
+    "codigo": "empresarial",
+    "confianca": "alta",
+    "motivo": "Disputa entre sócios de uma sociedade limitada: saída de sócio (dissolução parcial e apuração de haveres) e direito de exigir contas dos administradores. Pelo desempate de docs/areas.json, disputa entre sócios fica no empresarial.",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "atencao",
+    "motivos": [
+      "outro"
+    ],
+    "prazo_mais_proximo": null,
+    "explicacao": "O relato não indica prisão, liminar, audiência marcada nem prazo correndo em menos de 5 dias úteis. Fica em 'atenção' por três pontos com datas ainda desconhecidas: (1) se as decisões tomadas sem o cliente incluírem alteração do contrato social, fusão ou incorporação em reunião, o direito de recesso vale só nos 30 dias seguintes à reunião (A10); (2) se algum balanço foi aprovado sem reserva, o direito de anular a aprovação se extingue em 2 anos (A6); (3) a data da resolução, base do cálculo dos haveres, só passa a correr com a notificação de retirada (A24). Se o cliente informar reunião recente, reclassificar como 'urgente' e calcular pela calculadora."
+  },
+  "resumo_dos_fatos": "Relato de 28/11/2026. O cliente é sócio, com 30% das quotas, de [EMPRESA_1] LTDA, uma loja de roupas. Há outros dois sócios (as participações deles não foram informadas). Há cerca de 1 ano, contado do relato, os outros dois sócios não mostram as contas ao cliente e tomam decisões sem consultá-lo; o relato não diz quais decisões, quando, nem se houve reunião ou assembleia. O cliente quer sair da sociedade e receber o valor das suas quotas. Entregou documento de identidade e o contrato social com a última alteração e o cartão CNPJ (documentos_pj).",
+  "o_que_fazer": "Sugestão ao advogado: (1) conferir conflito de interesses com [EMPRESA_1] e os outros dois sócios; (2) ler o contrato social entregue para definir o caminho da saída — prazo indeterminado: retirada por notificação com 60 dias de antecedência (A11); prazo determinado: justa causa provada em juízo — e para ver se há cláusula sobre critério e pagamento dos haveres (A13, A28) ou regência supletiva pela Lei das S.A. (A1); (3) antes de qualquer passo, apurar se houve alteração contratual em reunião (recesso em 30 dias, A10) ou aprovação de contas sem o cliente (anulação em 2 anos, A6); (4) exigir por escrito a exibição dos livros e a prestação de contas (A2, A3), o que documenta a recusa; (5) com as respostas, escolher entre saída negociada (alteração contratual consensual) e ação de dissolução parcial com apuração de haveres (A18, A20), com pedido de depósito da parte incontroversa (A23) e de exibição dos livros (A16); avaliar também a ação de exigir contas (A17). A estratégia é do advogado; o resultado depende do contrato social e das provas.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Conferir no sistema conflito de interesses: [EMPRESA_1] e os outros dois sócios seriam a parte contrária. Só seguir para o mérito se não houver conflito.",
+      "responsavel": "assistente",
+      "prazo": null,
+      "fundamentos": []
+    },
+    {
+      "ordem": 2,
+      "acao": "Ler o contrato social entregue (documentos_pj) e anotar: prazo da sociedade (determinado ou indeterminado), quem administra, como se delibera (reunião ou assembleia), regência supletiva (sociedade simples ou Lei das S.A.), cláusulas de saída e de apuração e pagamento de haveres. Conferir se é a versão consolidada.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A1",
+        "A8",
+        "A11",
+        "A13",
+        "A19",
+        "A28"
+      ]
+    },
+    {
+      "ordem": 3,
+      "acao": "Responder às perguntas de triagem e entregar o que tiver: balanços ou DRE antigos, mensagens em que pediu as contas ou soube das decisões, acordo de sócios (se houver).",
+      "responsavel": "cliente",
+      "prazo": null,
+      "fundamentos": []
+    },
+    {
+      "ordem": 4,
+      "acao": "Com as respostas, verificar se houve alteração do contrato social, fusão ou incorporação decidida em reunião (recesso em 30 dias) e se algum balanço foi aprovado sem o cliente (anulação em 2 anos). Se houver data recente, reclassificar a urgência.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Recesso: 30 dias após a reunião; anulação da aprovação de contas: 2 anos. Datas ainda desconhecidas — calcular pela calculadora quando o cliente informar.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A6",
+        "A10",
+        "A29"
+      ]
+    },
+    {
+      "ordem": 5,
+      "acao": "Enviar notificação extrajudicial à sociedade e aos administradores, com prova de recebimento, pedindo a exibição dos livros e documentos e a prestação de contas justificadas, com inventário, balanço patrimonial e de resultado dos últimos exercícios.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Sem prazo legal para pedir: o sócio pode examinar a qualquer tempo, salvo época própria fixada no contrato.",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A2",
+        "A3",
+        "A5"
+      ]
+    },
+    {
+      "ordem": 6,
+      "acao": "Se o advogado e o cliente decidirem pela saída e a sociedade for de prazo indeterminado: notificar os demais sócios da retirada, com prova de recebimento pela sociedade. A data do recebimento fixa a data da resolução (60º dia), que é a base dos haveres. Se for de prazo determinado, a retirada depende de justa causa provada em juízo.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Antecedência mínima de 60 dias; a data da resolução é o 60º dia seguinte ao recebimento da notificação pela sociedade — calcular pela calculadora.",
+        "regra": "dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A11",
+        "A12",
+        "A24",
+        "A29"
+      ]
+    },
+    {
+      "ordem": 7,
+      "acao": "Avaliar a saída negociada: alteração contratual consensual formalizando o desligamento, com valor e forma de pagamento dos haveres. Mesmo em juízo, a concordância unânime evita honorários de sucumbência e rateia as custas.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A20",
+        "A21"
+      ]
+    },
+    {
+      "ordem": 8,
+      "acao": "Sem alteração contratual consensual depois de 10 dias do exercício da retirada (contar pela calculadora; a regra de contagem desse prazo fica a definir pelo advogado), avaliar a ação de dissolução parcial com apuração de haveres, instruída com o contrato social consolidado, pedindo: fixação da data da resolução, critério de apuração (o do contrato ou, se omisso, balanço de determinação), perícia, depósito da parte incontroversa e exibição integral dos livros.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A16",
+        "A18",
+        "A19",
+        "A20",
+        "A22",
+        "A23",
+        "A25",
+        "A26",
+        "A27",
+        "A28"
+      ]
+    },
+    {
+      "ordem": 9,
+      "acao": "Avaliar se cabe ação de exigir contas contra os administradores pelo período sem contas, sozinha ou junto com a apuração de haveres (decisão de estratégia do advogado).",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": [
+        "A2",
+        "A16",
+        "A17"
+      ]
+    },
+    {
+      "ordem": 10,
+      "acao": "Depois do desligamento, acompanhar o arquivamento da alteração contratual (ou da decisão) na Junta Comercial: o ex-sócio responde pelas obrigações sociais anteriores até 2 anos após a averbação e, enquanto ela não for pedida, também pelas posteriores.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Não há prazo legal para pedir a averbação, mas a demora prolonga a responsabilidade do ex-sócio (os 2 anos contam da averbação).",
+        "regra": "sem_prazo_legal",
+        "data_limite": null
+      },
+      "fundamentos": [
+        "A15"
+      ]
+    }
+  ],
+  "documentos_cliente": [
+    {
+      "codigo": "identidade",
+      "situacao": "entregue",
+      "por_que": "Identificação do cliente."
+    },
+    {
+      "codigo": "documentos_pj",
+      "situacao": "entregue",
+      "por_que": "Contrato social e última alteração: mostram prazo da sociedade, administração, forma das deliberações e regras de saída e de haveres. Conferir se é a versão consolidada, exigida na inicial da dissolução parcial (A19)."
+    },
+    {
+      "codigo": "demonstracoes_contabeis",
+      "situacao": "faltando_recomendado",
+      "por_que": "Balanços e DRE que o cliente tiver, mesmo antigos: ajudam a estimar os haveres e mostram até quando recebeu contas."
+    },
+    {
+      "codigo": "comunicacoes",
+      "situacao": "faltando_recomendado",
+      "por_que": "E-mails e mensagens em que pediu contas ou foi deixado de fora das decisões: prova da recusa e das decisões sem consulta."
+    },
+    {
+      "codigo": "contrato_objeto",
+      "situacao": "faltando_recomendado",
+      "por_que": "Acordo de sócios (quotistas), se existir à parte do contrato social: pode ter regras próprias de saída e de pagamento dos haveres."
+    }
+  ],
+  "perguntas_ao_cliente": [
+    "Qual a participação de cada um dos outros dois sócios? Quem é o administrador da sociedade? Você é ou já foi administrador?",
+    "O contrato social entregue é o mais recente, com todas as alterações? Existe acordo de sócios assinado à parte?",
+    "Quais decisões foram tomadas sem você e quando (alteração do contrato, venda de bens, empréstimos, troca de administrador, distribuição de lucros)? Houve reunião ou assembleia? Você foi convocado?",
+    "Desde quando exatamente não recebe as contas? Já pediu por escrito? Recebeu alguma resposta?",
+    "Foi convocado, nos últimos anos, para reunião ou assembleia de aprovação das contas ou do balanço? Sabe se alguma aprovou contas sem você?",
+    "Suas quotas estão totalmente integralizadas (pagas)?",
+    "Recebeu lucros ou pró-labore no último ano?",
+    "Qual o faturamento aproximado e as dívidas principais da empresa? Há títulos protestados ou processos contra ela?",
+    "Você deu aval ou fiança pessoal em dívidas da empresa (banco, aluguel do ponto, fornecedores)?",
+    "Prefere tentar primeiro uma saída negociada com os outros sócios?"
+  ],
+  "o_que_pesquisar": [
+    {
+      "tema": "Texto e vigência dos artigos do Código Civil usados",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "urn:lex:br:federal:lei:2002-01-10;10406 — arts. 1.010, 1.020, 1.021, 1.029, 1.031, 1.032, 1.053, 1.072, 1.077, 1.078 e 1.191",
+      "por_que": "A conferência foi só na base local (snapshot de 12/11/2026), que não confirma a vigência de hoje."
+    },
+    {
+      "tema": "Texto e vigência dos artigos do CPC usados",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "urn:lex:br:federal:lei:2015-03-16;13105 — arts. 219, 550, 599, 600, 603, 604, 605, 606, 608 e 609",
+      "por_que": "Mesmo motivo: base local é snapshot de 12/11/2026."
+    },
+    {
+      "tema": "Súmula ou tema do STJ sobre retirada imotivada de sócio de limitada (CC art. 1.029), inclusive com regência supletiva da Lei 6.404",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "retirada imotivada sócio sociedade limitada art. 1.029 regência supletiva sociedade anônima",
+      "por_que": "Nenhuma súmula do catálogo cobre o tema; nada foi afirmado de memória."
+    },
+    {
+      "tema": "Súmula ou tema do STJ sobre critério de apuração de haveres (balanço de determinação, intangíveis)",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "apuração de haveres balanço de determinação dissolução parcial sociedade limitada",
+      "por_que": "Pode afetar o valor a receber; não conferido."
+    },
+    {
+      "tema": "Prescrição da pretensão de exigir contas do administrador e de cobrar haveres",
+      "onde": "base_advocacia_aberta",
+      "consulta_sugerida": "prescrição ação de exigir contas sócio administrador sociedade limitada; prescrição apuração de haveres",
+      "por_que": "Nenhuma afirmação foi feita sobre isso; precisa ser conferido antes de definir a estratégia."
+    },
+    {
+      "tema": "Regras da Lei 6.404/1976 aplicáveis, se o contrato social prever regência supletiva pela Lei das S.A.",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "urn:lex:br:federal:lei:1976-12-15;6404 — direito de retirada e prestação de contas",
+      "por_que": "Só se aplica se o contrato tiver essa cláusula (A1); não foi usada nesta análise."
+    },
+    {
+      "tema": "Arquivamento da alteração contratual de retirada na Junta Comercial (Lei 8.934/1994)",
+      "onde": "mcp_leis",
+      "consulta_sugerida": "Lei 8.934/1994 — registro público de empresas mercantis, arquivamento de atos e prazos",
+      "por_que": "Lei fora do catálogo docs/fontes.json: não virou afirmação, mas importa para o passo 10."
+    },
+    {
+      "tema": "Dívidas, protestos e processos em nome da sociedade",
+      "onde": "certidoes",
+      "consulta_sugerida": "Certidões de protesto e de distribuidores cíveis pelo CNPJ que consta nos documentos_pj",
+      "por_que": "Se o advogado entender útil: dívidas mudam o valor dos haveres e o risco do art. 1.032 (A15) e podem exigir apoio da defesa processual."
+    }
+  ],
+  "afirmacoes": [
+    {
+      "id": "A1",
+      "texto": "A sociedade limitada segue, nas omissões do capítulo próprio, as normas da sociedade simples; o contrato social pode prever, em vez disso, a regência supletiva pelas normas da sociedade anônima.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.053, caput e parágrafo único",
+      "trecho_citado": "A sociedade limitada rege-se, nas omissões deste Capítulo, pelas normas da sociedade simples.\n\nParágrafo único. O contrato social poderá prever a regência supletiva da sociedade limitada pelas normas da sociedade anônima.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A2",
+      "texto": "Os administradores devem prestar aos sócios contas justificadas da administração e apresentar, todo ano, o inventário, o balanço patrimonial e o de resultado econômico.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.020",
+      "trecho_citado": "Os administradores são obrigados a prestar aos sócios contas justificadas de sua administração, e apresentar-lhes o inventário anualmente, bem como o balanço patrimonial e o de resultado econômico.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A3",
+      "texto": "Salvo cláusula que fixe época própria, o sócio pode examinar a qualquer tempo os livros, os documentos e o estado da caixa e da carteira da sociedade.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.021",
+      "trecho_citado": "Salvo estipulação que determine época própria, o sócio pode, a qualquer tempo, examinar os livros e documentos, e o estado da caixa e da carteira da sociedade.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A4",
+      "texto": "Na limitada, a assembleia dos sócios deve ocorrer ao menos uma vez por ano, nos quatro meses seguintes ao fim do exercício, para tomar as contas dos administradores e deliberar sobre o balanço.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.078, caput e I",
+      "trecho_citado": "A assembléia dos sócios deve realizar-se ao menos uma vez por ano, nos quatro meses seguintes à ao término do exercício social, com o objetivo de:\n\nI - tomar as contas dos administradores e deliberar sobre o balanço patrimonial e o de resultado econômico;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A5",
+      "texto": "Até 30 dias antes dessa assembleia, as contas e os balanços devem ser postos por escrito, com prova de recebimento, à disposição dos sócios que não administram.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.078, § 1º",
+      "trecho_citado": "§ 1 o Até trinta dias antes da data marcada para a assembléia, os documentos referidos no inciso I deste artigo devem ser postos, por escrito, e com a prova do respectivo recebimento, à disposição dos sócios que não exerçam a administração.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A6",
+      "texto": "A aprovação sem reserva do balanço exonera os administradores de responsabilidade, salvo erro, dolo ou simulação; o direito de anular essa aprovação se extingue em dois anos.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.078, §§ 3º e 4º",
+      "trecho_citado": "§ 3 o A aprovação, sem reserva, do balanço patrimonial e do de resultado econômico, salvo erro, dolo ou simulação, exonera de responsabilidade os membros da administração e, se houver, os do conselho fiscal.\n\n§ 4 o Extingue-se em dois anos o direito de anular a aprovação a que se refere o parágrafo antecedente.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A7",
+      "texto": "Quando cabe aos sócios decidir, as deliberações são tomadas por maioria de votos contados pelo valor das quotas de cada um.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.010, caput",
+      "trecho_citado": "Quando, por lei ou pelo contrato social, competir aos sócios decidir sobre os negócios da sociedade, as deliberações serão tomadas por maioria de votos, contados segundo o valor das quotas de cada um.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A8",
+      "texto": "Na limitada, as deliberações dos sócios são tomadas em reunião ou assembleia, conforme o contrato social, convocadas pelos administradores nos casos da lei ou do contrato.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.072, caput",
+      "trecho_citado": "As deliberações dos sócios, obedecido o disposto no art. 1.010, serão tomadas em reunião ou em assembléia, conforme previsto no contrato social, devendo ser convocadas pelos administradores nos casos previstos em lei ou no contrato.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A9",
+      "texto": "As deliberações tomadas conforme a lei e o contrato vinculam todos os sócios, mesmo os ausentes ou que discordaram.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.072, § 5º",
+      "trecho_citado": "§ 5 o As deliberações tomadas de conformidade com a lei e o contrato vinculam todos os sócios, ainda que ausentes ou dissidentes.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A10",
+      "texto": "Havendo modificação do contrato, fusão ou incorporação, o sócio que discordou pode retirar-se nos 30 dias seguintes à reunião; no silêncio do contrato, os haveres seguem o art. 1.031.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.077",
+      "trecho_citado": "Quando houver modificação do contrato, fusão da sociedade, incorporação de outra, ou dela por outra, terá o sócio que dissentiu o direito de retirar-se da sociedade, nos trinta dias subseqüentes à reunião, aplicando-se, no silêncio do contrato social antes vigente, o disposto no art. 1.031.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A11",
+      "texto": "Qualquer sócio pode retirar-se da sociedade: se ela for de prazo indeterminado, por notificação aos demais sócios com antecedência mínima de 60 dias; se for de prazo determinado, provando justa causa em juízo.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.029, caput",
+      "trecho_citado": "Além dos casos previstos na lei ou no contrato, qualquer sócio pode retirar-se da sociedade; se de prazo indeterminado, mediante notificação aos demais sócios, com antecedência mínima de sessenta dias; se de prazo determinado, provando judicialmente justa causa.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A12",
+      "texto": "Nos 30 dias seguintes à notificação de retirada, os demais sócios podem optar pela dissolução da sociedade.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.029, parágrafo único",
+      "trecho_citado": "Parágrafo único. Nos trinta dias subseqüentes à notificação, podem os demais sócios optar pela dissolução da sociedade.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A13",
+      "texto": "Resolvida a sociedade em relação a um sócio, o valor da quota (pelo montante efetivamente realizado) é liquidado, salvo cláusula em contrário, pela situação patrimonial na data da resolução, em balanço especialmente levantado.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.031, caput",
+      "trecho_citado": "Nos casos em que a sociedade se resolver em relação a um sócio, o valor da sua quota, considerada pelo montante efetivamente realizado, liquidar-se-á, salvo disposição contratual em contrário, com base na situação patrimonial da sociedade, à data da resolução, verificada em balanço especialmente levantado.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A14",
+      "texto": "A quota liquidada é paga em dinheiro em 90 dias a partir da liquidação, salvo acordo ou cláusula contratual em contrário.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.031, § 2º",
+      "trecho_citado": "§ 2 o A quota liquidada será paga em dinheiro, no prazo de noventa dias, a partir da liquidação, salvo acordo, ou estipulação contratual em contrário.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A15",
+      "texto": "A retirada não exime o sócio das obrigações sociais anteriores até dois anos após averbada a resolução; e, enquanto a averbação não for requerida, ele responde também pelas posteriores, em igual prazo.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.032",
+      "trecho_citado": "A retirada, exclusão ou morte do sócio, não o exime, ou a seus herdeiros, da responsabilidade pelas obrigações sociais anteriores, até dois anos após averbada a resolução da sociedade; nem nos dois primeiros casos, pelas posteriores e em igual prazo, enquanto não se requerer a averbação.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A16",
+      "texto": "O juiz pode autorizar a exibição integral dos livros e papéis de escrituração quando necessária para resolver questões relativas a sociedade ou a administração à conta de outrem.",
+      "fonte_id": "cc",
+      "artigo": "art. 1.191, caput",
+      "trecho_citado": "O juiz só poderá autorizar a exibição integral dos livros e papéis de escrituração quando necessária para resolver questões relativas a sucessão, comunhão ou sociedade, administração ou gestão à conta de outrem, ou em caso de falência.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A17",
+      "texto": "Quem afirma ter o direito de exigir contas pode propor ação para que o réu as preste ou conteste em 15 dias.",
+      "fonte_id": "cpc",
+      "artigo": "art. 550, caput",
+      "trecho_citado": "Aquele que afirmar ser titular do direito de exigir contas requererá a citação do réu para que as preste ou ofereça contestação no prazo de 15 (quinze) dias.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A18",
+      "texto": "A ação de dissolução parcial pode ter por objeto a resolução da sociedade em relação ao sócio que exerceu o direito de retirada e a apuração dos seus haveres.",
+      "fonte_id": "cpc",
+      "artigo": "art. 599, caput, I e II",
+      "trecho_citado": "A ação de dissolução parcial de sociedade pode ter por objeto:\n\nI - a resolução da sociedade empresária contratual ou simples em relação ao sócio falecido, excluído ou que exerceu o direito de retirada ou recesso; e\n\nII - a apuração dos haveres do sócio falecido, excluído ou que exerceu o direito de retirada ou recesso; ou",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A19",
+      "texto": "A petição inicial da dissolução parcial deve ser instruída com o contrato social consolidado.",
+      "fonte_id": "cpc",
+      "artigo": "art. 599, § 1º",
+      "trecho_citado": "§ 1º A petição inicial será necessariamente instruída com o contrato social consolidado.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A20",
+      "texto": "O sócio que exerceu a retirada pode propor a ação se, passados 10 dias do exercício do direito, os demais sócios não tiverem feito a alteração contratual consensual que formaliza o desligamento.",
+      "fonte_id": "cpc",
+      "artigo": "art. 600, IV",
+      "trecho_citado": "IV - pelo sócio que exerceu o direito de retirada ou recesso, se não tiver sido providenciada, pelos demais sócios, a alteração contratual consensual formalizando o desligamento, depois de transcorridos 10 (dez) dias do exercício do direito;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A21",
+      "texto": "Se todos concordarem expressamente com a dissolução, o juiz a decreta e passa direto à liquidação, sem condenação em honorários e com as custas rateadas pela participação no capital.",
+      "fonte_id": "cpc",
+      "artigo": "art. 603, caput e § 1º",
+      "trecho_citado": "Havendo manifestação expressa e unânime pela concordância da dissolução, o juiz a decretará, passando-se imediatamente à fase de liquidação.\n\n§ 1º Na hipótese prevista no caput , não haverá condenação em honorários advocatícios de nenhuma das partes, e as custas serão rateadas segundo a participação das partes no capital social.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A22",
+      "texto": "Na apuração de haveres, o juiz fixa a data da resolução, define o critério de apuração à vista do contrato social e nomeia o perito.",
+      "fonte_id": "cpc",
+      "artigo": "art. 604, caput, I a III",
+      "trecho_citado": "Para apuração dos haveres, o juiz:\n\nI - fixará a data da resolução da sociedade;\n\nII - definirá o critério de apuração dos haveres à vista do disposto no contrato social; e\n\nIII - nomeará o perito.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A23",
+      "texto": "O juiz determina à sociedade ou aos sócios que ficam o depósito em juízo da parte incontroversa dos haveres.",
+      "fonte_id": "cpc",
+      "artigo": "art. 604, § 1º",
+      "trecho_citado": "§ 1º O juiz determinará à sociedade ou aos sócios que nela permanecerem que depositem em juízo a parte incontroversa dos haveres devidos.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A24",
+      "texto": "Na retirada imotivada, a data da resolução é o 60º dia seguinte ao recebimento, pela sociedade, da notificação do sócio que se retira.",
+      "fonte_id": "cpc",
+      "artigo": "art. 605, II",
+      "trecho_citado": "II - na retirada imotivada, o sexagésimo dia seguinte ao do recebimento, pela sociedade, da notificação do sócio retirante;",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A25",
+      "texto": "Se o contrato social for omisso, o critério de apuração é o valor patrimonial em balanço de determinação na data da resolução, com bens e direitos tangíveis e intangíveis avaliados a preço de saída.",
+      "fonte_id": "cpc",
+      "artigo": "art. 606, caput",
+      "trecho_citado": "Em caso de omissão do contrato social, o juiz definirá, como critério de apuração de haveres, o valor patrimonial apurado em balanço de determinação, tomando-se por referência a data da resolução e avaliando-se bens e direitos do ativo, tangíveis e intangíveis, a preço de saída,",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A26",
+      "texto": "Até a data da resolução, integram o valor devido ao ex-sócio a participação nos lucros ou os juros sobre o capital próprio declarados e, se for o caso, a remuneração como administrador.",
+      "fonte_id": "cpc",
+      "artigo": "art. 608, caput",
+      "trecho_citado": "Até a data da resolução, integram o valor devido ao ex-sócio, ao espólio ou aos sucessores a participação nos lucros ou os juros sobre o capital próprio declarados pela sociedade e, se for o caso, a remuneração como administrador.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A27",
+      "texto": "Depois da data da resolução, o ex-sócio tem direito apenas à correção monetária dos valores apurados e aos juros contratuais ou legais.",
+      "fonte_id": "cpc",
+      "artigo": "art. 608, parágrafo único",
+      "trecho_citado": "Parágrafo único. Após a data da resolução, o ex-sócio, o espólio ou os sucessores terão direito apenas à correção monetária dos valores apurados e aos juros contratuais ou legais.",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A28",
+      "texto": "Apurados os haveres, o pagamento segue o contrato social; no silêncio dele, o § 2º do art. 1.031 do Código Civil (90 dias).",
+      "fonte_id": "cpc",
+      "artigo": "art. 609",
+      "trecho_citado": "Uma vez apurados, os haveres do sócio retirante serão pagos conforme disciplinar o contrato social e, no silêncio deste, nos termos do § 2º do art. 1.031 da Lei nº 10.406, de 10 de janeiro de 2002 (Código Civil).",
+      "verificacao": "pendente"
+    },
+    {
+      "id": "A29",
+      "texto": "A contagem em dias úteis vale somente para prazos processuais; por isso os prazos do Código Civil deste caso (60 dias, 30 dias) foram marcados como dias corridos — a confirmar pelo advogado.",
+      "fonte_id": "cpc",
+      "artigo": "art. 219, caput e parágrafo único",
+      "trecho_citado": "Na contagem de prazo em dias, estabelecido por lei ou pelo juiz, computar-se-ão somente os dias úteis.\n\nParágrafo único. O disposto neste artigo aplica-se somente aos prazos processuais.",
+      "verificacao": "pendente"
+    }
+  ],
+  "riscos": [
+    {
+      "descricao": "Os outros dois sócios somam 70% e podem decidir por maioria em reunião ou assembleia regular; nem toda decisão sem o cliente é inválida — depende do contrato e da forma da deliberação.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A7",
+        "A8",
+        "A9"
+      ]
+    },
+    {
+      "descricao": "Se algum balanço foi aprovado sem reserva, os administradores ficam exonerados (salvo erro, dolo ou simulação) e o direito de anular a aprovação acaba em 2 anos.",
+      "gravidade": "alta",
+      "fundamentos": [
+        "A6"
+      ]
+    },
+    {
+      "descricao": "Se houve alteração contratual em reunião e já passaram 30 dias, perde-se o recesso por esse motivo (a retirada do art. 1.029 continua possível se a sociedade for de prazo indeterminado).",
+      "gravidade": "media",
+      "fundamentos": [
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "descricao": "Se a sociedade for de prazo determinado, a retirada exige justa causa provada em juízo: caminho mais longo e incerto.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A11"
+      ]
+    },
+    {
+      "descricao": "Depois da notificação de retirada, os outros sócios podem optar pela dissolução total da sociedade, o que muda o rumo do caso.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A12"
+      ]
+    },
+    {
+      "descricao": "O ex-sócio continua respondendo por obrigações sociais anteriores até 2 anos após a averbação e, sem averbação, também pelas posteriores.",
+      "gravidade": "alta",
+      "fundamentos": [
+        "A15"
+      ]
+    },
+    {
+      "descricao": "Sem contas há 1 ano, o valor dos haveres depende de balanço especial e, em juízo, de perícia: custo e tempo; a quota é avaliada pelo montante efetivamente realizado.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A13",
+        "A22",
+        "A25"
+      ]
+    },
+    {
+      "descricao": "Após a data da resolução, o ex-sócio recebe só correção e juros, sem lucros posteriores; o contrato pode prever pagamento diferente dos 90 dias (por exemplo, em parcelas).",
+      "gravidade": "baixa",
+      "fundamentos": [
+        "A14",
+        "A27",
+        "A28"
+      ]
+    },
+    {
+      "descricao": "Litígio tende a custar mais e demorar mais que a saída negociada; só a concordância unânime em juízo afasta os honorários de sucumbência.",
+      "gravidade": "media",
+      "fundamentos": [
+        "A21"
+      ]
+    }
+  ],
+  "alertas": [
+    {
+      "tipo": "prescricao_decadencia",
+      "mensagem": "Possível aprovação de contas sem o cliente: o direito de anular se extingue em 2 anos (A6). Perguntar as datas de eventuais reuniões ou assembleias.",
+      "gravidade": "alta"
+    },
+    {
+      "tipo": "prazo",
+      "mensagem": "Se as decisões sem consulta incluírem alteração do contrato, fusão ou incorporação em reunião, o recesso vale só nos 30 dias seguintes (A10). Com data recente, o caso vira urgente: calcular pela calculadora.",
+      "gravidade": "alta"
+    },
+    {
+      "tipo": "documento",
+      "mensagem": "O contrato social entregue precisa ser o consolidado para instruir a dissolução parcial (A19). Faltam demonstrações contábeis e as comunicações sobre a recusa das contas.",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "fonte_pendente",
+      "mensagem": "As 29 afirmações (A1 a A29) foram conferidas só na base local do advocacia-aberta (CC e CPC capturados em 12/11/2026); falta conferir texto e vigência no MCP 'leis'.",
+      "gravidade": "media"
+    },
+    {
+      "tipo": "outro",
+      "mensagem": "Dívidas da empresa não informadas: se houver protestos ou execuções, o valor dos haveres e o risco do art. 1.032 (A15) mudam, e pode ser preciso apoio da defesa processual.",
+      "gravidade": "media"
+    }
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é orientação jurídica.",
+    "Artigos conferidos só na base local (lei_cc.json e lei_cpc.json, gerados em 12/11/2026). 'Sem revogação registrada' na base não quer dizer vigente hoje; toda afirmação está 'pendente' até o MCP 'leis'.",
+    "Não li o conteúdo do contrato social entregue (só sei que foi entregue). Prazo da sociedade, administração, cláusulas de saída e de haveres e regência supletiva podem mudar a análise.",
+    "Se o contrato prever regência supletiva pela Lei das S.A. (A1), a aplicação das regras de retirada da sociedade simples precisa ser revista; nada foi afirmado com base na Lei 6.404.",
+    "Sem jurisprudência: o catálogo docs/fontes.json não tem súmula sobre saída de sócio ou apuração de haveres, e nada foi citado de memória.",
+    "Não conferi prazo prescricional para exigir contas nem para cobrar haveres.",
+    "Nenhum prazo foi calculado (calculadora, módulo 5). A marcação 'dias corridos' dos prazos do Código Civil se apoia em A29 e deve ser confirmada; a regra de contagem dos 10 dias do art. 600, IV, do CPC fica a definir pelo advogado.",
+    "A Lei 8.934/1994 (registro de empresas, arquivamento na Junta Comercial) não está no catálogo: ficou só em o_que_pesquisar.",
+    "Conflito de interesses não conferido: o sistema precisa checar [EMPRESA_1] e os outros dois sócios.",
+    "\"Há 1 ano\" é aproximado; a data exata em que as contas deixaram de ser prestadas não foi informada.",
+    "Observação sobre a base local: lei_lrf.json é a LC 101/2000 (Responsabilidade Fiscal); a Lei 11.101/2005 (fonte 'lrf' do catálogo) está em lei_lref.json. Não foi usada neste caso."
+  ]
+}

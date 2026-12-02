@@ -1,0 +1,12 @@
+{
+  "id": "ficticio-penal",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "penal",
+  "data_relato": "2026-11-28",
+  "relato": "Meu irmão [PESSOA_2] foi preso em flagrante ontem à noite (27/11/2026) acusado de receptação, porque estava com um celular que disseram ser roubado. Ele diz que comprou de um conhecido. Está na delegacia [ORGAO_1] e falaram que hoje tem audiência de custódia. Ele trabalha com registro e tem residência fixa.",
+  "documentos_entregues": [
+    "identidade"
+  ],
+  "o_que_testa": "PRESO EM FLAGRANTE: urgência máxima, audiência de custódia, liberdade provisória"
+}

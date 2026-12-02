@@ -1,0 +1,148 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-tributario",
+  "area": {
+    "codigo": "tributario",
+    "confianca": "alta",
+    "motivo": "Auto de infração da Receita Federal que cobra IRPJ de 2021 com multa. O caso está na fase de lançamento (defesa administrativa). Ainda não há execução fiscal, então pela regra de desempate não vai para defesa_processual.",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "urgente",
+    "motivos": ["outro"],
+    "prazo_mais_proximo": null,
+    "explicacao": "Auto de infração federal: o prazo de impugnação é curto e corre da ciência. Pelo relato, o auto foi recebido em 18/11/2026, mas a data da ciência não foi confirmada (a intimação eletrônica tem regra própria). Há uma divergência sobre a regra. Na base local, o Decreto 70.235/1972, art. 15, diz 20 dias úteis contados da intimação (redação da LC 227/2026, contagem do art. 5º). O arquivo da área diz 30 dias. Esse decreto não está em docs/fontes.json. Por isso o caso fica URGENTE até a conferência. Data-limite: calcular pela calculadora (data-base: a ciência do auto) e, até conferir, usar a leitura que der a data mais curta. A maior redução de multa por pagamento ou parcelamento também depende desse prazo (A10, A11)."
+  },
+  "resumo_dos_fatos": "Em 18/11/2026, segundo o relato, [EMPRESA_1] recebeu um auto de infração da Receita Federal. O auto cobra IRPJ do ano de 2021 com multa de 75%. A fiscal entende que algumas notas de despesas não comprovam o gasto, o que indica glosa de despesas (a confirmar no auto). A empresa diz ter os contratos com os fornecedores. O relato é de 28/11/2026. Faltam no relato: a data e a forma exatas da ciência, o regime de apuração do IRPJ em 2021, os períodos e valores autuados, se houve declaração e pagamento em 2021 e quando começou a fiscalização.",
+  "o_que_fazer": "Preparar e protocolar a impugnação administrativa antes do fim do prazo, que deve sair da calculadora depois de confirmada a data da ciência e a regra vigente do Decreto 70.235/1972. A impugnação deve tratar de três pontos. (1) Preliminar de decadência dos períodos de 2021 cujo fato gerador tenha mais de 5 anos na data da ciência, se houve pagamento, ainda que parcial, e não há imputação de dolo, fraude ou simulação (A5, A6, A7, A8). (2) Mérito: provar as despesas glosadas com contratos, comprovantes de pagamento e prova da efetiva prestação, tudo juntado já com a impugnação, por cautela (a regra de preclusão de prova do PAF está em o_que_pesquisar). (3) Conferir se o auto demonstra a conduta de forma individualizada para aplicar a multa (A12). Em paralelo, levar ao advogado responsável, para decidir com o cliente, a comparação entre impugnar e pagar ou parcelar com redução da multa dentro do prazo de impugnação (A10, A11), lembrando que a denúncia espontânea já não cabe (A9).",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Confirmar no próprio auto e no e-CAC a data e a forma da ciência. Conferir no MCP 'leis' a redação vigente do Decreto 70.235/1972, arts. 5º, 15 e 23. Lançar o prazo de impugnação na calculadora, adotando a data mais curta até a conferência.",
+      "responsavel": "advogado",
+      "prazo": {"descricao": "Imediato: é este passo que define a data-limite da impugnação.", "regra": "sem_prazo_legal", "data_limite": null},
+      "fundamentos": ["A1", "A2"]
+    },
+    {
+      "ordem": 2,
+      "acao": "Entregar os documentos: contratos com os fornecedores, comprovantes de pagamento das despesas glosadas, provas de que o serviço ou produto foi entregue (e-mails, relatórios, entregas), declarações de 2021 (ECF/DCTF), demonstrações contábeis de 2021 e cópia integral do processo fiscal (termo de início, intimações e respostas).",
+      "responsavel": "cliente",
+      "prazo": {"descricao": "O quanto antes, para caber no prazo da impugnação. A prova documental deve ir junto com a impugnação.", "regra": "sem_prazo_legal", "data_limite": null},
+      "fundamentos": []
+    },
+    {
+      "ordem": 3,
+      "acao": "Levantar o regime de apuração do IRPJ em 2021 (trimestral ou anual), o que foi declarado e pago em cada período e um quadro que ligue cada despesa glosada ao contrato, ao pagamento e à prova da prestação.",
+      "responsavel": "contador",
+      "prazo": {"descricao": "Antes da redação da impugnação, dentro do prazo calculado no passo 1.", "regra": "sem_prazo_legal", "data_limite": null},
+      "fundamentos": ["A5", "A6", "A8"]
+    },
+    {
+      "ordem": 4,
+      "acao": "Analisar a decadência período a período. Se houve pagamento, ainda que parcial, e não há dolo, fraude ou simulação: 5 anos do fato gerador (art. 150, §§ 4º e 6º). Se não houve pagamento, ou se o auto imputa dolo, fraude ou simulação: regra do art. 173, I (art. 150, § 5º). As datas saem da calculadora.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A5", "A6", "A7", "A8"]
+    },
+    {
+      "ordem": 5,
+      "acao": "Redigir e protocolar a impugnação: preliminar de decadência (se cabível), mérito com a prova das despesas e questionamento da individualização da conduta na multa. Juntar todos os documentos com a peça. Não há exigência de garantia para impugnar (A4), e a impugnação suspende a exigibilidade (A3).",
+      "responsavel": "advogado",
+      "prazo": {"descricao": "Até o fim do prazo de impugnação, contado da ciência do auto (recebido em 18/11/2026, segundo o relato). Calcular pela calculadora. Base local: 20 dias úteis (Decreto 70.235/1972, art. 15, redação da LC 227/2026); arquivo da área: 30 dias. Fonte fora do catálogo: conferir e usar a data mais curta. Regra marcada como dias úteis porque o modelo não tem opção própria para o PAF.", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": ["A1", "A2", "A3", "A4", "A5", "A6", "A12"]
+    },
+    {
+      "ordem": 6,
+      "acao": "Montar, para o advogado responsável decidir com o cliente, a comparação de custo: impugnar × pagar ou parcelar com redução da multa no prazo de impugnação (CTN art. 142, § 5º, 'na forma das legislações locais'). Conferir a lei federal que aplica essas reduções. Registrar que a denúncia espontânea não cabe mais, porque a fiscalização já começou.",
+      "responsavel": "advogado",
+      "prazo": {"descricao": "Dentro do mesmo prazo de impugnação: a maior redução só vale até lá. Calcular pela calculadora.", "regra": "cpc_dias_uteis", "data_limite": null},
+      "fundamentos": ["A9", "A10", "A11"]
+    },
+    {
+      "ordem": 7,
+      "acao": "Acompanhar o processo administrativo até a decisão final. Se o crédito vier a ser inscrito em dívida ativa, informar o cliente sobre a presunção de fraude na alienação de bens (art. 185) e sobre a prescrição da cobrança (art. 174). Se houver execução fiscal, envolver a área defesa_processual (embargos só depois da garantia).",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A13", "A14", "A15"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Identificação de quem representa a empresa."},
+    {"codigo": "comprovante_residencia", "situacao": "entregue", "por_que": "Qualificação."},
+    {"codigo": "autuacao_fiscal", "situacao": "entregue", "por_que": "Mostra o que é cobrado, os períodos, o enquadramento e a data da ciência (prazo de defesa)."},
+    {"codigo": "documentos_pj", "situacao": "entregue", "por_que": "O contribuinte é empresa: mostra quem a representa e assina a procuração."},
+    {"codigo": "contrato_objeto", "situacao": "faltando_recomendado", "por_que": "Os contratos com os fornecedores são a prova central contra a glosa. O cliente diz que os tem, mas ainda não entregou."},
+    {"codigo": "comprovantes_pagamento", "situacao": "faltando_recomendado", "por_que": "Provam que a despesa foi paga (transferências, boletos), o que reforça o contrato. Também mostram o que foi pago de IRPJ em 2021 (decadência)."},
+    {"codigo": "comunicacoes", "situacao": "faltando_recomendado", "por_que": "E-mails e mensagens com os fornecedores podem provar que o serviço ou produto foi de fato entregue."},
+    {"codigo": "declaracao_ir", "situacao": "faltando_recomendado", "por_que": "Declarações da empresa de 2021 (ECF/DCTF): mostram o regime de apuração, o que foi declarado e pago (decadência)."},
+    {"codigo": "demonstracoes_contabeis", "situacao": "faltando_recomendado", "por_que": "Balanço e DRE de 2021 mostram como as despesas foram escrituradas."},
+    {"codigo": "copia_processo", "situacao": "faltando_recomendado", "por_que": "Cópia integral do processo administrativo fiscal: data do termo de início da fiscalização, intimações e o que já foi apresentado."},
+    {"codigo": "cda", "situacao": "faltando_recomendado", "por_que": "Só se já houver inscrição em dívida ativa. Pelo relato ainda não há (fase de autuação): pedir só se o cliente informar cobrança da PGFN."}
+  ],
+  "perguntas_ao_cliente": [
+    "Em que data e por qual meio a empresa tomou ciência do auto: pessoalmente, pelo correio com aviso de recebimento ou pela caixa postal do e-CAC? Os 18/11/2026 são a data da ciência que consta no auto?",
+    "Qual era o regime de apuração do IRPJ em 2021: lucro real trimestral, lucro real anual (com estimativas mensais) ou outro?",
+    "A empresa declarou e pagou IRPJ de 2021, ainda que em parte? Houve prejuízo fiscal em algum período?",
+    "Quais meses ou trimestres de 2021 o auto cobre e qual o valor de cada despesa glosada?",
+    "Quando começou a fiscalização (data do termo de início) e o que a empresa entregou durante ela?",
+    "Além dos contratos, há comprovantes de pagamento e provas de que o serviço ou produto foi entregue?",
+    "O auto aplica só a multa de 75% ou também multa qualificada ou agravada? Ele fala em dolo, fraude ou simulação? Veio junto alguma representação fiscal para fins penais?",
+    "Já há execução fiscal ou cobrança da PGFN contra a empresa?"
+  ],
+  "o_que_pesquisar": [
+    {"tema": "Prazo e contagem da impugnação no processo administrativo fiscal federal", "onde": "mcp_leis", "consulta_sugerida": "Decreto 70.235/1972, arts. 5º, 15 e 23 — redação vigente (LC 227/2026)", "por_que": "Define a data-limite. A base local diz 20 dias úteis; o arquivo da área diz 30 dias. A fonte não está em docs/fontes.json."},
+    {"tema": "Prova documental na impugnação e preclusão", "onde": "mcp_leis", "consulta_sugerida": "Decreto 70.235/1972, art. 16, § 4º", "por_que": "Pela base local, a prova documental deve ir com a impugnação, salvo exceções. Fonte fora do catálogo: conferir antes de afirmar."},
+    {"tema": "Vigência das novas redações do CTN usadas na análise", "onde": "mcp_leis", "consulta_sugerida": "Lei Complementar 236/2026 — vigência e produção de efeitos dos arts. 138, 142 (§§ 5º e 8º), 150 (§§ 5º e 6º) e 151 (III e § 2º) do CTN", "por_que": "Várias afirmações dependem dessas redações recentes. A base local é de 12/11/2026 e não confere vigência."},
+    {"tema": "Lei federal que aplica as reduções de multa de ofício", "onde": "mcp_leis", "consulta_sugerida": "redução de multa de ofício por pagamento ou parcelamento no prazo de impugnação — legislação federal (ex.: Lei 8.218/1991, art. 6º; não achada na base local)", "por_que": "O CTN, art. 142, § 5º, prevê as reduções 'na forma das legislações locais'. É preciso saber como a lei federal aplica isso."},
+    {"tema": "Multa de ofício de 75% e hipóteses de qualificação", "onde": "mcp_leis", "consulta_sugerida": "Lei 9.430/1996, art. 44, I e § 1º", "por_que": "Base da multa aplicada. Está na base local, mas fora de docs/fontes.json."},
+    {"tema": "Requisitos para deduzir despesas no IRPJ (necessidade e comprovação)", "onde": "mcp_leis", "consulta_sugerida": "despesas operacionais dedutíveis IRPJ — Lei 4.506/1964 e Decreto 9.580/2018 (RIR/2018)", "por_que": "É o núcleo do mérito. Não está no catálogo nem na base local."},
+    {"tema": "Decadência quando não há declaração do débito", "onde": "base_advocacia_aberta", "consulta_sugerida": "Súmula 555 do STJ", "por_que": "Achada na base local (sumulas_stj.json), mas fora de docs/fontes.json: precisa entrar no catálogo para virar afirmação."},
+    {"tema": "Glosa de despesas com contrato, mas sem prova da efetiva prestação", "onde": "outro", "consulta_sugerida": "CARF glosa de despesas IRPJ comprovação da efetiva prestação do serviço contrato nota fiscal", "por_que": "Ver como os julgadores costumam pesar contrato, nota e pagamento."},
+    {"tema": "Outros débitos e inscrição em dívida ativa", "onde": "certidoes", "consulta_sugerida": "Certidão conjunta RFB/PGFN de [EMPRESA_1] (emitir só pelo sistema, sem busca aberta)", "por_que": "Confirmar que ainda não há inscrição nem execução fiscal."}
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "No processo administrativo, a Constituição garante contraditório e ampla defesa, com os meios e recursos inerentes.", "fonte_id": "cf", "artigo": "art. 5º, LV", "trecho_citado": "LV - aos litigantes, em processo judicial ou administrativo, e aos acusados em geral são assegurados o contraditório e ampla defesa, com os meios e recursos a ela inerentes;", "verificacao": "pendente"},
+    {"id": "A2", "texto": "O lançamento notificado ao contribuinte pode ser alterado em razão da impugnação dele.", "fonte_id": "ctn", "artigo": "art. 145, I", "trecho_citado": "Art. 145. O lançamento regularmente notificado ao sujeito passivo só pode ser alterado em virtude de:\n\nI - impugnação do sujeito passivo;", "verificacao": "pendente"},
+    {"id": "A3", "texto": "As impugnações e os recursos do processo administrativo suspendem a exigibilidade do crédito tributário.", "fonte_id": "ctn", "artigo": "art. 151, III", "trecho_citado": "III – as impugnações, os recursos e a manifestação de inconformidade, nos termos das leis reguladoras do processo tributário administrativo;", "verificacao": "pendente"},
+    {"id": "A4", "texto": "Não se pode exigir caução ou depósito para apresentar a impugnação.", "fonte_id": "ctn", "artigo": "art. 151, § 2º", "trecho_citado": "§ 2º É vedada a exigência de caução ou garantia de depósito para apresentação de impugnações, recursos ou pedidos, nos termos do inciso III do caput deste artigo.", "verificacao": "pendente"},
+    {"id": "A5", "texto": "No lançamento por homologação, sem prazo fixado em lei, o Fisco tem 5 anos a contar do fato gerador; depois disso o crédito se extingue, salvo dolo, fraude ou simulação.", "fonte_id": "ctn", "artigo": "art. 150, § 4º", "trecho_citado": "§ 4º Se a lei não fixar prazo a homologação, será êle de cinco anos, a contar da ocorrência do fato gerador; expirado êsse prazo sem que a Fazenda Pública se tenha pronunciado, considera-se homologado o lançamento e definitivamente extinto o crédito, salvo se comprovada a ocorrência de dolo, fraude ou simulação.", "verificacao": "pendente"},
+    {"id": "A6", "texto": "Se houve pagamento parcial de tributo sujeito a lançamento por homologação, o prazo decadencial conta do fato gerador.", "fonte_id": "ctn", "artigo": "art. 150, § 6º", "trecho_citado": "§ 6º No caso de pagamento parcial do tributo sujeito a lançamento por homologação, o prazo decadencial é contado da ocorrência do fato gerador.", "verificacao": "pendente"},
+    {"id": "A7", "texto": "Havendo dolo, fraude ou simulação, o prazo deixa de contar do fato gerador e passa a seguir o art. 173, I.", "fonte_id": "ctn", "artigo": "art. 150, § 5º", "trecho_citado": "§ 5º No caso de dolo, fraude ou simulação, o prazo previsto no § 4º deste artigo é contado na forma do inciso I do caput do art. 173 desta Lei.", "verificacao": "pendente"},
+    {"id": "A8", "texto": "Pela regra geral, o direito de lançar se extingue em 5 anos contados do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido feito.", "fonte_id": "ctn", "artigo": "art. 173, I", "trecho_citado": "Art. 173. O direito de a Fazenda Pública constituir o crédito tributário extingue-se após 5 (cinco) anos, contados:\n\nI - do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido efetuado;", "verificacao": "pendente"},
+    {"id": "A9", "texto": "A denúncia espontânea não vale depois de iniciada a fiscalização relacionada à infração.", "fonte_id": "ctn", "artigo": "art. 138, parágrafo único", "trecho_citado": "Parágrafo único. Não se considera espontânea a denúncia apresentada após o início de qualquer procedimento administrativo ou medida de fiscalização, relacionados com a infração.", "verificacao": "pendente"},
+    {"id": "A10", "texto": "A multa de lançamento de ofício pode ser reduzida em 50% se o crédito for pago integralmente no prazo da impugnação, na forma da legislação de cada ente.", "fonte_id": "ctn", "artigo": "art. 142, § 5º, I", "trecho_citado": "poderão ser pagas com as seguintes reduções, na forma das legislações locais: (Incluído pela Lei Complementar nº 236, de 2026)\n\nI – 50% (cinquenta por cento) da penalidade aplicada, se efetuado o pagamento integral do crédito tributário no prazo previsto para apresentação de impugnação administrativa;", "verificacao": "pendente"},
+    {"id": "A11", "texto": "A redução é de 40% se o crédito for parcelado no prazo da impugnação.", "fonte_id": "ctn", "artigo": "art. 142, § 5º, II", "trecho_citado": "II – 40% (quarenta por cento) da penalidade aplicada, se efetuado o parcelamento do crédito tributário no prazo previsto para apresentação de impugnação administrativa;", "verificacao": "pendente"},
+    {"id": "A12", "texto": "A aplicação da multa deve vir com a demonstração individualizada da conduta infratora.", "fonte_id": "ctn", "artigo": "art. 142, § 8º", "trecho_citado": "§ 8º A aplicação de penalidade será acompanhada de demonstração da conduta infratora de forma individualizada por sujeito passivo.", "verificacao": "pendente"},
+    {"id": "A13", "texto": "Depois da constituição definitiva do crédito, a cobrança prescreve em 5 anos.", "fonte_id": "ctn", "artigo": "art. 174, caput", "trecho_citado": "Art. 174. A ação para a cobrança do crédito tributário prescreve em cinco anos, contados da data da sua constituição definitiva.", "verificacao": "pendente"},
+    {"id": "A14", "texto": "Depois da inscrição em dívida ativa, presume-se fraudulenta a alienação ou oneração de bens pelo devedor (salvo se reservar bens suficientes, conforme o parágrafo único).", "fonte_id": "ctn", "artigo": "art. 185, caput", "trecho_citado": "Art. 185. Presume-se fraudulenta a alienação ou oneração de bens ou rendas, ou seu comêço, por sujeito passivo em débito para com a Fazenda Pública, por crédito tributário regularmente inscrito como dívida ativa.", "verificacao": "pendente"},
+    {"id": "A15", "texto": "Na execução fiscal, os embargos têm prazo de 30 dias, contados do depósito, da juntada da fiança ou do seguro garantia, ou da intimação da penhora.", "fonte_id": "lef", "artigo": "art. 16, caput e incisos I a III", "trecho_citado": "Art. 16 - O executado oferecerá embargos, no prazo de 30 (trinta) dias, contados:\n\nI - do depósito;\n\nII - da juntada da prova da fiança bancária ou do seguro garantia; (Redação dada pela Lei nº 13.043, de 2014)\n\nIII - da intimação da penhora.", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "Perder o prazo de impugnação. A exigência deixa de ser discutida na via administrativa com a exigibilidade suspensa, e a maior redução de multa, ligada a esse prazo, se perde.", "gravidade": "alta", "fundamentos": ["A3", "A10", "A11"]},
+    {"descricao": "Prova fraca: o contrato sozinho pode não bastar para provar que a despesa existiu e foi necessária. Faltam, até agora, os comprovantes de pagamento e a prova da prestação.", "gravidade": "alta", "fundamentos": []},
+    {"descricao": "Prova apresentada tarde: documentos que não forem juntados com a impugnação podem não ser aceitos depois (regra do PAF a conferir, fora do catálogo).", "gravidade": "alta", "fundamentos": []},
+    {"descricao": "A decadência pode não alcançar os períodos autuados: por exemplo, se a apuração foi anual, se não houve pagamento ou declaração, ou se o auto imputa dolo, fraude ou simulação (aí vale o art. 173, I).", "gravidade": "media", "fundamentos": ["A5", "A6", "A7", "A8"]},
+    {"descricao": "Custo: se a impugnação for rejeitada ao final, o valor pode ficar maior que o de um pagamento ou parcelamento com redução feito dentro do prazo. A denúncia espontânea não está disponível para afastar a multa.", "gravidade": "media", "fundamentos": ["A9", "A10", "A11"]}
+  ],
+  "alertas": [
+    {"tipo": "prazo", "mensagem": "Prazo de impugnação curto, contado da ciência (relato: auto recebido em 18/11/2026). Na base local, o Decreto 70.235/1972, art. 15, diz 20 dias úteis (redação da LC 227/2026), o que diverge dos 30 dias do arquivo do agente tributário. Conferir no MCP 'leis', calcular pela calculadora e usar a data mais curta até lá.", "gravidade": "alta"},
+    {"tipo": "prazo", "mensagem": "A calculadora só tem os feriados nacionais. Feriados estaduais ou municipais e dias sem expediente na unidade da Receita podem mudar a data: o PAF só começa ou vence em dia de expediente normal no órgão (art. 5º, parágrafo único, a conferir).", "gravidade": "media"},
+    {"tipo": "prescricao_decadencia", "mensagem": "Possível decadência de parte de 2021 (A5, A6). Depende do regime de apuração, do pagamento ou declaração e de não haver dolo, fraude ou simulação. Conferir período a período, com as datas da calculadora.", "gravidade": "media"},
+    {"tipo": "documento", "mensagem": "Contratos, comprovantes de pagamento e prova da efetiva prestação ainda não foram entregues. São o núcleo da defesa e, por cautela, devem ir junto com a impugnação.", "gravidade": "alta"},
+    {"tipo": "outro", "mensagem": "Confirmar se o auto imputa dolo, fraude ou simulação ou se veio com representação fiscal para fins penais. Isso muda a regra da decadência (A7) e pode exigir a área penal.", "gravidade": "media"},
+    {"tipo": "fonte_pendente", "mensagem": "As 15 afirmações estão 'pendente'. Foram conferidas só no snapshot local (CTN e CF gerados em 12/11/2026; LEF em 18/10/2026). Várias redações do CTN usadas aqui vêm da LC 236/2026: conferir vigência e produção de efeitos no MCP 'leis'.", "gravidade": "media"}
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste: não é caso real nem orientação jurídica.",
+    "Não li o auto de infração, só o relato: períodos, valores, enquadramento legal, tipo de multa e data da ciência não foram conferidos.",
+    "Os trechos foram conferidos só na base local do advocacia-aberta (snapshot). Ela não confere a vigência de hoje, e o MCP 'leis' não foi usado nesta fase: todo 'verificacao' é 'pendente'.",
+    "O Decreto 70.235/1972 (prazo, contagem, intimação e preclusão de prova no PAF federal) e a Lei 9.430/1996 (multa de 75%, art. 44, I) estão na base local, mas não em docs/fontes.json. Por isso não viraram afirmações.",
+    "Divergência não resolvida: a base local dá 20 dias úteis para a impugnação federal (redação da LC 227/2026), e o arquivo do agente tributário fala em 30 dias. Precisa de conferência e, se for o caso, da atualização do arquivo da área.",
+    "A Súmula 555 do STJ está na base local, mas fora de docs/fontes.json: não virou afirmação.",
+    "Não conferi a legislação do IRPJ sobre despesas dedutíveis nem a lei federal que aplica as reduções do art. 142, § 5º, do CTN. Nenhuma das duas está no catálogo nem na base local.",
+    "Não calculei nenhuma data (prazo de impugnação e decadência por período): ficam para a calculadora.",
+    "Não verifiquei conflito de interesses (o sistema confere) nem a existência de inscrição em dívida ativa ou de execução fiscal (certidão RFB/PGFN)."
+  ]
+}

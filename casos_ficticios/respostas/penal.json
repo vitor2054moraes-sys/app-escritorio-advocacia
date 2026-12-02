@@ -1,0 +1,211 @@
+{
+  "versao_modelo": "2026-11-27-rascunho-1",
+  "caso_id": "ficticio-penal",
+  "area": {
+    "codigo": "penal",
+    "confianca": "alta",
+    "motivo": "Prisão em flagrante por receptação, com audiência de custódia marcada: prisão e defesa em processo penal são o núcleo da área penal. Não há violência doméstica nem outra frente no relato.",
+    "outras_areas": []
+  },
+  "urgencia": {
+    "nivel": "urgente",
+    "motivos": ["prisao", "audiencia"],
+    "prazo_mais_proximo": "2026-11-28",
+    "explicacao": "Urgente: [PESSOA_2] está preso em flagrante desde a noite de 27/11/2026, na delegacia [ORGAO_1], e a audiência de custódia foi informada para hoje, 28/11/2026 (data do relato). A lei manda fazer a custódia em até 24 horas após a prisão (A4); o horário da prisão não foi informado. A data de 28/11/2026 vem do próprio relato ('hoje'), não da calculadora: confirmar com a delegacia ou o juízo o dia, a hora e a forma da audiência. Avisar já o advogado de plantão; caso no topo da fila. Se esta análise for lida depois de 28/11/2026, a audiência provavelmente já aconteceu: o primeiro passo passa a ser saber a decisão do juiz (relaxamento, liberdade provisória ou preventiva)."
+  },
+  "resumo_dos_fatos": "Relato feito em 28/11/2026 por um familiar (irmão ou irmã) de [PESSOA_2]. Na noite de 27/11/2026, [PESSOA_2] foi preso em flagrante, acusado de receptação, porque estava com um celular que, segundo disseram, era roubado. O relato não diz quem afirmou que o celular era roubado, nem como ou onde ele foi abordado. [PESSOA_2] diz que comprou o celular de um conhecido; data, preço e forma de pagamento não foram informados. Na data do relato, estava na delegacia [ORGAO_1], e disseram à família que a audiência de custódia seria naquele dia (28/11/2026). Segundo o relato, [PESSOA_2] trabalha com registro e tem residência fixa. Não há informação sobre antecedentes, sobre o que ele declarou na delegacia nem sobre a presença de advogado. Foi entregue só um documento de identidade (não se sabe de quem); não vieram o auto de prisão em flagrante, a nota de culpa nem o boletim de ocorrência.",
+  "o_que_fazer": "Tratar como URGENTE e avisar já o advogado de plantão: [PESSOA_2] está preso em flagrante desde a noite de 27/11/2026, e a audiência de custódia foi informada para hoje, 28/11/2026. 1) Confirmar a hora e a forma da audiência e garantir a defesa técnica nela, com entrevista prévia e reservada (A4, A5); explicar a [PESSOA_2] o direito de ficar calado (A2). 2) Antes da audiência, ler o auto de prisão em flagrante e a nota de culpa (A3) e checar antecedentes (A7, A8). 3) Na custódia, pedir o relaxamento se houver ilegalidade (prazo da custódia, comunicação da prisão, busca pessoal sem fundada suspeita: A1, A9, A27, A28) e, no mais, a liberdade provisória, com medidas cautelares diversas se o juiz entender necessário: a preventiva exige requisito concreto do art. 312, não cabe por gravidade abstrata e é a última opção (A6, A10, A11, A12, A14, A16). A residência fixa e o trabalho com registro ajudam (A15) e devem ser provados com documentos. Ponto contra: a pena máxima de 6 anos que a base dá ao caput do art. 180 admite a preventiva em tese e tira a fiança da delegacia (A13, A17, A22); se o juiz fixar fiança, pedir valor compatível com a renda ou a dispensa (A18). 4) Se houver preventiva, avaliar pedido de revogação ou habeas corpus (A19, A20). 5) Mérito, depois da custódia: o caput exige que ele soubesse da origem criminosa (A21); a versão de compra de um conhecido pode afastar o dolo, mas há risco de receptação culposa (A23, A24). Conferir pelo MCP 'leis' a vigência da pena nova do art. 180 em relação à data do fato (A26). A estratégia, inclusive falar ou calar e eventual acordo de não persecução penal (A29), é do advogado.",
+  "passo_a_passo": [
+    {
+      "ordem": 1,
+      "acao": "Avisar agora o advogado de plantão. Confirmar com a delegacia [ORGAO_1] ou com o juízo de plantão: se [PESSOA_2] continua preso e onde; o horário da prisão; o dia, a hora e a forma (videoconferência) da audiência de custódia; e se ela já aconteceu e com que resultado.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Audiência de custódia informada no relato para 28/11/2026 ('hoje'). A lei fala em até 24 horas após a prisão (A4); a prisão foi na noite de 27/11/2026, sem horário informado. Prazo em horas: confirmar a hora com a delegacia ou o juízo; não foi calculado.",
+        "regra": "cpp_dias_corridos",
+        "data_limite": "2026-11-28"
+      },
+      "fundamentos": ["A4", "A9"]
+    },
+    {
+      "ordem": 2,
+      "acao": "Definir com o advogado responsável se o escritório fará a defesa já na custódia (confirmar com [PESSOA_2] a contratação e colher a procuração) ou se ela ficará com a Defensoria Pública. Se o escritório atuar, pedir a entrevista prévia e reservada com [PESSOA_2] antes da audiência e explicar a ele o direito de ficar calado; a decisão de falar ou não é dele, com o advogado.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Antes da audiência de custódia (data informada no relato: 28/11/2026).",
+        "regra": "sem_prazo_legal",
+        "data_limite": "2026-11-28"
+      },
+      "fundamentos": ["A2", "A4", "A5"]
+    },
+    {
+      "ordem": 3,
+      "acao": "Obter cópia do auto de prisão em flagrante, da nota de culpa e do boletim de ocorrência. Ler: a capitulação (caput ou § 3º do art. 180); como e onde o celular foi achado, se houve busca pessoal e com qual justificativa; quem disse que o celular era roubado e se há registro do roubo; o que [PESSOA_2] declarou e se teve defensor; se a prisão foi comunicada ao juiz e à família e se a nota de culpa foi entregue no prazo.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Antes da audiência de custódia (data informada no relato: 28/11/2026). O auto vai ao juiz em até 24 horas da prisão (A3).",
+        "regra": "sem_prazo_legal",
+        "data_limite": "2026-11-28"
+      },
+      "fundamentos": ["A1", "A3", "A21", "A23", "A27", "A28"]
+    },
+    {
+      "ordem": 4,
+      "acao": "Conferir se [PESSOA_2] é reincidente, responde a inquérito ou ação penal, ou já foi solto em outra audiência de custódia: a reincidência obriga o juiz a negar a liberdade provisória, e as outras situações recomendam a preventiva. Preparar a resposta a cada ponto com fatos concretos.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Antes da audiência de custódia (data informada no relato: 28/11/2026).",
+        "regra": "sem_prazo_legal",
+        "data_limite": "2026-11-28"
+      },
+      "fundamentos": ["A7", "A8"]
+    },
+    {
+      "ordem": 5,
+      "acao": "Reunir hoje, com a família, o que já existe para provar residência fixa e trabalho com registro (comprovante de residência; carteira de trabalho ou declaração do empregador — códigos comprovante_residencia e ctps do catálogo geral, fora da lista da área penal) e o que houver sobre a compra do celular (comprovante de pagamento, mensagens com o vendedor — códigos comprovantes_pagamento e comunicacoes). Só reunir documentos que já existem, sem produzir nem combinar versão.",
+      "responsavel": "assistente",
+      "prazo": {
+        "descricao": "Antes da audiência de custódia (data informada no relato: 28/11/2026).",
+        "regra": "sem_prazo_legal",
+        "data_limite": "2026-11-28"
+      },
+      "fundamentos": ["A14", "A15"]
+    },
+    {
+      "ordem": 6,
+      "acao": "Na audiência de custódia: pedir o relaxamento se o auto mostrar ilegalidade (passo 3) e, no mais, a liberdade provisória sem fiança, com medidas cautelares diversas se o juiz entender necessário (comparecimento periódico, recolhimento noturno). Argumentos: falta de fato concreto que mostre perigo na liberdade; a gravidade abstrata não basta; a preventiva é a última opção; residência fixa e trabalho com registro. Se o juiz fixar fiança, pedir valor compatível com a renda ou a dispensa.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Na própria audiência de custódia (data informada no relato: 28/11/2026).",
+        "regra": "sem_prazo_legal",
+        "data_limite": "2026-11-28"
+      },
+      "fundamentos": ["A6", "A9", "A10", "A11", "A12", "A14", "A15", "A16", "A17", "A18", "A27", "A28"]
+    },
+    {
+      "ordem": 7,
+      "acao": "Se o juiz converter o flagrante em preventiva: ler a fundamentação e avaliar pedido de revogação ao próprio juiz ou habeas corpus (escolha do advogado). Acompanhar o prazo do inquérito com o investigado preso.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Se [PESSOA_2] ficar preso, o inquérito deve terminar em 10 dias, contados do dia em que se executar a prisão (A32). Prazo penal em dias corridos (A31): calcular pela calculadora. O habeas corpus não tem prazo legal.",
+        "regra": "cpp_dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": ["A10", "A11", "A19", "A20", "A31", "A32"]
+    },
+    {
+      "ordem": 8,
+      "acao": "Se [PESSOA_2] for solto: registrar as condições impostas na decisão (medidas cautelares e, se houver, fiança) e explicar a ele como cumpri-las. Acompanhar o inquérito.",
+      "responsavel": "advogado",
+      "prazo": {
+        "descricao": "Com o investigado solto, o inquérito tem 30 dias (A32). Contar em dias corridos (A31) pela calculadora; a data-base deve ser conferida no inquérito.",
+        "regra": "cpp_dias_corridos",
+        "data_limite": null
+      },
+      "fundamentos": ["A15", "A31", "A32"]
+    },
+    {
+      "ordem": 9,
+      "acao": "Depois da custódia, estudar o mérito. O caput do art. 180 exige que ele soubesse que o celular era produto de crime; a versão de compra de um conhecido pode afastar esse dolo, mas há risco de receptação culposa se o preço, o tipo de bem ou a condição do vendedor indicarem origem criminosa. Se houver desclassificação para a forma culposa (pena máxima de 1 ano), o crime passa a ser de menor potencial ofensivo. Conferir pelo MCP 'leis' a vigência da pena dada ao art. 180 pela Lei 15.397/2026 em relação ao fato de 27/11/2026. O acordo de não persecução penal exige confissão: é decisão de estratégia do advogado, a avaliar mais tarde.",
+      "responsavel": "advogado",
+      "prazo": null,
+      "fundamentos": ["A21", "A22", "A23", "A24", "A25", "A26", "A29", "A30"]
+    }
+  ],
+  "documentos_cliente": [
+    {"codigo": "identidade", "situacao": "entregue", "por_que": "Obrigatório da área. Conferir de quem é o documento entregue (de [PESSOA_2] ou de quem relatou); a defesa precisa da identificação de [PESSOA_2]."},
+    {"codigo": "peca_acusatoria", "situacao": "faltando_recomendado", "por_que": "Prioridade para a custódia: o auto de prisão em flagrante e a nota de culpa mostram a capitulação, como o celular foi achado, quem são o condutor e as testemunhas e o que [PESSOA_2] declarou. Documento sensível."},
+    {"codigo": "boletim_ocorrencia", "situacao": "faltando_recomendado", "por_que": "Registro do flagrante e, se houver, do roubo do celular: é a base da afirmação de que o celular era roubado."},
+    {"codigo": "copia_processo", "situacao": "faltando_recomendado", "por_que": "Número do auto de prisão em flagrante ou do processo da custódia, para acompanhar a decisão e um eventual habeas corpus."}
+  ],
+  "perguntas_ao_cliente": [
+    "A pessoa está presa agora? Onde? [PESSOA_2] continua na delegacia [ORGAO_1] ou foi levado a outro lugar?",
+    "A que horas, mais ou menos, [PESSOA_2] foi preso em 27/11/2026? A família foi avisada pela polícia?",
+    "A audiência de custódia foi marcada para que hora e por qual juízo? Já aconteceu? O que o juiz decidiu?",
+    "Já foi ouvido na delegacia ou em juízo? Tinha advogado ou defensor? Recebeu a nota de culpa?",
+    "[PESSOA_2] já foi condenado antes, responde a outro inquérito ou processo, ou já passou por outra audiência de custódia?",
+    "Como a polícia encontrou o celular (abordagem na rua, revista, em casa)? Quem disse que o celular era roubado?",
+    "Quando e por quanto o celular foi comprado? Como foi pago? Veio com caixa, nota ou carregador? Há mensagens ou comprovante da compra?",
+    "É possível identificar e localizar o conhecido que vendeu o celular?",
+    "Há quanto tempo [PESSOA_2] trabalha com registro e mora no mesmo lugar? Tem filhos ou outras pessoas que dependem dele?",
+    "Qual é, mais ou menos, a renda de [PESSOA_2] e da família? (importa se o juiz fixar fiança)",
+    "Recebeu alguma intimação com data?",
+    "Quem vai contratar o escritório? [PESSOA_2] já concordou com a contratação?"
+  ],
+  "o_que_pesquisar": [
+    {"tema": "Vigência da nova pena da receptação e pena anterior", "onde": "mcp_leis", "consulta_sugerida": "Código Penal (Decreto-Lei 2.848/1940), art. 180, caput — redação dada pela Lei 15.397/2026: data de publicação, início de vigência e redação anterior", "por_que": "Define a pena aplicável ao fato de 27/11/2026 (A26). Dela dependem a admissão da preventiva (A13), a fiança na delegacia e o seu valor (A17, A18) e a prescrição (A30). A redação anterior não está na base local."},
+    {"tema": "Vigência das alterações de 2025 e 2026 no CPP sobre custódia e preventiva", "onde": "mcp_leis", "consulta_sugerida": "CPP (Decreto-Lei 3.689/1941), art. 310 (caput e §§ 5º a 13) e art. 312 (§§ 3º e 4º) — Leis 15.272/2025 e 15.358/2026: vigência", "por_que": "A base local traz essas redações (A4, A5, A8, A11); não conferi a vigência."},
+    {"tema": "Revogação do § 5º do art. 180 do Código Penal", "onde": "mcp_leis", "consulta_sugerida": "Código Penal, art. 180, § 5º — revogação pela Lei 15.358/2026: vigência e texto anterior", "por_que": "A base registra o § 5º como revogado e não traz o texto anterior. Pode importar se houver desclassificação para a forma culposa (A23)."},
+    {"tema": "Regras da audiência de custódia fora do CPP", "onde": "outro", "consulta_sugerida": "Resolução CNJ 213/2015 (audiência de custódia) — texto vigente", "por_que": "Fora do catálogo e da base local; pode trazer regras sobre o que se discute na custódia."},
+    {"tema": "Efeito das ADIs citadas no texto do CPP", "onde": "outro", "consulta_sugerida": "STF, ADI 6.298, ADI 6.300 e ADI 6.305 — art. 310, § 4º, e art. 28-A do CPP", "por_que": "O texto da base traz '(Vide ADI ...)' nesses artigos; não conferi o efeito (A9, A29)."},
+    {"tema": "Antecedentes criminais de [PESSOA_2]", "onde": "certidoes", "consulta_sugerida": "Certidão do distribuidor criminal estadual (fonte cert_distribuidor_estadual) em nome de [PESSOA_2], com autorização do advogado", "por_que": "Reincidência e outros inquéritos ou processos mudam a decisão da custódia (A7, A8)."},
+    {"tema": "Prova do dolo na receptação e busca pessoal sem mandado", "onde": "base_advocacia_aberta", "consulta_sugerida": "Súmulas e temas do STJ sobre receptação (prova da ciência da origem ilícita) e sobre busca pessoal sem mandado (fundada suspeita, art. 244 do CPP)", "por_que": "Nada de jurisprudência de memória e não procurei na base. Importa para a tese de mérito (A21) e para um eventual pedido de relaxamento (A27, A28)."}
+  ],
+  "afirmacoes": [
+    {"id": "A1", "texto": "A prisão de qualquer pessoa e o local onde ela está devem ser comunicados imediatamente ao juiz competente e à família do preso ou a quem ele indicar.", "fonte_id": "cf", "artigo": "art. 5º, LXII", "trecho_citado": "a prisão de qualquer pessoa e o local onde se encontre serão comunicados imediatamente ao juiz competente e à família do preso ou à pessoa por ele indicada", "verificacao": "pendente"},
+    {"id": "A2", "texto": "O preso deve ser informado de seus direitos, entre eles o de ficar calado, e tem assegurada a assistência da família e de advogado.", "fonte_id": "cf", "artigo": "art. 5º, LXIII", "trecho_citado": "o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência da família e de advogado", "verificacao": "pendente"},
+    {"id": "A3", "texto": "A prisão e o local devem ser comunicados imediatamente ao juiz, ao Ministério Público e à família; em até 24 horas, o auto de prisão em flagrante vai ao juiz (e à Defensoria, se o preso não indicar advogado), e o preso recebe a nota de culpa, com o motivo da prisão, o nome do condutor e os das testemunhas.", "fonte_id": "cpp", "artigo": "art. 306, caput e §§ 1º e 2º", "trecho_citado": "No mesmo prazo, será entregue ao preso, mediante recibo, a nota de culpa, assinada pela autoridade, com o motivo da prisão, o nome do condutor e os das testemunhas.", "verificacao": "pendente"},
+    {"id": "A4", "texto": "Depois de receber o auto de prisão em flagrante, o juiz deve fazer a audiência de custódia em até 24 horas após a prisão, por videoconferência em tempo real, com o preso, seu advogado constituído ou a Defensoria Pública, e o Ministério Público.", "fonte_id": "cpp", "artigo": "art. 310, caput", "trecho_citado": "no prazo máximo de até 24 (vinte e quatro) horas após a realização da prisão, o juiz deverá promover, por meio de videoconferência em tempo real, audiência de custódia com a presença do acusado, seu advogado constituído ou membro da Defensoria Pública e o membro do Ministério Público", "verificacao": "pendente"},
+    {"id": "A5", "texto": "É garantida a entrevista prévia, reservada e inviolável entre o preso e seu defensor, presencialmente, por videoconferência ou por outro meio.", "fonte_id": "cpp", "artigo": "art. 310, § 9º", "trecho_citado": "Será garantido o direito de entrevista prévia, reservada e inviolável entre o preso e o seu defensor, presencialmente, por videoconferência ou por qualquer outro meio de comunicação.", "verificacao": "pendente"},
+    {"id": "A6", "texto": "Na audiência de custódia, o juiz deve decidir, de forma fundamentada: relaxar a prisão ilegal; converter o flagrante em preventiva, só se presentes os requisitos do art. 312 e se as medidas cautelares diversas da prisão forem inadequadas ou insuficientes; ou conceder liberdade provisória, com ou sem fiança.", "fonte_id": "cpp", "artigo": "art. 310, caput, I a III", "trecho_citado": "converter a prisão em flagrante em preventiva, quando presentes os requisitos constantes do art. 312 deste Código, e se revelarem inadequadas ou insuficientes as medidas cautelares diversas da prisão", "verificacao": "pendente"},
+    {"id": "A7", "texto": "O juiz deve negar a liberdade provisória se o agente for reincidente, integrar organização criminosa armada ou milícia, ou portar arma de fogo de uso restrito.", "fonte_id": "cpp", "artigo": "art. 310, § 2º", "trecho_citado": "Se o juiz verificar que o agente é reincidente ou que integra organização criminosa armada ou milícia, ou que porta arma de fogo de uso restrito, deverá denegar a liberdade provisória, com ou sem medidas cautelares.", "verificacao": "pendente"},
+    {"id": "A8", "texto": "Recomendam a conversão em preventiva, entre outras circunstâncias: provas de prática reiterada de infrações; violência ou grave ameaça; ter sido liberado antes em outra audiência de custódia; infração cometida durante inquérito ou ação penal; fuga ou perigo de fuga; perigo para a investigação ou a prova. O juiz deve examinar essas circunstâncias na decisão.", "fonte_id": "cpp", "artigo": "art. 310, §§ 5º e 6º", "trecho_citado": "São circunstâncias que, sem prejuízo de outras, recomendam a conversão da prisão em flagrante em preventiva:", "verificacao": "pendente"},
+    {"id": "A9", "texto": "Se a audiência de custódia não for feita, sem motivo idôneo, passadas mais 24 horas além do prazo, a prisão se torna ilegal e deve ser relaxada, sem impedir a decretação imediata da preventiva. O texto da base remete às ADIs 6.298, 6.300 e 6.305.", "fonte_id": "cpp", "artigo": "art. 310, § 4º", "trecho_citado": "a não realização de audiência de custódia sem motivação idônea ensejará também a ilegalidade da prisão, a ser relaxada pela autoridade competente, sem prejuízo da possibilidade de imediata decretação de prisão preventiva", "verificacao": "pendente"},
+    {"id": "A10", "texto": "A preventiva só pode ser decretada para garantir a ordem pública ou a ordem econômica, por conveniência da instrução criminal ou para assegurar a aplicação da lei penal, quando houver prova da existência do crime, indício suficiente de autoria e perigo gerado pela liberdade do imputado.", "fonte_id": "cpp", "artigo": "art. 312, caput", "trecho_citado": "A prisão preventiva poderá ser decretada como garantia da ordem pública, da ordem econômica, por conveniência da instrução criminal ou para assegurar a aplicação da lei penal, quando houver prova da existência do crime e indício suficiente de autoria e de perigo gerado pelo estado de liberdade do imputado.", "verificacao": "pendente"},
+    {"id": "A11", "texto": "Não cabe preventiva com base na gravidade abstrata do crime: a periculosidade do agente e o risco devem ser demonstrados de forma concreta.", "fonte_id": "cpp", "artigo": "art. 312, § 4º", "trecho_citado": "É incabível a decretação da prisão preventiva com base em alegações de gravidade abstrata do delito, devendo ser concretamente demonstrados a periculosidade do agente e seu risco à ordem pública", "verificacao": "pendente"},
+    {"id": "A12", "texto": "A preventiva só pode ser determinada quando não couber substituí-la por outra medida cautelar, e isso deve ser justificado com elementos do caso concreto.", "fonte_id": "cpp", "artigo": "art. 282, § 6º", "trecho_citado": "A prisão preventiva somente será determinada quando não for cabível a sua substituição por outra medida cautelar, observado o art. 319 deste Código", "verificacao": "pendente"},
+    {"id": "A13", "texto": "A preventiva é admitida nos crimes dolosos com pena privativa de liberdade máxima superior a 4 anos (além das outras hipóteses do artigo).", "fonte_id": "cpp", "artigo": "art. 313, I", "trecho_citado": "nos crimes dolosos punidos com pena privativa de liberdade máxima superior a 4 (quatro) anos", "verificacao": "pendente"},
+    {"id": "A14", "texto": "Sem os requisitos da preventiva, o juiz deve conceder liberdade provisória, impondo, se for o caso, medidas cautelares do art. 319.", "fonte_id": "cpp", "artigo": "art. 321", "trecho_citado": "Ausentes os requisitos que autorizam a decretação da prisão preventiva, o juiz deverá conceder liberdade provisória, impondo, se for o caso, as medidas cautelares previstas no art. 319 deste Código", "verificacao": "pendente"},
+    {"id": "A15", "texto": "Entre as medidas cautelares diversas da prisão estão o comparecimento periódico em juízo e o recolhimento domiciliar no período noturno e nos dias de folga, este quando o investigado tem residência e trabalho fixos.", "fonte_id": "cpp", "artigo": "art. 319, I e V", "trecho_citado": "recolhimento domiciliar no período noturno e nos dias de folga quando o investigado ou acusado tenha residência e trabalho fixos", "verificacao": "pendente"},
+    {"id": "A16", "texto": "Ninguém será levado à prisão ou nela mantido quando a lei admitir a liberdade provisória, com ou sem fiança.", "fonte_id": "cf", "artigo": "art. 5º, LXVI", "trecho_citado": "ninguém será levado à prisão ou nela mantido, quando a lei admitir a liberdade provisória, com ou sem fiança", "verificacao": "pendente"},
+    {"id": "A17", "texto": "A autoridade policial só pode conceder fiança se a pena máxima não passar de 4 anos; nos demais casos, a fiança é pedida ao juiz, que decide em 48 horas.", "fonte_id": "cpp", "artigo": "art. 322, caput e parágrafo único", "trecho_citado": "A autoridade policial somente poderá conceder fiança nos casos de infração cuja pena privativa de liberdade máxima não seja superior a 4 (quatro) anos.", "verificacao": "pendente"},
+    {"id": "A18", "texto": "Quando a pena máxima passa de 4 anos, a fiança vai de 10 a 200 salários mínimos; conforme a situação econômica do preso, pode ser dispensada, reduzida em até 2/3 ou aumentada.", "fonte_id": "cpp", "artigo": "art. 325, II e § 1º", "trecho_citado": "de 10 (dez) a 200 (duzentos) salários mínimos, quando o máximo da pena privativa de liberdade cominada for superior a 4 (quatro) anos", "verificacao": "pendente"},
+    {"id": "A19", "texto": "Cabe habeas corpus sempre que alguém sofrer ou estiver ameaçado de sofrer violência ou coação na liberdade de locomoção, por ilegalidade ou abuso de poder.", "fonte_id": "cf", "artigo": "art. 5º, LXVIII", "trecho_citado": "conceder-se-á habeas corpus sempre que alguém sofrer ou se achar ameaçado de sofrer violência ou coação em sua liberdade de locomoção, por ilegalidade ou abuso de poder", "verificacao": "pendente"},
+    {"id": "A20", "texto": "O juiz pode revogar a preventiva, de ofício ou a pedido das partes, se faltar motivo para mantê-la, e decretá-la de novo se surgirem razões.", "fonte_id": "cpp", "artigo": "art. 316, caput", "trecho_citado": "O juiz poderá, de ofício ou a pedido das partes, revogar a prisão preventiva se, no correr da investigação ou do processo, verificar a falta de motivo para que ela subsista", "verificacao": "pendente"},
+    {"id": "A21", "texto": "Receptação (caput): adquirir, receber, transportar, conduzir ou ocultar, em proveito próprio ou alheio, coisa que o agente SABE ser produto de crime.", "fonte_id": "cp", "artigo": "art. 180, caput", "trecho_citado": "Adquirir, receber, transportar, conduzir ou ocultar, em proveito próprio ou alheio, coisa que sabe ser produto de crime", "verificacao": "pendente"},
+    {"id": "A22", "texto": "Na base local, a pena do caput é reclusão de 2 a 6 anos e multa, com redação dada pela Lei 15.397/2026 (vigência não conferida).", "fonte_id": "cp", "artigo": "art. 180, caput (pena)", "trecho_citado": "Pena – reclusão, de 2 (dois) a 6 (seis) anos, e multa.", "verificacao": "pendente"},
+    {"id": "A23", "texto": "Receptação culposa: adquirir ou receber coisa que, pela natureza, pela desproporção entre valor e preço ou pela condição de quem a oferece, deve presumir-se obtida por meio criminoso. Pena: detenção de um mês a um ano, ou multa, ou ambas.", "fonte_id": "cp", "artigo": "art. 180, § 3º", "trecho_citado": "Adquirir ou receber coisa que, por sua natureza ou pela desproporção entre o valor e o preço, ou pela condição de quem a oferece, deve presumir-se obtida por meio criminoso", "verificacao": "pendente"},
+    {"id": "A24", "texto": "O erro sobre elemento constitutivo do tipo exclui o dolo, mas permite punir por crime culposo, se previsto em lei.", "fonte_id": "cp", "artigo": "art. 20, caput", "trecho_citado": "O erro sobre elemento constitutivo do tipo legal de crime exclui o dolo, mas permite a punição por crime culposo, se previsto em lei.", "verificacao": "pendente"},
+    {"id": "A25", "texto": "São infrações penais de menor potencial ofensivo as contravenções e os crimes com pena máxima não superior a 2 anos.", "fonte_id": "lei_9099", "artigo": "art. 61", "trecho_citado": "Consideram-se infrações penais de menor potencial ofensivo, para os efeitos desta Lei, as contravenções penais e os crimes a que a lei comine pena máxima não superior a 2 (dois) anos, cumulada ou não com multa.", "verificacao": "pendente"},
+    {"id": "A26", "texto": "A lei penal não retroage, salvo para beneficiar o réu.", "fonte_id": "cf", "artigo": "art. 5º, XL", "trecho_citado": "a lei penal não retroagirá, salvo para beneficiar o réu", "verificacao": "pendente"},
+    {"id": "A27", "texto": "A busca pessoal sem mandado é admitida no caso de prisão, quando houver fundada suspeita de posse de arma proibida ou de objetos ou papéis que constituam corpo de delito, ou quando determinada no curso de busca domiciliar.", "fonte_id": "cpp", "artigo": "art. 244", "trecho_citado": "A busca pessoal independerá de mandado, no caso de prisão ou quando houver fundada suspeita de que a pessoa esteja na posse de arma proibida ou de objetos ou papéis que constituam corpo de delito", "verificacao": "pendente"},
+    {"id": "A28", "texto": "Provas ilícitas, obtidas em violação a normas constitucionais ou legais, são inadmissíveis e devem ser desentranhadas do processo.", "fonte_id": "cpp", "artigo": "art. 157, caput", "trecho_citado": "São inadmissíveis, devendo ser desentranhadas do processo, as provas ilícitas, assim entendidas as obtidas em violação a normas constitucionais ou legais.", "verificacao": "pendente"},
+    {"id": "A29", "texto": "O Ministério Público pode propor acordo de não persecução penal se não for caso de arquivamento, o investigado confessar formal e circunstancialmente, a infração não tiver violência ou grave ameaça e a pena mínima for inferior a 4 anos, entre outras condições. O texto da base remete à ADI 6.298.", "fonte_id": "cpp", "artigo": "art. 28-A, caput", "trecho_citado": "tendo o investigado confessado formal e circunstancialmente a prática de infração penal sem violência ou grave ameaça e com pena mínima inferior a 4 (quatro) anos, o Ministério Público poderá propor acordo de não persecução penal", "verificacao": "pendente"},
+    {"id": "A30", "texto": "Antes do trânsito em julgado, a prescrição se regula pela pena máxima: 12 anos se a pena máxima é superior a 4 e não excede 8 anos.", "fonte_id": "cp", "artigo": "art. 109, III", "trecho_citado": "em doze anos, se o máximo da pena é superior a quatro anos e não excede a oito", "verificacao": "pendente"},
+    {"id": "A31", "texto": "Os prazos penais são contínuos e peremptórios e não se interrompem por férias, domingo ou feriado.", "fonte_id": "cpp", "artigo": "art. 798, caput", "trecho_citado": "Todos os prazos correrão em cartório e serão contínuos e peremptórios, não se interrompendo por férias, domingo ou dia feriado.", "verificacao": "pendente"},
+    {"id": "A32", "texto": "O inquérito deve terminar em 10 dias se o indiciado foi preso em flagrante ou está preso preventivamente (contados da execução da prisão), ou em 30 dias se estiver solto.", "fonte_id": "cpp", "artigo": "art. 10, caput", "trecho_citado": "O inquérito deverá terminar no prazo de 10 dias, se o indiciado tiver sido preso em flagrante, ou estiver preso preventivamente, contado o prazo, nesta hipótese, a partir do dia em que se executar a ordem de prisão, ou no prazo de 30 dias, quando estiver solto", "verificacao": "pendente"}
+  ],
+  "riscos": [
+    {"descricao": "A pena máxima de 6 anos que a base dá ao caput do art. 180 admite a preventiva em tese e impede a fiança na delegacia. A conversão ainda depende de motivo concreto do art. 312, mas o risco de [PESSOA_2] continuar preso existe.", "gravidade": "alta", "fundamentos": ["A6", "A10", "A13", "A17", "A22"]},
+    {"descricao": "Se [PESSOA_2] for reincidente, o juiz deve negar a liberdade provisória; outro inquérito ou processo, ou soltura em custódia anterior, recomendam a preventiva. O relato não informa antecedentes.", "gravidade": "alta", "fundamentos": ["A7", "A8"]},
+    {"descricao": "Fiança: só o juiz pode conceder, e a faixa legal para pena máxima acima de 4 anos começa em 10 salários mínimos; a família pode não ter o valor. Cabe pedir redução ou dispensa.", "gravidade": "media", "fundamentos": ["A17", "A18"]},
+    {"descricao": "Mesmo sem prova de que sabia da origem, pode haver condenação por receptação culposa se o preço, o tipo de bem ou a condição do vendedor indicarem origem criminosa. Compra de um conhecido sem recibo é prova fraca de boa-fé.", "gravidade": "media", "fundamentos": ["A23", "A24"]},
+    {"descricao": "A pena do caput na base vem da Lei 15.397/2026. Se essa lei entrou em vigor depois de 27/11/2026, vale a pena anterior (que não está na base), e mudam a análise da preventiva, da fiança e da prescrição. Até a conferência, a análise pode estar errada nesses pontos.", "gravidade": "media", "fundamentos": ["A22", "A26"]},
+    {"descricao": "O que [PESSOA_2] disse na delegacia, talvez sem advogado, não é conhecido e pode pesar na custódia e no processo.", "gravidade": "media", "fundamentos": ["A2"]},
+    {"descricao": "Se a custódia atrasar, cabe pedir o relaxamento, mas a lei ressalva a decretação imediata da preventiva, e o § 4º do art. 310 tem ADIs não conferidas.", "gravidade": "baixa", "fundamentos": ["A9"]}
+  ],
+  "alertas": [
+    {"tipo": "prazo", "mensagem": "Preso em flagrante desde a noite de 27/11/2026; audiência de custódia informada para hoje, 28/11/2026. Avisar o advogado de plantão na hora; caso no topo da fila. A data veio do relato: confirmar.", "gravidade": "alta"},
+    {"tipo": "documento", "mensagem": "Faltam o auto de prisão em flagrante e a nota de culpa (peca_acusatoria) e o boletim de ocorrência. Sem eles não se sabe a capitulação, como o celular foi achado nem o que foi declarado.", "gravidade": "alta"},
+    {"tipo": "dado_sensivel", "mensagem": "O auto de prisão e os antecedentes criminais são dados sensíveis (o catálogo marca peca_acusatoria como sensível). Guardar só no sistema, com acesso restrito ao caso; nada em busca na web.", "gravidade": "media"},
+    {"tipo": "fonte_pendente", "mensagem": "A1 a A32 foram conferidas só na base local (snapshot de 12/11/2026) e seguem pendentes até o MCP 'leis'. A base mostra redações de 2025 e 2026 nos arts. 310 e 312 do CPP e no art. 180 do CP: conferir a vigência.", "gravidade": "media"},
+    {"tipo": "prescricao_decadencia", "mensagem": "A prescrição antes da sentença se regula pela pena máxima: 12 anos, se a pena máxima for 6 anos (A30). Não é urgente; registrar pela calculadora depois de conferir a pena aplicável ao fato.", "gravidade": "baixa"},
+    {"tipo": "outro", "mensagem": "Quem relata é um familiar; quem será defendido é [PESSOA_2]. Confirmar com ele a contratação e a procuração.", "gravidade": "media"}
+  ],
+  "recusa": null,
+  "status_sugerido": "pendente",
+  "limitacoes": [
+    "Caso INVENTADO para teste; não é caso real nem orientação jurídica.",
+    "Não vieram o auto de prisão em flagrante, a nota de culpa nem o boletim de ocorrência: a capitulação, a forma da abordagem, quem disse que o celular era roubado e o que [PESSOA_2] declarou são desconhecidos. A análise parte só do relato da família.",
+    "Os trechos foram copiados da base local do advocacia-aberta (CPP, CP, CF e Lei 9.099 gerados em 12/11/2026). A base é um snapshot e não confere a vigência de hoje: todas as afirmações ficam 'pendente' até o MCP 'leis'.",
+    "A base traz redações recentes: Lei 15.358/2026 no caput do art. 310 do CPP e na revogação do § 5º do art. 180 do CP; Lei 15.397/2026 na pena do caput do art. 180 (2 a 6 anos); Lei 15.272/2025 nos §§ 5º e 6º do art. 310 e nos §§ 3º e 4º do art. 312. Não conferi a vigência nem a data de início; a redação anterior do art. 180 não está na base.",
+    "Em docs/fontes.json, a fonte 'cp' lista só os arts. 109 e 110, e a 'cpp' só os arts. 310, 312 e 798. Os demais artigos citados (CP, arts. 20 e 180; CPP, arts. 10, 28-A, 157, 244, 282, 306, 313, 316, 319, 321, 322 e 325) são das mesmas fontes do catálogo, mas fora da lista de dispositivos: o verificador deve conferi-los. A Lei 9.099 (lei_9099) está no catálogo com a área penal, mas não na lista de fontes da área em docs/areas.json.",
+    "O texto do art. 310, § 4º, traz '(Vide ADI 6.298) (Vide ADI 6.300) (Vide ADI 6.305)', e o do art. 28-A traz '(Vide ADI 6.298)'; não conferi o efeito dessas ações.",
+    "A data da audiência de custódia (28/11/2026) veio do relato ('hoje'); o horário da prisão não foi informado. O prazo de 24 horas é contado em horas e não foi calculado. Não sei se a audiência aconteceu nem o resultado.",
+    "Não sei se [PESSOA_2] tem antecedentes, outros inquéritos ou processos; isso pode vedar ou dificultar a liberdade provisória (A7, A8).",
+    "O documento de identidade entregue pode ser de quem relatou, e não de [PESSOA_2]: conferir.",
+    "A prova de residência, de trabalho e da compra usa códigos do catálogo geral (comprovante_residencia, ctps, comprovantes_pagamento, comunicacoes), fora da lista da área penal: ficou no passo a passo, não em documentos_cliente.",
+    "Fora do catálogo ou não procurado na base (estão em o_que_pesquisar): Resolução CNJ 213/2015 e jurisprudência sobre prova do dolo na receptação e sobre busca pessoal.",
+    "Nenhum prazo foi calculado: ficam para a calculadora do sistema (prazos penais em dias corridos, A31)."
+  ]
+}

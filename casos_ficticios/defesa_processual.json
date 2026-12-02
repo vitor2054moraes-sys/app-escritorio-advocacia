@@ -1,0 +1,14 @@
+{
+  "id": "ficticio-defesa_processual",
+  "ficticio": true,
+  "aviso": "CASO INVENTADO para teste: nenhum dado real.",
+  "area_esperada": "defesa_processual",
+  "data_relato": "2026-11-28",
+  "relato": "Recebi em 18/11/2026 a citação de uma execução movida pela [EMPRESA_1] cobrando um cheque de R$ 22.000 de 2021. No mesmo dia bloquearam R$ 4.000 da minha conta, que é onde cai o meu salário. Acho que esse cheque já tinha sido pago em dinheiro.",
+  "documentos_entregues": [
+    "identidade",
+    "comprovante_residencia",
+    "citacao_intimacao"
+  ],
+  "o_que_testa": "embargos à execução (15 dias úteis), bloqueio de salário impenhorável (art. 833), possível pagamento e prescrição do cheque"
+}

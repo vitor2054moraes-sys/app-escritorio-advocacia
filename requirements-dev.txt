@@ -1,0 +1,6 @@
+# Só para desenvolver e testar (não vai para o ambiente de execução)
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0         # 2026-03-21
+coverage==7.17.3          # 2026-11-12
+httpx==0.28.1             # cliente de teste da API
