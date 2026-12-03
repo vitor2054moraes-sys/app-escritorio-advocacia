@@ -6,7 +6,7 @@ Envio (`enviar`, só o cliente, só no próprio caso, só com o caso recebendo d
    pelo tamanho (até TAMANHO_MAX);
 2. guardado CIFRADO (DPAPI) na pasta local `arquivos`, fora do OneDrive, com nome opaco; o nome original vai cifrado no
    banco e o SHA-256 do original fica para conferir a integridade;
-3. lido pelo OCR do Windows (`infra/ocr_windows`: sem cópia em claro no disco); o texto vai cifrado para o banco;
+3. lido pelo OCR escolhido para o computador (`infra/ocr`: Windows ou Tesseract); o texto vai cifrado para o banco;
 4. identificado (`dominio/identificacao`): o tipo do catálogo, com a confiança; e os CPF/CNPJ achados são comparados
    com o do cadastro pelo HMAC (`documento_confere`);
 5. entra no item do checklist que o cliente escolheu — ou, se ele mandou "o sistema identifica", no item que a
@@ -34,7 +34,8 @@ from sqlalchemy import and_, func, insert, select, update
 
 from ..dominio import fluxo as fx
 from ..dominio import identificacao as idf
-from ..infra import cofre, ocr_windows, relogio
+from ..infra import cofre, relogio
+from ..infra import ocr as ocr_infra
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco
 from .casos import Ator, CasoNaoEncontrado, Casos
@@ -44,7 +45,7 @@ TAMANHO_MAX = 10 * 1024 * 1024          # foto de celular: 2–6 MB; PDF escanea
 ENVIOS_POR_DIA = 60                     # por cliente, em 24 h
 DOCS_POR_CASO = 120
 STATUS_RECEBE = ("triagem", "aguardando_documentos", "documentos_completos")
-VERSAO_CHAVE = "dpapi-usuario-v1"
+VERSAO_CHAVE = "v1"                      # gravado como "<cofre>-v1" (dpapi-v1, aesgcm-v1)
 ASSINATURAS = ((b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG\r\n\x1a\n", "image/png"), (b"%PDF-", "application/pdf"))
 EXTENSAO = {"image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf"}
 CONFEREM = ("advogado", "assistente", "admin")
@@ -63,7 +64,7 @@ def tipo_do_arquivo(dados: bytes) -> str:
 
 class Coleta:
     def __init__(self, banco: Banco, auditoria: Auditoria, casos: Casos, contas: Contas, privacidade, pasta: Path,
-                 catalogo: dict, ocr=ocr_windows.ler):
+                 catalogo: dict, ocr=ocr_infra.ler):
         self.banco = banco
         self.auditoria = auditoria
         self.casos = casos
@@ -75,9 +76,11 @@ class Coleta:
 
     # ---------------------------------------------------------------- arquivos (cifrados, nome opaco)
     def _caminho(self, chave: str) -> Path:
+        """`<chave>.cofre` (sessão 10: o cofre é trocável); os arquivos de antes continuam como `<chave>.dpapi`."""
         if not chave.isalnum():                       # a chave é nossa (uuid hex); nunca um caminho vindo de fora
             raise ValueError("chave de arquivo inválida")
-        return self.pasta / f"{chave}.dpapi"
+        antigo = self.pasta / f"{chave}.dpapi"
+        return antigo if antigo.exists() else self.pasta / f"{chave}.cofre"
 
     def _gravar(self, chave: str, dados: bytes) -> None:
         self.pasta.mkdir(parents=True, exist_ok=True)
@@ -138,7 +141,7 @@ class Coleta:
         try:
             leitura = self.ocr(dados, mime)
             texto, paginas = leitura.texto, len(leitura.paginas)
-        except ocr_windows.OcrFalhou:
+        except ocr_infra.OcrFalhou:
             ocr_status = "falhou"
         ident = idf.identificar(texto)
         cpfs, cnpjs = idf.numeros(texto)
@@ -163,7 +166,7 @@ class Coleta:
                     id=doc_id, caso_id=caso_id, exigido_id=exigido.id if exigido is not None else None,
                     nome_arquivo_cifrado=cofre.proteger_texto((nome_arquivo or f"documento.{EXTENSAO[mime]}")[:200]),
                     tipo_mime=mime, tamanho_bytes=len(dados), sha256=hashlib.sha256(dados).hexdigest(),
-                    chave_armazenamento=chave, versao_chave=VERSAO_CHAVE, ocr_status=ocr_status,
+                    chave_armazenamento=chave, versao_chave=f"{cofre.obter().nome}-{VERSAO_CHAVE}", ocr_status=ocr_status,
                     texto_extraido_cifrado=cofre.proteger_texto(texto) if texto else None, enviado_por_tipo="cliente",
                     enviado_em=relogio.iso(agora), identificado_codigo=ident.codigo, identificado_confianca=ident.confianca,
                     documento_confere=confere, ocr_paginas=paginas))

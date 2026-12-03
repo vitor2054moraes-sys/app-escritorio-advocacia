@@ -5,6 +5,7 @@
     python -m juridico demo [--porta 8791] [--sem-navegador]   # demonstração com dados FICTÍCIOS, em pasta própria
     python -m juridico codigo-demo        # o código do segundo fator de agora, para as contas da equipe da demonstração
     python -m juridico zerar-segundo-fator --email X   # perdeu o celular e os códigos (só neste computador)
+    python -m juridico chave-mestra       # gera uma chave para o cofre AES-GCM (Linux/nuvem: JURIDICO_CHAVE_MESTRA)
 """
 from __future__ import annotations
 
@@ -79,7 +80,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("copia", help="faz agora uma cópia de segurança do site real (banco, arquivos e chaves)")
     z = sub.add_parser("zerar-segundo-fator", help="zera o segundo fator de uma conta (perdeu o celular e os códigos)")
     z.add_argument("--email", required=True)
+    sub.add_parser("chave-mestra", help="gera uma chave mestra para o cofre AES-GCM (Linux/nuvem)")
     args = p.parse_args(argv)
+
+    if args.comando == "chave-mestra":
+        from .infra import cofre
+        print("Guarde no gerenciador de segredos e entregue ao app como JURIDICO_CHAVE_MESTRA (nunca no git):")
+        print(cofre.nova_chave_mestra())
+        return 0
 
     if args.comando == "codigo-demo":
         from . import demo

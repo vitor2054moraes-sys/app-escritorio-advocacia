@@ -72,7 +72,8 @@ def _banco_novo(banco: Banco) -> bool:
 
 def montar_servicos(local: locais.Local | None = None) -> Servicos:
     local = (local or locais.padrao()).criar()
-    banco = Banco.em_arquivo(local.banco)
+    url = config.banco_url()
+    banco = Banco(url) if url else Banco.em_arquivo(local.banco)
     banco.migrar()
     uc_areas.sincronizar(banco)
     novo = _banco_novo(banco)      # chave nova só com banco novo (senão: "restaure a pasta de chaves")

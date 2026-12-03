@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from conftest import APP, codigo_primeiro_acesso, criar_admin, criar_usuario, entrar, entrar_com_senha_trocada
 from juridico.config import RAIZ
+from juridico.infra import cofre
 from test_cadastro_e_segundo_fator import SENHA_CLIENTE, cadastrar, cpf
 
 RELATO = "Meu irmão foi preso em flagrante ontem e está na delegacia; hoje tem audiência de custódia."
@@ -176,4 +177,4 @@ def test_14_abrir_o_banco(app, cliente, servicos):
         criar_admin(cliente, servicos)
         _cliente(app, "banco@example.com")
         linha = cx.execute(select(servicos.banco.t("clientes"))).first()
-    assert linha.nome_cifrado.startswith(("dpapi:", "semdpapi:")) and "@" not in (linha.email_cifrado or "")
+    assert cofre.protegido(linha.nome_cifrado) and "@" not in (linha.email_cifrado or "")

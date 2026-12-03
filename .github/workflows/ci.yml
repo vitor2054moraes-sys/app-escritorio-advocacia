@@ -1,0 +1,78 @@
+# Integração contínua (sessão 10): a MESMA suíte em três ambientes.
+# - windows:    o ambiente do escritório (DPAPI, OCR do Windows, SQLite) + rascunhos + cobertura mínima de 80%.
+# - linux:      fora do Windows (cofre AES-256-GCM, OCR com Tesseract de verdade, SQLite).
+# - postgresql: a suíte inteira num PostgreSQL de verdade (o porte do SQLite testado, não só "portável").
+name: CI
+
+on:
+  push:              # toda branch: o resultado aparece antes de juntar na main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências (versões fixas)
+        run: python -m pip install -r requirements-dev.txt -c requirements-travado.txt
+      - name: Rascunhos + testes + cobertura
+        run: python tools/ci.py
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tesseract (português) e poppler para o OCR
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por poppler-utils
+      - name: Dependências (versões fixas)
+        run: python -m pip install -r requirements-dev.txt -r requirements-linux.txt -c requirements-travado.txt
+      - name: Chave mestra descartável para o cofre AES-GCM
+        run: echo "JURIDICO_CHAVE_MESTRA=$(python -m juridico chave-mestra | tail -n 1)" >> "$GITHUB_ENV"
+      - name: Rascunhos + testes + cobertura
+        env:
+          JURIDICO_COFRE: aesgcm
+          JURIDICO_OCR: tesseract
+        run: python tools/ci.py
+
+  postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: juridico
+          POSTGRES_HOST_AUTH_METHOD: trust     # banco descartável da integração, só nesta máquina
+          POSTGRES_DB: juridico
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U juridico" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências (versões fixas)
+        run: python -m pip install -r requirements-dev.txt -r requirements-linux.txt -c requirements-travado.txt
+      - name: Chave mestra descartável para o cofre AES-GCM
+        run: echo "JURIDICO_CHAVE_MESTRA=$(python -m juridico chave-mestra | tail -n 1)" >> "$GITHUB_ENV"
+      - name: Suíte inteira no PostgreSQL (um schema por teste)
+        env:
+          JURIDICO_COFRE: aesgcm
+          JURIDICO_TESTE_BANCO_URL: postgresql+psycopg://juridico@localhost:5432/juridico
+        run: python -m pytest -q -rs

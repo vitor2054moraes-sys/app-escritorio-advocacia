@@ -46,7 +46,14 @@ class Local:
 
 
 def padrao() -> Local:
+    """Windows: %LOCALAPPDATA%. Sessão 10: `JURIDICO_PASTA_DADOS` (o volume do contêiner/servidor) vale em qualquer
+    sistema; no Linux sem ela, `$XDG_DATA_HOME` ou `~/.local/share`."""
+    pasta = os.environ.get("JURIDICO_PASTA_DADOS")
+    if pasta:
+        return Local(Path(pasta))
     base = os.environ.get("LOCALAPPDATA")
+    if not base and os.name != "nt":
+        base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
     if not base:
         raise RuntimeError("LOCALAPPDATA não definido: os dados do app não podem ir para a pasta do projeto (OneDrive). "
                            "Rode o app na sessão normal do Windows.")

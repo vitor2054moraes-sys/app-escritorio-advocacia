@@ -1,0 +1,8 @@
+# Só para rodar FORA do Windows (Linux, contêiner, nuvem) — sessão 10. O computador com Windows não precisa disto:
+# lá o cofre é o DPAPI e o banco é o SQLite local. Versões FIXAS, com 2+ semanas de publicação (conferidas em 02/12/2026).
+# Instalar: python -m pip install -r requirements-dev.txt -r requirements-linux.txt -c requirements-travado.txt
+cryptography==50.0.2      # 2026-09-30 — cofre AES-256-GCM (JURIDICO_COFRE=aesgcm)
+cffi==2.1.1               # 2026-08-03 — exigida pela cryptography
+pycparser==3.12           # 2026-10-22 — exigida pela cffi
+psycopg[binary]==3.3.9    # 2026-11-12 — PostgreSQL (JURIDICO_BANCO_URL=postgresql+psycopg://...)
+# Programas do sistema para o OCR (não são do pip): apt install tesseract-ocr tesseract-ocr-por poppler-utils

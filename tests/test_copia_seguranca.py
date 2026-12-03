@@ -5,8 +5,10 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
-from conftest import APP, criar_admin
+from conftest import APP, SO_SQLITE, criar_admin
 from juridico.infra import copia_seguranca as cs
+
+pytestmark = SO_SQLITE      # a cópia local é do SQLite; no PostgreSQL o backup é o do servidor
 
 
 def test_copia_tem_banco_conferido_arquivos_e_chaves(servicos):

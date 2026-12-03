@@ -3,7 +3,8 @@ r"""Cópia de segurança LOCAL (sessão 08 — achado da revisão: o site real n
 O que vai numa cópia (pasta datada em `%LOCALAPPDATA%\AppAdvocacia\copias\AAAA-MM-DD_HHMMSS`):
 - o banco, pela API de backup do próprio SQLite (consistente com o site no ar: não é copiar o arquivo no meio de uma
   gravação) e conferido com `PRAGMA integrity_check`;
-- os arquivos cifrados dos documentos (`arquivos/*.dpapi`), as chaves (`chaves/*.chave`, cifradas pelo DPAPI) e a âncora
+- os arquivos cifrados dos documentos (`arquivos/*.cofre` e os antigos `*.dpapi`), as chaves (`chaves/*.chave`, cifradas
+  pelo cofre) e a âncora
   da auditoria;
 - um `copia.json` com a data, o tamanho, a versão do banco e o resultado da conferência.
 Guarda as COPIAS_MAX mais novas. Roda ao subir o site e a cada INTERVALO_H horas (linha de execução de fundo).
@@ -13,7 +14,10 @@ conta do Windows. Ela protege contra arquivo corrompido, apagado por engano ou a
 perder o computador. Para isso é preciso uma chave de recuperação fora do DPAPI (decisão do usuário, ver o bilhete).
 
 Restaurar (à mão, com o site FECHADO): copiar `juridico.db` para `banco\`, os `.chave` para `chaves\`, a âncora para
-`chaves\` e os `.dpapi` para `arquivos\`.
+`chaves\` e os `.cofre`/`.dpapi` para `arquivos\`.
+
+PostgreSQL (`JURIDICO_BANCO_URL`, sessão 10): o banco NÃO fica na pasta local, então esta cópia não se aplica; o backup
+é o do servidor (pg_dump agendado ou o backup gerenciado da nuvem). `fazer` recusa com `CopiaNaoSeAplica`.
 """
 from __future__ import annotations
 
@@ -25,7 +29,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import locais
+from .. import config, locais
 
 COPIAS_MAX = 14
 INTERVALO_H = 24
@@ -50,7 +54,17 @@ def ultima(local: locais.Local) -> dict | None:
     return None
 
 
+class CopiaNaoSeAplica(RuntimeError):
+    """O banco não é o SQLite da pasta local (PostgreSQL): o backup é o do servidor."""
+
+
+def aplica() -> bool:
+    return config.banco_url() is None
+
+
 def fazer(local: locais.Local, agora: datetime | None = None) -> Path:
+    if not aplica():
+        raise CopiaNaoSeAplica("com PostgreSQL o backup é o do servidor (pg_dump agendado ou o backup gerenciado)")
     agora = agora or datetime.now(timezone.utc)
     nome = agora.astimezone().strftime("%Y-%m-%d_%H%M%S")
     base = pasta(local)
@@ -73,7 +87,7 @@ def fazer(local: locais.Local, agora: datetime | None = None) -> Path:
         arquivos = 0
         if local.arquivos.exists():
             (tmp / "arquivos").mkdir()
-            for a in local.arquivos.glob("*.dpapi"):
+            for a in [*local.arquivos.glob("*.cofre"), *local.arquivos.glob("*.dpapi")]:
                 shutil.copy2(a, tmp / "arquivos" / a.name)
                 arquivos += 1
         (tmp / "chaves").mkdir()
@@ -121,6 +135,9 @@ class Agendador:
             self.parar.wait(3600)
 
     def iniciar(self) -> None:
+        if not aplica():
+            log.info("cópia de segurança local desligada: o banco é externo (backup do servidor)")
+            return
         if self.thread is None or not self.thread.is_alive():
             self.thread = threading.Thread(target=self._laco, name="copia-seguranca", daemon=True)
             self.thread.start()

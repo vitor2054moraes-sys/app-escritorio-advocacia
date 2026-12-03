@@ -1,7 +1,7 @@
 """Auditoria encadeada: toda ação da IA, das pessoas e do sistema, só acrescentando (nunca altera nem apaga).
 
 Cada registro guarda o hash do anterior e o próprio hash = HMAC-SHA256(chave, campos + hash anterior). Alterar,
-apagar ou inserir um registro no meio quebra a cadeia, e `verificar` mostra onde. A chave fica no cofre (DPAPI).
+apagar ou inserir um registro no meio quebra a cadeia, e `verificar` mostra onde. A chave fica no cofre (DPAPI no Windows, AES-GCM nos outros).
 
 ÂNCORA (fora do banco): depois de cada commit, o (seq, hash) do último registro vai para `chaves/auditoria.ancora`,
 selado com HMAC e protegido pelo DPAPI. Assim apagar o FIM da cadeia — ou a cadeia inteira — também aparece: o banco
@@ -10,8 +10,8 @@ que é aceito). Limite honesto: o próprio usuário do Windows dono do DPAPI con
 quem mexe no arquivo do banco sem ser ele (outra conta, um backup restaurado, um disco copiado).
 
 Sem dado pessoal: o detalhe que tiver algo com cara de CPF, CNPJ ou e-mail é RECUSADO (defesa em profundidade).
-No SQLite a numeração é segura porque toda transação de escrita é `BEGIN IMMEDIATE`. No PostgreSQL: trocar a leitura do
-último registro por `SELECT ... FOR UPDATE` numa linha de controle.
+Numeração sem buraco nem repetição: no SQLite toda transação de escrita é `BEGIN IMMEDIATE` (uma de cada vez); no
+PostgreSQL, `travar_para_numerar` tranca a tabela contra OUTRA numeração até o commit (sessão 10).
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from pathlib import Path
 from sqlalchemy import func, insert, select
 
 from . import cofre, relogio
-from .banco import Banco, Connection, apos_commit
+from .banco import Banco, Connection, apos_commit, travar_para_numerar
 
 ZERO = "0" * 64
 ATORES = ("ia", "usuario", "cliente", "sistema")
@@ -89,6 +89,7 @@ class Auditoria:
         if any(p.search(detalhe_json) for p in _PESSOAL):
             raise DadoPessoalNaAuditoria("o detalhe da auditoria não pode ter CPF, CNPJ ou e-mail")
         t = self.banco.t("auditoria")
+        travar_para_numerar(conn, "auditoria")
         ultimo = conn.execute(select(t.c.seq, t.c.hash).order_by(t.c.seq.desc()).limit(1)).first()
         seq = ultimo.seq + 1 if ultimo else 1
         anterior = ultimo.hash if ultimo else ZERO

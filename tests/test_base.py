@@ -4,6 +4,7 @@ import sqlite3
 import pytest
 from sqlalchemy import insert, select, text, update
 
+from conftest import SO_SQLITE
 from juridico.config import RAIZ
 from juridico.dominio import fluxo as fx
 from juridico.dominio.papeis import pode_ver_caso
@@ -19,6 +20,7 @@ def _colunas(conn_sqlite) -> dict:
     return {t: [(c[1], c[2], c[3], c[5]) for c in conn_sqlite.execute(f"PRAGMA table_info({t})")] for t in sorted(tabelas)}
 
 
+@SO_SQLITE
 def test_migracoes_dao_o_mesmo_banco_que_o_schema(servicos):
     direto = sqlite3.connect(":memory:")
     direto.executescript((RAIZ / "db" / "schema.sql").read_text(encoding="utf-8"))

@@ -1,4 +1,5 @@
-"""Banco: SQLite (o que temos neste computador) pelo SQLAlchemy Core, com migrações Alembic.
+"""Banco: SQLite (o que temos neste computador) pelo SQLAlchemy Core, com migrações Alembic. PostgreSQL pela
+`JURIDICO_BANCO_URL` (sessão 10): as mesmas migrações e a mesma suíte de testes rodam nele na integração contínua.
 
 - `db/schema.sql` é a referência; a migração 0001 aplica uma cópia CONGELADA dele (`migracoes/versions/0001_inicial.sql`),
   e cada mudança futura vira uma migração nova (um teste confere que as migrações dão o mesmo banco que o schema.sql,
@@ -107,6 +108,17 @@ class Banco:
         self.engine.dispose()
 
 
+def travar_para_numerar(conn: Connection, tabela: str) -> None:
+    """Antes de ler o "último número" para gerar o próximo (auditoria, número do caso).
+    SQLite: nada a fazer — toda escrita já é `BEGIN IMMEDIATE`, uma de cada vez. PostgreSQL (sessão 10): as transações
+    rodam em paralelo; `SHARE ROW EXCLUSIVE` conflita consigo mesmo, então quem numera espera a vez, e a leitura comum
+    continua livre."""
+    if not re.fullmatch(r"[a-z_]+", tabela):          # o nome vai no SQL: só os nossos, nunca algo vindo de fora
+        raise ValueError("nome de tabela inválido")
+    if conn.dialect.name == "postgresql":
+        conn.exec_driver_sql(f"LOCK TABLE {tabela} IN SHARE ROW EXCLUSIVE MODE")
+
+
 def apos_commit(conn: Connection, f) -> None:
     """Agenda `f` para depois do commit da transação aberta por `Banco.transacao` (fora dela, roda na hora)."""
     lista = conn.info.get("apos_commit")
@@ -116,4 +128,4 @@ def apos_commit(conn: Connection, f) -> None:
         lista.append(f)
 
 
-__all__ = ["Banco", "Connection", "apos_commit", "instrucoes"]
+__all__ = ["Banco", "Connection", "apos_commit", "instrucoes", "travar_para_numerar"]

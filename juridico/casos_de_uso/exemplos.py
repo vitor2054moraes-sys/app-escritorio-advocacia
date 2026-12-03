@@ -390,7 +390,9 @@ class Exemplos:
             if problemas:
                 raise ErroExemplos("uma conta de exemplo mexeu em caso real (" + ", ".join(problemas) + "): nada foi "
                                    "apagado — fale com o suporte técnico para separar à mão")
-            c.execute(text("PRAGMA defer_foreign_keys = ON"))     # as chaves estrangeiras conferidas no fim
+            if c.dialect.name == "sqlite":
+                c.execute(text("PRAGMA defer_foreign_keys = ON"))     # as chaves estrangeiras conferidas no fim
+            # no PostgreSQL a chave estrangeira é conferida a cada DELETE; a ordem abaixo (filhos antes dos pais) basta
             alvo = self._fecho(c, ids)
             docs = self.banco.t("documentos")
             if alvo.get("documentos"):

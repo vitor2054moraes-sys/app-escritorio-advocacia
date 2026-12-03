@@ -1,4 +1,5 @@
 """OCR do próprio Windows (Windows.Media.Ocr) — módulo 2 (coleta). Nada instalado além do Windows ("use o que já temos").
+Uma das implementações da interface de `ocr.py` (sessão 10); a outra é o Tesseract (`ocr_tesseract.py`).
 
 O arquivo vai em BASE64 pela entrada padrão do PowerShell que já vem no Windows (`recursos/ocr_windows.ps1`): nenhuma
 cópia do documento em claro no disco. Imagem (JPEG/PNG, com a orientação EXIF da foto do celular) ou PDF (até
@@ -13,8 +14,9 @@ import json
 import os
 import re
 import subprocess
-from dataclasses import dataclass
 from pathlib import Path
+
+from .ocr import PAGINAS_MAX, TIPOS, Leitura, OcrFalhou  # noqa: F401 — Leitura e OcrFalhou continuam importáveis daqui
 
 
 def _system32() -> Path:
@@ -32,25 +34,8 @@ def _system32() -> Path:
 POWERSHELL = _system32() / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 _IDIOMA = re.compile(r"^[a-z]{2,3}(-[A-Z]{2})?$")
 SCRIPT = Path(__file__).resolve().parent.parent / "recursos" / "ocr_windows.ps1"
-PAGINAS_MAX = 5
 TEMPO_MAX_S = 120
-TIPOS = {"image/jpeg": "imagem", "image/png": "imagem", "application/pdf": "pdf"}
 _SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # o app roda com pythonw: o PowerShell também sem janela
-
-
-class OcrFalhou(RuntimeError):
-    """O OCR não rodou (sem Windows, sem idioma, arquivo que o Windows não abre, demorou demais)."""
-
-
-@dataclass(frozen=True)
-class Leitura:
-    paginas: tuple[tuple[str, ...], ...]     # linhas de cada página lida
-    idioma: str
-    total_paginas: int                       # do PDF inteiro (lê no máximo PAGINAS_MAX)
-
-    @property
-    def texto(self) -> str:
-        return "\n\n".join("\n".join(p) for p in self.paginas)
 
 
 def disponivel() -> bool:
@@ -82,3 +67,16 @@ def ler(dados: bytes, tipo_mime: str, idioma: str = "pt-BR", paginas: int = PAGI
         raise OcrFalhou(str(saida.get("erro") or f"o OCR terminou com o código {r.returncode}")[:300])
     pags = tuple(tuple(str(x) for x in (p.get("linhas") or [])) for p in saida.get("paginas") or [])
     return Leitura(pags, str(saida.get("idioma") or idioma), int(saida.get("total_paginas") or len(pags)))
+
+
+class LeitorWindows:
+    nome = "windows"
+
+    def disponivel(self) -> bool:
+        return disponivel()
+
+    def ler(self, dados: bytes, tipo_mime: str, idioma: str = "pt-BR", paginas: int = PAGINAS_MAX) -> Leitura:
+        return ler(dados, tipo_mime, idioma, paginas)
+
+
+LEITOR = LeitorWindows()

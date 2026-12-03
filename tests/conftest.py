@@ -1,10 +1,13 @@
 """Cada teste ganha uma pasta local temporária (banco, chaves, código do primeiro acesso) — nunca a de verdade."""
+import os
 import re
 import uuid
 from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 
 from juridico import locais
 from juridico.api.app import criar_app, montar_servicos
@@ -13,6 +16,31 @@ from juridico.infra import relogio, senhas, totp
 SENHA_ADMIN = "girassol azul no telhado da praca"
 SENHA_NOVA = "outra frase bem comprida e minha"
 APP = {"X-Advocacia-App": "1"}
+
+
+# Sessão 10: com JURIDICO_TESTE_BANCO_URL (a integração contínua liga um PostgreSQL), a MESMA suíte roda nele.
+PG_URL = os.environ.get("JURIDICO_TESTE_BANCO_URL")
+SO_SQLITE = pytest.mark.skipif(bool(PG_URL), reason="abre o arquivo SQLite direto (no PostgreSQL não há arquivo)")
+
+
+@pytest.fixture(autouse=True)
+def banco_da_vez(monkeypatch):
+    """SQLite: cada teste usa o arquivo da sua pasta temporária. PostgreSQL: cada teste ganha um SCHEMA próprio (o
+    equivalente da pasta temporária), apagado no fim; o app enxerga só ele pelo search_path da conexão."""
+    if not PG_URL:
+        monkeypatch.delenv("JURIDICO_BANCO_URL", raising=False)
+        yield None
+        return
+    schema = "t_" + uuid.uuid4().hex[:12]
+    adm = create_engine(PG_URL)
+    with adm.begin() as c:
+        c.execute(text(f'CREATE SCHEMA "{schema}"'))
+    url = make_url(PG_URL).update_query_dict({"options": f"-csearch_path={schema}"})
+    monkeypatch.setenv("JURIDICO_BANCO_URL", url.render_as_string(hide_password=False))
+    yield schema
+    with adm.begin() as c:
+        c.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+    adm.dispose()
 
 
 @pytest.fixture(autouse=True)

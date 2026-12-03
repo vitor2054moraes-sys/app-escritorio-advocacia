@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -379,14 +379,17 @@ def copias_estado(request: Request, _u: Usuario = Depends(exige("admin"))):
     from ..infra import copia_seguranca as cs
     local = _servicos(request).local
     return {"ultima": cs.ultima(local), "quantas": len(cs.listar(local)), "guarda": cs.COPIAS_MAX,
-            "pasta": f"%LOCALAPPDATA%\\{local.raiz.name}\\copias"}
+            "pasta": f"%LOCALAPPDATA%\\{local.raiz.name}\\copias", "aplica": cs.aplica()}
 
 
 @api.post("/admin/copias", status_code=201)
 def copias_fazer(request: Request, u: Usuario = Depends(exige("admin"))):
     from ..infra import copia_seguranca as cs
     s = _servicos(request)
-    feita = cs.fazer(s.local)
+    try:
+        feita = cs.fazer(s.local)
+    except cs.CopiaNaoSeAplica as e:
+        raise HTTPException(409, str(e)) from e
     with s.banco.transacao() as c:
         s.auditoria.registrar(c, ator_tipo="usuario", ator_id=u.id, acao="copia.feita", detalhe={"pasta": feita.name})
     return copias_estado(request, u)

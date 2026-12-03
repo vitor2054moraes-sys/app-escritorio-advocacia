@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import insert, select, text, update
 
-from conftest import APP, SENHA_ADMIN, SENHA_NOVA, cliente_no_banco, codigo_primeiro_acesso, criar_admin, \
+from conftest import SO_SQLITE, APP, SENHA_ADMIN, SENHA_NOVA, cliente_no_banco, codigo_primeiro_acesso, criar_admin, \
     criar_usuario, entrar, entrar_com_senha_trocada
 from juridico import config, locais
 from juridico.api.app import criar_app, montar_servicos
@@ -193,6 +193,7 @@ def _esquema(conn):
     return objetos, dados
 
 
+@SO_SQLITE
 def test_migracoes_dao_as_mesmas_regras_e_dados_que_o_schema(servicos):
     direto = sqlite3.connect(":memory:")
     direto.executescript((RAIZ / "db" / "schema.sql").read_text(encoding="utf-8"))

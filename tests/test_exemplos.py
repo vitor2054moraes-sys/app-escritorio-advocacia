@@ -84,7 +84,7 @@ def test_carrega_mostra_a_cada_um_o_seu_e_apaga_sem_tocar_no_real(app, cliente, 
     meu = cli.get(f"/api/cliente/casos/{consumo['id']}").json()
     assert any(d["situacao"].startswith("Recusado: a foto saiu cortada") for d in meu["documentos"])
     # apagar: só o que é de exemplo sai; a auditoria continua inteira
-    arquivos = list(servicos.local.arquivos.glob("*.dpapi"))
+    arquivos = list(servicos.local.arquivos.glob("*.cofre"))
     assert len(arquivos) == 6
     r = cliente.delete("/api/admin/exemplos")
     assert r.status_code == 200, r.text
@@ -92,7 +92,7 @@ def test_carrega_mostra_a_cada_um_o_seu_e_apaga_sem_tocar_no_real(app, cliente, 
                                                "consentimentos")}
     assert depois == {t: antes[t] for t in depois}
     assert contar(servicos, "auditoria") > antes["auditoria"] and servicos.auditoria.verificar()["ok"]
-    assert not list(servicos.local.arquivos.glob("*.dpapi")) and not servicos.exemplos.arquivo.exists()
+    assert not list(servicos.local.arquivos.glob("*.cofre")) and not servicos.exemplos.arquivo.exists()
     assert contar(servicos, "dados_exemplo") == 0
     assert cliente.get(f"/api/casos/{real['id']}").status_code == 200
     assert entrar_falha(app, ex.CLIENTE[1], senhas[ex.CLIENTE[1]])                       # a conta de exemplo sumiu
