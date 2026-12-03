@@ -23,7 +23,6 @@ Formatos (cada valor diz quem o cifrou, então trocar o padrão não impede abri
 from __future__ import annotations
 
 import base64
-import binascii
 import ctypes
 import hashlib
 import os
@@ -146,7 +145,7 @@ def _chave_mestra() -> bytes:
                                 "gere uma com: python -m juridico chave-mestra")
     try:
         return base64.b64decode(texto, validate=True)
-    except binascii.Error as e:
+    except ValueError as e:                     # binascii.Error e texto não ASCII (ambos ValueError)
         raise CofreIndisponivel("JURIDICO_CHAVE_MESTRA não é base64 válido") from e
 
 
