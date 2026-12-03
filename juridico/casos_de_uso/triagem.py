@@ -39,6 +39,7 @@ from ..infra.banco import Banco
 from .areas import CATALOGO, carregar_catalogo
 from .casos import Ator, CasoNaoEncontrado, Casos
 from .contas import ErroConta, MuitasTentativas, Proibido, Usuario
+from .revisao import resposta_ao_cliente
 
 SERVICOS = CATALOGO.parent / "servicos.json"
 RELATO_MIN, RELATO_MAX = 30, 8000
@@ -288,6 +289,7 @@ class Triagem:
                 relato = c.execute(select(rel.c.texto_cifrado).where(rel.c.caso_id == caso_id)
                                    .order_by(rel.c.criado_em.desc()).limit(1)).scalar()
                 checklist = self._checklist(c, caso_id)
+                resposta = resposta_ao_cliente(self.banco, c, caso_id)   # sessão 11: a mensagem do advogado
         if not dono:
             self._registrar_negacao("cliente", ator.id, "caso.acesso_negado", caso_id if caso is not None else None,
                                     {"existe": caso is not None, "pelo": "portal"})
@@ -297,7 +299,7 @@ class Triagem:
                 "servico": self.servicos.get(caso.servico_codigo or "", {}).get("titulo"),
                 "recebe_documentos": caso.status in ("triagem", "aguardando_documentos", "documentos_completos"),
                 "criado_em": caso.criado_em, "historico": historico, "checklist": checklist,
-                "relato": cofre.abrir_texto(relato) if relato else None}
+                "relato": cofre.abrir_texto(relato) if relato else None, "resposta": resposta}
 
     # ---------------------------------------------------------------- a equipe
     def ver_triagem(self, caso_id: str) -> dict:

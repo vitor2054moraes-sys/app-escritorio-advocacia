@@ -227,32 +227,33 @@ def test_fluxo_pela_api_nao_pula_etapa_e_exige_condicoes(equipe, servicos):
 
 
 def test_aprovar_exige_fontes_verificadas_e_enviar_exige_revisao(equipe, servicos):
+    """Desde a sessão 11 (módulo 4) aprovar e enviar são passos da REVISÃO (registram quem decidiu); a rota genérica
+    recusa. As condições do domínio continuam: sem análise não aprova, com fonte pendente não aprova, sem revisão
+    aprovada nada vai ao cliente."""
     adv, assistente = equipe["adv_consumidor"], equipe["assistente"]
     cid = _caso(servicos, status="em_revisao")
     r = adv.post(f"/api/casos/{cid}/status", json={"para": "aprovado"})
-    assert r.status_code == 409 and "não há análise" in r.json()["erro"]
+    assert r.status_code == 409 and "revisão" in r.json()["erro"]
+    r = adv.post(f"/api/casos/{cid}/revisao/aprovar", json={})
+    assert r.status_code == 422 and "não há análise" in r.json()["erro"]
     an, af = servicos.banco.t("analises"), servicos.banco.t("afirmacoes")
     with servicos.banco.transacao() as c:
         c.execute(insert(an).values(id="an1", caso_id=cid, versao=1, modelo="m", modelo_resposta="v", schema_valido=1,
-                                    iniciada_em=relogio.iso(relogio.agora())))
+                                    resposta_json="{}", iniciada_em=relogio.iso(relogio.agora())))
         c.execute(insert(af).values(id="af1", analise_id="an1", codigo="A1", texto="t", fonte_id="cdc", artigo="art. 26",
                                     verificacao="pendente"))
-    r = adv.post(f"/api/casos/{cid}/status", json={"para": "aprovado"})
+    r = adv.post(f"/api/casos/{cid}/revisao/aprovar", json={})
     assert r.status_code == 409 and r.json()["problemas"] == ["1 afirmação(ões) sem fonte verificada"]
-    assert assistente.post(f"/api/casos/{cid}/status", json={"para": "aprovado"}).status_code == 403
-    assert equipe["admin"].post(f"/api/casos/{cid}/status", json={"para": "aprovado"}).status_code == 403   # ato de advogado
-    from sqlalchemy import update
-    with servicos.banco.transacao() as c:
-        c.execute(update(af).where(af.c.id == "af1").values(verificacao="verificada", verificada_por="mcp_leis"))
-    assert adv.post(f"/api/casos/{cid}/status", json={"para": "aprovado"}).status_code == 200
+    assert assistente.post(f"/api/casos/{cid}/revisao/aprovar", json={}).status_code == 403
+    assert equipe["admin"].post(f"/api/casos/{cid}/revisao/aprovar", json={}).status_code == 403   # ato de advogado
+    r = adv.post(f"/api/casos/{cid}/afirmacoes/A1/conferencia",
+                 json={"decisao": "verificada", "url": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm"})
+    assert r.status_code == 200 and r.json()["analise"]["afirmacoes"][0]["verificacao"] == "verificada"
+    assert adv.post(f"/api/casos/{cid}/revisao/aprovar", json={}).json()["status"] == "aprovado"
     r = adv.post(f"/api/casos/{cid}/status", json={"para": "enviado_cliente"})
-    assert r.status_code == 409 and "revisão aprovada" in r.json()["erro"]
-    advogado_id = adv.get("/api/auth/estado").json()["usuario"]["id"]
-    with servicos.banco.transacao() as c:
-        c.execute(insert(servicos.banco.t("revisoes")).values(id="rv1", caso_id=cid, analise_id="an1",
-                                                              advogado_id=advogado_id, decisao="aprovar",
-                                                              em=relogio.iso(relogio.agora())))
-    assert adv.post(f"/api/casos/{cid}/status", json={"para": "enviado_cliente"}).json()["status"] == "enviado_cliente"
+    assert r.status_code == 409 and "revisão" in r.json()["erro"]
+    r = adv.post(f"/api/casos/{cid}/enviar", json={"texto": "Olá. Concluímos a análise do seu caso."})
+    assert r.status_code == 200 and r.json()["status"] == "enviado_cliente"
 
 
 def test_fluxo_e_areas_pela_api(equipe):

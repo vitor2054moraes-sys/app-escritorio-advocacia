@@ -39,6 +39,7 @@ from ..infra.banco import Banco
 from ..dominio import verificacao
 from .casos import Ator, CasoNaoEncontrado, Casos, abrir_relato
 from .contas import ErroConta, Proibido, Usuario
+from .revisao import notas_para_ia
 
 PODEM_PEDIR = ("advogado", "admin")
 STATUS_PEDE = ("documentos_completos", "pendente", "correcao_solicitada", "em_analise")
@@ -80,7 +81,8 @@ class Analise:
                        for f in self.fontes.values() if "*" in f.get("areas", []) or area in f.get("areas", [])]
         return "\n\n".join([
             "Você escreve o RASCUNHO de análise jurídica para o advogado de um escritório brasileiro. Siga as regras "
-            "abaixo, o método comum e o arquivo da área. Responda só no formato pedido (JSON).",
+            "abaixo, o método comum e o arquivo da área. Responda só no formato pedido (JSON). Se a entrada trouxer "
+            "notas_da_revisao, refaça a análise atendendo às notas do advogado.",
             "# Regras do agente jurídico\n" + _ler(DOCS / "regras_do_agente.md"),
             "# Método comum\n" + _ler(DOCS / "agentes" / "comum.md"),
             f"# Área: {area}\n" + _sem_cabecalho(_ler(AGENTES / f"advogado-{area}.md")),
@@ -101,6 +103,8 @@ class Analise:
             "relato_pseudonimizado": abrir_relato(relato) or "",
             "documentos": docs,
             "versao_modelo_resposta": self.schema.get("$id") or self.schema.get("title"),
+            # sessão 11: o advogado pediu correção — as notas dele, pseudonimizadas (regra 12)
+            "notas_da_revisao": notas_para_ia(self.banco, c, caso.id) if caso.status == "correcao_solicitada" else None,
         }, ensure_ascii=False)
 
     # ---------------------------------------------------------------- pedir a análise

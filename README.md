@@ -12,17 +12,21 @@ sigilo profissional e a LGPD.**
 
 🇺🇸 [Read in English](README.en.md)
 
-![Demonstração: o cliente escolhe o serviço, conta o caso e manda a foto do RG, que é lida e identificada; o advogado pede a análise da IA e vê cada afirmação com a fonte e o motivo de estar pendente](docs/imagens/demonstracao.gif)
+![Demonstração: o cliente conta o caso e manda a foto do RG, lida e identificada; o advogado pede a análise da IA, confere cada fonte, aprova e envia uma mensagem; o cliente lê a resposta no portal](docs/imagens/demonstracao.gif)
 
-*Demonstração com dados fictícios (38 s): o portal do cliente, a foto do documento lida pelo OCR e o rascunho da IA
-com cada afirmação ligada à fonte e marcada como pendente até ser conferida.*
+*Demonstração com dados fictícios (45 s), do começo ao fim:
+1. o cliente conta o caso e a foto do RG é lida pelo OCR;
+2. a IA rascunha a análise, com cada afirmação pendente até ser conferida;
+3. o advogado confere as fontes, aprova e envia uma mensagem dele;
+4. o cliente lê a resposta no portal.*
 
 ---
 
 ## Em uma frase
 O cliente conta o caso pelo portal e fotografa os documentos. O sistema classifica a área do direito, detecta a
 urgência, lê e identifica cada documento e entrega ao advogado um rascunho de análise. Nesse rascunho, **nenhuma
-afirmação jurídica vale sem fonte conferida**, e **nada chega ao cliente sem a aprovação do advogado**.
+afirmação jurídica vale sem fonte conferida**. O advogado confere, edita e aprova, e o cliente recebe
+**uma mensagem do advogado**, nunca a análise da IA.
 
 ## Estado
 
@@ -32,7 +36,8 @@ afirmação jurídica vale sem fonte conferida**, e **nada chega ao cliente sem 
 | 1. Triagem | pronto | Relato do cliente, área do direito, urgência, pseudonimização |
 | 2. Coleta | pronto | Serviços por área, foto do documento, OCR, identificação, conferência da equipe |
 | 3. Análise da IA | **versão mínima** | Rascunho pelo Claude com saída estruturada, verificador de fontes em código, demonstração sem custo |
-| 4 a 7 | planejado | Revisão e edição pelo advogado, prazos e cálculos, execução, monitoramento |
+| 4. Revisão | pronto | O advogado confere cada fonte, edita guardando o original, aprova, pede correção à IA ou recusa, e envia ao cliente uma mensagem dele |
+| 5 a 7 | planejado | Prazos e cálculos, execução, monitoramento |
 
 O plano completo está em [docs/plano.md](docs/plano.md), cada módulo em [docs/modulos/](docs/modulos/), e **cada
 decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
@@ -107,7 +112,7 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
   migrações dão o mesmo banco que o [db/schema.sql](db/schema.sql).
 - **Fluxo do caso:** é uma tabela de transições que o próprio banco impõe; nenhuma mudança pula etapa.
 - **Tela:** JavaScript sem framework e sem dependências, só `textContent` (sem `innerHTML`).
-- **Testes:** 209, com cobertura mínima de 80% exigida na integração (hoje 92%). Entre eles, ataques comuns,
+- **Testes:** 215, com cobertura mínima de 80% exigida na integração (hoje 92%). Entre eles, ataques comuns,
   isolamento entre clientes, OCR real e escritas concorrentes.
 
 ## Telas
@@ -156,16 +161,16 @@ python -m juridico demo
 ```
 juridico/
 ├── api/            FastAPI: app (proteções), politica (quem pode o quê), rotas
-├── casos_de_uso/   contas, segundo fator, triagem, coleta, análise da IA, casos, privacidade, exemplos
+├── casos_de_uso/   contas, segundo fator, triagem, coleta, análise da IA, revisão, casos, privacidade, exemplos
 ├── dominio/        fluxo do caso, papéis, triagem, identificação de documentos, verificador de fontes (regras puras)
 ├── infra/          banco, cofre (DPAPI/AES-GCM), OCR (Windows/Tesseract), IA (Claude/gravada), auditoria, TOTP…
 └── recursos/       script de OCR do Windows e ícone
 web_simples/        portal do cliente e painel da equipe (JavaScript puro)
-migracoes/          Alembic com SQL congelado (0001 a 0009)
+migracoes/          Alembic com SQL congelado (0001 a 0010)
 casos_ficticios/    12 casos de exemplo, um por área, com a resposta do agente
 docs/               plano, módulos, decisões técnicas, regras do agente, áreas, serviços, fontes, LGPD
 .github/workflows/  integração contínua (Windows, Linux, PostgreSQL)
-tests/              pytest (209 testes)
+tests/              pytest (215 testes)
 ```
 
 ## Sobre o projeto

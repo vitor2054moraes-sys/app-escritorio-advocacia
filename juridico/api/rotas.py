@@ -497,3 +497,57 @@ async def pedir_analise(request: Request, cid: str = Path(..., pattern=ID),
                         u: Usuario = Depends(exige("admin", "advogado"))):
     """A chamada ao modelo pode levar um minuto: roda fora do laço de eventos (o site continua respondendo)."""
     return await run_in_threadpool(_servicos(request).analise.analisar, u, cid)
+
+
+# ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)
+CODIGO_AFIRMACAO = r"^[A-Za-z0-9_-]{1,40}$"
+
+
+class PedidoConferenciaFonte(BaseModel):
+    decisao: Literal["verificada", "divergente", "pendente"]
+    url: str | None = Field(None, max_length=500)
+    nota: str | None = Field(None, max_length=2000)
+
+
+class PedidoAprovar(BaseModel):
+    edicoes: dict[str, str] | None = None
+    comentario: str | None = Field(None, max_length=8000)
+
+
+class PedidoTexto(BaseModel):
+    texto: str = Field(..., max_length=8000)
+
+
+@api.post("/casos/{cid}/afirmacoes/{codigo}/conferencia")
+def conferir_fonte(p: PedidoConferenciaFonte, request: Request, cid: str = Path(..., pattern=ID),
+                   codigo: str = Path(..., pattern=CODIGO_AFIRMACAO), u: Usuario = Depends(exige("advogado"))):
+    return _servicos(request).revisao.conferir_fonte(u, cid, codigo, p.decisao, p.url, p.nota)
+
+
+@api.post("/casos/{cid}/revisao/aprovar")
+def aprovar_analise(p: PedidoAprovar, request: Request, cid: str = Path(..., pattern=ID),
+                    u: Usuario = Depends(exige("advogado"))):
+    return _servicos(request).revisao.aprovar(u, cid, p.edicoes, p.comentario)
+
+
+@api.post("/casos/{cid}/revisao/corrigir")
+def pedir_correcao(p: PedidoTexto, request: Request, cid: str = Path(..., pattern=ID),
+                   u: Usuario = Depends(exige("advogado"))):
+    return _servicos(request).revisao.pedir_correcao(u, cid, p.texto)
+
+
+@api.post("/casos/{cid}/revisao/recusar")
+def recusar_caso(p: PedidoTexto, request: Request, cid: str = Path(..., pattern=ID),
+                 u: Usuario = Depends(exige("advogado"))):
+    return _servicos(request).revisao.recusar(u, cid, p.texto)
+
+
+@api.get("/casos/{cid}/mensagem-rascunho")
+def rascunho_mensagem(request: Request, cid: str = Path(..., pattern=ID), u: Usuario = Depends(exige("advogado"))):
+    return _servicos(request).revisao.rascunho_mensagem(u, cid)
+
+
+@api.post("/casos/{cid}/enviar")
+def enviar_ao_cliente(p: PedidoTexto, request: Request, cid: str = Path(..., pattern=ID),
+                      u: Usuario = Depends(exige("advogado"))):
+    return _servicos(request).revisao.enviar(u, cid, p.texto)

@@ -23,7 +23,7 @@ import sys
 import uuid
 from pathlib import Path
 
-from sqlalchemy import insert, update
+from sqlalchemy import insert, select, update
 
 from . import config, locais
 from .api.app import Servicos, montar_servicos
@@ -37,6 +37,8 @@ from .infra import cofre, relogio, senhas, totp
 CASOS = config.RAIZ / "casos_ficticios"
 PORTA_DEMO = 8791
 AREA_PRONTA_PARA_IA = "consumidor"     # sessão 10: o caso desta área espera o advogado pedir a análise da IA
+# sessão 11: os valores (FICTÍCIOS) por trás dos marcadores do caso pronto, para a mensagem ao cliente sair com nomes
+PSEUDONIMOS_DEMO = {"[EMPRESA_1]": ("empresa", "Loja Exemplo Eletro Ltda"), "[PROTOCOLO_1]": ("outro", "2026-1112-0457")}
 NOMES = {
     "consumidor": "Dra. Ana Exemplo", "civel": "Dr. Bruno Exemplo", "familia_sucessoes": "Dra. Carla Exemplo",
     "trabalhista": "Dr. Diego Exemplo", "previdenciario": "Dra. Elisa Exemplo", "tributario": "Dr. Fábio Exemplo",
@@ -133,11 +135,18 @@ def carregar(local: locais.Local | None = None) -> dict:
         resposta = json.loads(resp_arq.read_text(encoding="utf-8")) if resp_arq.exists() else None
         urg = (resposta or {}).get("urgencia", {})
         agora = relogio.iso(relogio.agora())
-        cli = str(uuid.uuid4())
-        with s.banco.transacao() as c:
-            c.execute(insert(t_cl).values(id=cli, tipo="pf", nome_cifrado=cofre.proteger_texto("(cliente fictício)"),
-                                          documento_hmac=uuid.uuid4().hex, documento_cifrado=cofre.proteger_texto("(fictício)"),
-                                          documento_final="00", criado_em=agora))
+        if area == AREA_PRONTA_PARA_IA:
+            # sessão 11: este caso é do CLIENTE DE DEMONSTRAÇÃO — ele lê no portal a resposta que o advogado enviar
+            with s.banco.leitura() as c:
+                cli = c.execute(select(t_cl.c.id).where(t_cl.c.email_hmac == s.contas._email_hmac("cliente@demo.invalid"))
+                                ).scalar()
+        else:
+            cli = str(uuid.uuid4())
+            with s.banco.transacao() as c:
+                c.execute(insert(t_cl).values(id=cli, tipo="pf", nome_cifrado=cofre.proteger_texto("(cliente fictício)"),
+                                              documento_hmac=uuid.uuid4().hex,
+                                              documento_cifrado=cofre.proteger_texto("(fictício)"),
+                                              documento_final="00", criado_em=agora))
         cid = s.casos.criar(Ator.sistema(), cli, area, urg.get("nivel", "nenhuma"), urg.get("motivos", []))
         with s.banco.transacao() as c:
             c.execute(insert(t_rel).values(id=str(uuid.uuid4()), caso_id=cid, texto_cifrado=cofre.proteger_texto(caso["relato"]),
@@ -179,6 +188,10 @@ def carregar(local: locais.Local | None = None) -> dict:
                 c.execute(insert(s.banco.t("consentimentos")).values(
                     id=str(uuid.uuid4()), cliente_id=cli, finalidade="analise_por_ia", versao_termo="demonstracao",
                     aceito_em=agora))
+                for marcador, (tipo, valor) in PSEUDONIMOS_DEMO.items():   # o mapa dos marcadores (valores fictícios)
+                    if marcador in caso["relato"]:
+                        c.execute(insert(s.banco.t("pseudonimos")).values(
+                            caso_id=cid, marcador=marcador, tipo=tipo, valor_cifrado=cofre.proteger_texto(valor)))
             etapa = "documentos_completos"
         elif resposta is not None:
             s.casos.mudar_status(Ator.sistema(), cid, "documentos_completos")

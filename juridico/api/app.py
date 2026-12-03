@@ -29,6 +29,7 @@ from ..casos_de_uso.coleta import Coleta
 from ..casos_de_uso.exemplos import Exemplos
 from ..casos_de_uso.contas import Contas, ErroConta
 from ..casos_de_uso.privacidade import Privacidade
+from ..casos_de_uso.revisao import Revisao
 from ..casos_de_uso.triagem import Triagem
 from ..dominio.fluxo import ErroFluxo
 from ..infra import chaves, ia, mensagens
@@ -64,6 +65,7 @@ class Servicos:
     coleta: Coleta
     exemplos: Exemplos
     analise: Analise
+    revisao: Revisao
 
 
 def _banco_novo(banco: Banco) -> bool:
@@ -92,7 +94,8 @@ def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher") -> 
     exemplos = Exemplos(banco, auditoria, contas, casos, triagem, coleta, local)
     modelo = ia.escolher(local.raiz) if modelo_ia == "escolher" else modelo_ia
     analise = Analise(banco, auditoria, casos, privacidade, modelo)
-    return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos, analise)
+    revisao = Revisao(banco, auditoria, casos, contas, triagem.catalogo, analise.schema, analise.fontes)
+    return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos, analise, revisao)
 
 
 # telemetria do FastAPI DESLIGADA de forma explícita (hoje não exportaria nada — só o opentelemetry-api está instalado —,

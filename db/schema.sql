@@ -329,6 +329,7 @@ CREATE TABLE afirmacoes (
     url_oficial     TEXT,
     verificada_em   TEXT,
     motivo_pendencia TEXT,                         -- (migração 0009) por que ficou pendente (verificador de fontes)
+    conferida_por_usuario_id TEXT REFERENCES usuarios(id),   -- (migração 0010) o advogado que conferiu a fonte
     UNIQUE (analise_id, codigo),
     CHECK (verificacao <> 'verificada' OR (fonte_id IS NOT NULL AND artigo IS NOT NULL AND verificada_por IS NOT NULL))
 );
@@ -353,7 +354,8 @@ CREATE TABLE envios_cliente (
     canal           TEXT NOT NULL CHECK (canal IN ('portal', 'email')),
     conteudo_sha256 TEXT NOT NULL,                 -- o que exatamente foi enviado
     enviado_por     TEXT NOT NULL REFERENCES usuarios(id),
-    enviado_em      TEXT NOT NULL
+    enviado_em      TEXT NOT NULL,
+    mensagem_cifrada TEXT                          -- (migração 0010) a mensagem do advogado ao cliente, cifrada
 );
 
 -- ------------------------------------------------------------------ prazos, cálculos e execução

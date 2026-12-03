@@ -126,6 +126,23 @@ rascunho de uma etapa.
   - a recusa, o corte e o JSON quebrado.
 - A chamada real liga só com a chave no `.env`.
 
+### Por que o cliente recebe uma mensagem do advogado, e não a análise da IA? (módulo 4)
+- **A regra:** a análise é um rascunho técnico PARA O ADVOGADO (regra 1), com riscos, fundamentos e afirmações
+  internas.
+- **O rascunho da mensagem:**
+  - o sistema monta um texto em linguagem simples: a recomendação, os documentos que faltam e as perguntas;
+  - os marcadores voltam aos nomes reais, porque o cliente lê os próprios dados;
+  - o advogado edita e assina.
+- **Garantias:**
+  - enviar exige revisão aprovada (regra 2);
+  - a mensagem vai cifrada, com o SHA-256 do que foi enviado;
+  - o e-mail só avisa que há resposta no portal; o conteúdo jurídico não trafega por e-mail.
+- **Conferir a fonte é ato do advogado da área**, assinado (quem, quando, o link oficial).
+- **A edição guarda o original da IA:** a auditoria registra quais campos mudaram, sem o conteúdo.
+- **A rota genérica de status não aprova nem envia:** esses passos registram a revisão. Antes, aprovar por ela deixava o
+  caso sem revisão, e ele nunca podia ser enviado; o teste do fluxo pegou isso.
+- **Onde:** `juridico/casos_de_uso/revisao.py`, `docs/modulos/04-revisao.md`.
+
 ---
 
 ## Plataforma

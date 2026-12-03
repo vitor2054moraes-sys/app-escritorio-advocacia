@@ -12,17 +12,21 @@ confidentiality and the LGPD (Brazil's GDPR).**
 
 🇧🇷 [Leia em português](README.md) · The user interface and the domain (Brazilian law) are in Portuguese.
 
-![Demo: the client picks a service, describes the case and uploads a photo of an ID card, which is read and identified; the lawyer requests the AI analysis and sees each claim tied to a source and why it is still pending](docs/imagens/demonstracao.gif)
+![Demo: the client describes the case and uploads an ID photo, which is read and identified; the lawyer requests the AI analysis, checks each source, approves and sends a message; the client reads the reply in the portal](docs/imagens/demonstracao.gif)
 
-*Demo with fictitious data (38 s): the client portal, a document photo read by OCR, and the AI draft. Every legal
-claim in the draft is tied to a source and stays pending until it is checked.*
+*Demo with fictitious data (45 s), end to end:
+1. the client describes the case and an ID photo is read by OCR;
+2. the AI drafts the analysis, with every claim pending until it is checked;
+3. the lawyer checks the sources, approves, and sends their own message;
+4. the client reads the reply in the portal.*
 
 ---
 
 ## In one sentence
 The client describes the case and photographs documents. The system classifies the area of law, detects urgency, reads
 and identifies each document, and hands the lawyer a draft analysis. In that draft, **no legal claim counts without a
-verified source**, and **nothing reaches the client without the lawyer's approval**.
+verified source**. The lawyer checks, edits and approves it, and the client receives **a message from the lawyer**,
+never the AI's analysis.
 
 ## Status
 
@@ -32,7 +36,8 @@ verified source**, and **nothing reaches the client without the lawyer's approva
 | 1. Triage | done | Client's account of the case, area of law, urgency, pseudonymization |
 | 2. Collection | done | Services by area, document photos, OCR, document identification, team review |
 | 3. AI analysis | **minimal version** | Draft by Claude with structured output, source verifier in code, zero-cost demo |
-| 4 to 7 | planned | Lawyer review and editing, deadlines and calculations, execution, monitoring |
+| 4. Review | done | The lawyer checks each source, edits while keeping the original, approves, asks the AI for a correction or declines, and sends the client their own message |
+| 5 to 7 | planned | Deadlines and calculations, execution, monitoring |
 
 The full plan is in [docs/plano.md](docs/plano.md) and each module is in [docs/modulos/](docs/modulos/). Every
 technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md) (Portuguese).
@@ -107,7 +112,7 @@ technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tec
   migrations build the same database as [db/schema.sql](db/schema.sql).
 - **Case workflow:** a transition table enforced by the database itself; no change can skip a step.
 - **Front end:** dependency-free JavaScript that renders only through `textContent`.
-- **Tests:** 209, with a CI-enforced 80% minimum coverage (currently 92%). They include common attacks, client
+- **Tests:** 215, with a CI-enforced 80% minimum coverage (currently 92%). They include common attacks, client
   isolation, real OCR and concurrent writes.
 
 ## How to run

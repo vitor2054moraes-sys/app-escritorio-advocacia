@@ -6,8 +6,8 @@ Software para escritórios de advocacia no Brasil. Ele recebe o relato do client
 os documentos certos, pesquisa fontes verificadas e entrega ao advogado uma resposta objetiva em JSON. O advogado
 revisa e aprova antes de qualquer envio ao cliente.
 
-**Estado:** módulo 0 (base) e módulo 1 (triagem) prontos, com a tela em `web_simples/`: cadastro de cliente, "esqueci a
-senha", verificação em duas etapas obrigatória, direitos do titular da LGPD e o cliente contando o caso pelo portal.
+**Estado:** módulos 0 a 4 prontos (base, triagem, coleta por foto, análise da IA em versão mínima, revisão pelo
+advogado), com a tela em `web_simples/`. O resumo e os destaques estão no [README](../README.md).
 **Atalho:** `.\criar_atalho.ps1` põe "App de Advocacia" na Área de Trabalho e no Menu Iniciar (abre o site sem janela).
 
 O plano está em [plano.md](plano.md); o que foi feito em cada módulo fica em [modulos/](modulos/).

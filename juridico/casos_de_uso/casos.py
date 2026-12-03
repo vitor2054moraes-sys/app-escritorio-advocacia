@@ -17,7 +17,7 @@ from sqlalchemy import and_, case, false, func, insert, or_, select, update
 
 from ..dominio import fluxo as fx
 from ..dominio.papeis import pode_ver_caso
-from ..infra import relogio
+from ..infra import cofre, relogio
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco, serializar_escrita
 from .contas import Usuario
@@ -49,6 +49,11 @@ class Ator:
     @classmethod
     def sistema(cls) -> "Ator":
         return cls("sistema", None, "sistema")
+
+
+# Sessão 11 (módulo 4): estes passos registram a revisão do advogado e só acontecem por `casos_de_uso/revisao.py`.
+# A rota genérica de status recusa (senão o caso "aprovado" ficaria sem revisão e nunca poderia ser enviado).
+PELA_REVISAO = frozenset({"aprovado", "correcao_solicitada", "recusado", "enviado_cliente"})
 
 
 class Casos:
@@ -138,20 +143,33 @@ class Casos:
                 afirmacoes = [dict(r._mapping) for r in c.execute(
                     select(af.c.codigo, af.c.texto, af.c.fonte_id, af.c.artigo, af.c.trecho_citado, af.c.verificacao,
                            af.c.verificada_por, af.c.motivo_pendencia).where(af.c.analise_id == ultima.id).order_by(af.c.codigo))] if ultima else []
+                # sessão 11 (módulo 4): as decisões da revisão, a análise como vale e a mensagem enviada
+                rv, ev = self.banco.t("revisoes"), self.banco.t("envios_cliente")
+                revisoes = [{"decisao": r.decisao, "em": r.em, "editada": r.json_editado is not None}
+                            for r in c.execute(select(rv.c.decisao, rv.c.em, rv.c.json_editado)
+                                               .where(rv.c.caso_id == caso_id).order_by(rv.c.em))]
+                editada = c.execute(select(rv.c.json_editado).where(and_(
+                    rv.c.analise_id == ultima.id, rv.c.decisao == "aprovar", rv.c.json_editado.is_not(None)))
+                    .order_by(rv.c.em.desc()).limit(1)).scalar() if ultima else None
+                envio = c.execute(select(ev.c.enviado_em, ev.c.mensagem_cifrada).where(ev.c.caso_id == caso_id)
+                                  .order_by(ev.c.enviado_em.desc()).limit(1)).first()
         if not permitido:
             raise self._negar(usuario, caso_id, caso is not None)
         analise = None
         if ultima is not None:
             analise = {"versao": ultima.versao, "modelo": ultima.modelo, "schema_valido": bool(ultima.schema_valido),
                        "erro": ultima.erro, "tokens_entrada": ultima.tokens_entrada, "tokens_saida": ultima.tokens_saida,
-                       "resposta": json.loads(ultima.resposta_json) if ultima.resposta_json else None,
-                       "afirmacoes": afirmacoes, "concluida_em": ultima.concluida_em}
+                       "resposta": (json.loads(cofre.abrir_texto(editada)) if editada else
+                                    json.loads(ultima.resposta_json) if ultima.resposta_json else None),
+                       "editada": editada is not None, "afirmacoes": afirmacoes, "concluida_em": ultima.concluida_em}
         proximas = [{"para": x.para, "exige_motivo": x.exige_motivo, "descricao": x.descricao}
-                    for x in self.fluxo.permitidas(caso.status, usuario.papel)]
+                    for x in self.fluxo.permitidas(caso.status, usuario.papel) if x.para not in PELA_REVISAO]
         return {"id": caso.id, "numero": caso.numero_interno, "status": caso.status, "area": caso.area_codigo,
                 "urgencia": caso.urgencia, "motivos_urgencia": json.loads(caso.motivos_urgencia or "[]"),
                 "advogado_id": caso.advogado_id, "criado_em": caso.criado_em, "relato": abrir_relato(relato),
-                "analise": analise, "historico": historico, "proximas": proximas}
+                "analise": analise, "historico": historico, "proximas": proximas, "revisoes": revisoes,
+                "envio": ({"enviado_em": envio.enviado_em, "mensagem": cofre.abrir_texto(envio.mensagem_cifrada)}
+                          if envio is not None and envio.mensagem_cifrada else None)}
 
     # ---------------------------------------------------------------- condições de etapa (fatos do banco)
     def _fatos(self, c, caso_id: str, condicao: str) -> list[str]:
@@ -188,6 +206,9 @@ class Casos:
     # ---------------------------------------------------------------- mudança de status
     def mudar_status(self, ator: Ator, caso_id: str, para: str, motivo: str | None = None,
                      usuario: Usuario | None = None) -> dict:
+        if para in PELA_REVISAO:
+            raise fx.TransicaoProibida("este passo é da revisão do caso: conferir as fontes, aprovar, pedir correção, "
+                                       "recusar ou enviar ao cliente")
         t = self.banco.t("casos")
         if usuario is not None:
             with self.banco.leitura() as c:

@@ -98,7 +98,9 @@ def test_demo_admin_ve_tudo_e_advogado_so_a_area(tmp_path, casos_teste, monkeypa
     cid = consumidor.get("/api/casos").json()["casos"][0]["id"]
     caso = admin.get(f"/api/casos/{cid}").json()
     assert caso["analise"]["resposta"]["caso_id"] == "caso-exemplo-0001" and caso["relato"].startswith("Comprei")
-    assert {p["para"] for p in consumidor.get(f"/api/casos/{cid}").json()["proximas"]} >= {"aprovado", "correcao_solicitada"}
+    visto = consumidor.get(f"/api/casos/{cid}").json()
+    assert visto["status"] == "em_revisao" and visto["analise"]["afirmacoes"]          # a revisão (módulo 4) é dela
+    assert not {"aprovado", "correcao_solicitada"} & {p["para"] for p in visto["proximas"]}   # nunca pela rota genérica
     cli = TestClient(app, headers=APP)       # o cliente fictício entra e cai no cadastro do segundo fator
     r = cli.post("/api/auth/entrar", json={"email": "cliente@demo.invalid", "senha": senhas["cliente@demo.invalid"]})
     assert r.status_code == 200 and r.json()["papel"] == "cliente" and r.json()["cadastrar_segundo_fator"] is True

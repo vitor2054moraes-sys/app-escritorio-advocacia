@@ -476,7 +476,8 @@ function blocoPedirAnalise(c) {
   return caixa;
 }
 
-function blocoAnalise(a) {
+function blocoAnalise(a, caso) {
+  const podeConferir = caso && caso.status === "em_revisao" && EU && EU.papel === "advogado";
   if (!a) return el("p", { classe: "apagado" }, "Ainda não há análise.");
   const r = a.resposta || {};
   const afirm = new Map((a.afirmacoes || []).map((x) => [x.codigo, x]));
@@ -505,7 +506,12 @@ function blocoAnalise(a) {
         el("td", {}, x.texto, x.trecho_citado ? el("blockquote", {}, x.trecho_citado) : null),
         el("td", {}, `${x.fonte_id || "sem fonte"} ${x.artigo || ""}`),
         el("td", {}, el("span", { classe: `selo ${banco.verificacao}` }, banco.verificacao === "verificada" ? "✓ verificada" : "◌ pendente"),
-          banco.motivo_pendencia ? el("div", { classe: "apagado pequeno" }, banco.motivo_pendencia) : null));
+          banco.motivo_pendencia ? el("div", { classe: "apagado pequeno" }, banco.motivo_pendencia) : null,
+          podeConferir && banco.verificacao !== "verificada" ? el("div", { classe: "botoes" },
+            el("button", { type: "button", classe: "fantasma pequeno", title: "Li o artigo na fonte oficial e confere",
+              ao_clicar: () => conferirFonte(caso, x.id, "verificada") }, "✓ Conferi"),
+            el("button", { type: "button", classe: "fantasma pequeno", title: "A fonte diz outra coisa",
+              ao_clicar: () => conferirFonte(caso, x.id, "divergente") }, "✗ Diverge")) : null));
     }))));
   partes.push(el("h2", {}, "Documentos do cliente"), lista(r.documentos_cliente, (d) => `${d.codigo}: ${d.situacao} — ${d.por_que}`));
   partes.push(el("h2", {}, "Perguntas ao cliente"), lista(r.perguntas_ao_cliente, (q) => q));
@@ -514,6 +520,80 @@ function blocoAnalise(a) {
   partes.push(el("h2", {}, "Alertas"), lista(r.alertas, (x) => `[${x.gravidade}] ${x.tipo}: ${x.mensagem}`));
   partes.push(el("h2", {}, "Limitações"), lista(r.limitacoes, (x) => x));
   return partes;
+}
+
+// ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)
+async function conferirFonte(caso, codigo, decisao) {
+  const corpo = { decisao };
+  if (decisao === "verificada") {
+    const url = prompt("Link oficial onde você conferiu o artigo (vazio = o link do catálogo de fontes):", "");
+    if (url === null) return;
+    if (url.trim()) corpo.url = url.trim();
+  } else {
+    const nota = prompt("O que diverge na fonte?");
+    if (nota === null) return;
+    corpo.nota = nota;
+  }
+  try {
+    await api("POST", `/api/casos/${encodeURIComponent(caso.id)}/afirmacoes/${encodeURIComponent(codigo)}/conferencia`, corpo);
+    await telaCaso(caso.id);
+  } catch (e) { document.getElementById("tela").prepend(erro(e)); }
+}
+
+function blocoRevisao(c) {
+  if (!EU || EU.papel !== "advogado") return null;
+  const caminho = `/api/casos/${encodeURIComponent(c.id)}`;
+  const decidir = async (botao, rota, corpo) => {
+    botao.disabled = true;
+    try { await api("POST", `${caminho}/revisao/${rota}`, corpo); await telaCaso(c.id); }
+    catch (e) { botao.disabled = false; document.getElementById("tela").prepend(erro(e)); }
+  };
+  if (c.envio) {
+    return el("div", { classe: "cartao" }, el("h3", {}, "Mensagem enviada ao cliente"),
+      el("p", { classe: "apagado pequeno" }, `em ${data(c.envio.enviado_em)} — está no portal do cliente`),
+      el("div", { classe: "mensagem" }, c.envio.mensagem));
+  }
+  if (c.status === "aprovado") {
+    const caixa = el("div", { classe: "cartao" }, el("p", { classe: "apagado pequeno" }, "Montando o rascunho da mensagem…"));
+    api("GET", `${caminho}/mensagem-rascunho`).then((d) => {
+      const texto = el("textarea", { rows: 14, "aria-label": "Mensagem ao cliente" });
+      texto.value = d.mensagem;
+      const enviar = el("button", { type: "button", ao_clicar: async () => {
+        if (!confirm("Enviar esta mensagem ao cliente? Ela fica no portal dele, e ele recebe um aviso por e-mail.")) return;
+        enviar.disabled = true;
+        try { await api("POST", `${caminho}/enviar`, { texto: texto.value }); await telaCaso(c.id); }
+        catch (e) { enviar.disabled = false; caixa.append(erro(e)); }
+      } }, "Enviar ao cliente");
+      caixa.replaceChildren(el("h3", {}, "Mensagem ao cliente"), el("p", { classe: "aviso-area" }, d.aviso), texto,
+        el("p", {}, enviar));
+    }).catch((e) => caixa.replaceChildren(erro(e)));
+    return caixa;
+  }
+  if (c.status !== "em_revisao" || !c.analise || !c.analise.resposta) return null;
+  const r = c.analise.resposta;
+  const pendentes = (c.analise.afirmacoes || []).filter((x) => x.verificacao !== "verificada").length;
+  const resumo = el("textarea", { rows: 5, "aria-label": "Resumo dos fatos" });
+  resumo.value = r.resumo_dos_fatos || "";
+  const fazer = el("textarea", { rows: 6, "aria-label": "O que fazer" });
+  fazer.value = r.o_que_fazer || "";
+  const aprovar = el("button", { type: "button", disabled: pendentes > 0, ao_clicar: () => decidir(aprovar, "aprovar",
+    { edicoes: { resumo_dos_fatos: resumo.value, o_que_fazer: fazer.value } }) }, "Aprovar a análise");
+  const corrigir = el("button", { type: "button", classe: "fantasma", ao_clicar: () => {
+    const notas = prompt("O que a IA deve corrigir? (as notas vão para a IA: os nomes do caso viram marcadores e CPF, " +
+                         "e-mail ou telefone são removidos)");
+    if (notas) decidir(corrigir, "corrigir", { texto: notas });
+  } }, "Pedir correção à IA");
+  const recusar = el("button", { type: "button", classe: "fantasma", ao_clicar: () => {
+    const motivo = prompt("Por que o escritório não vai atuar neste caso?");
+    if (motivo) decidir(recusar, "recusar", { texto: motivo });
+  } }, "Recusar o caso");
+  return el("div", { classe: "cartao" }, el("h3", {}, "Revisão"),
+    el("p", { classe: pendentes ? "aviso-area" : "apagado pequeno" }, pendentes
+      ? `${pendentes} afirmação(ões) ainda sem fonte conferida: confira cada uma na tabela "Afirmações e fontes" (✓ Conferi / ✗ Diverge). Só dá para aprovar com todas conferidas.`
+      : "Todas as fontes foram conferidas. Edite o texto se precisar e aprove."),
+    el("label", {}, "Resumo dos fatos", resumo), el("label", {}, "O que fazer", fazer),
+    el("p", { classe: "apagado pequeno" }, "O texto editado é o que vale; o original da IA fica guardado."),
+    el("div", { classe: "botoes" }, aprovar, corrigir, recusar));
 }
 
 function blocoProximas(caso) {
@@ -670,7 +750,7 @@ async function telaCaso(id) {
     el("h2", {}, "Documentos"), blocoColeta(c),
     el("h2", {}, "Relato (pseudonimizado)"), el("div", { classe: "cartao" }, c.relato || "—"),
     el("h2", {}, "Mudar status"), blocoProximas(c),
-    el("h2", {}, "Análise"), blocoPedirAnalise(c), blocoAnalise(c.analise),
+    el("h2", {}, "Análise"), blocoPedirAnalise(c), blocoRevisao(c), blocoAnalise(c.analise, c),
     el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
 }
 
@@ -893,6 +973,9 @@ async function telaMeuCaso(id, recado) {
     el("h1", {}, `Caso ${c.numero}`),
     el("p", {}, c.servico ? `${c.servico} · ` : "", c.area_nome || "área a definir pelo escritório", " · ", c.situacao),
     aviso(recado, "ok"),
+    c.resposta ? el("div", { classe: "cartao resposta" }, el("h2", {}, "Resposta do escritório"),
+      el("div", { classe: "mensagem" }, c.resposta.mensagem),
+      el("p", { classe: "apagado pequeno" }, `Enviada por ${c.resposta.advogado} em ${data(c.resposta.enviada_em)}`)) : null,
     el("h2", {}, "Documentos"),
     c.recebe_documentos ? el("p", {}, el("button", { type: "button", ao_clicar: () => abrir(null) },
       "📷 Fotografar ou enviar um documento"), el("span", { classe: "apagado pequeno" }, " — o sistema lê e põe no item certo da lista")) : null,

@@ -16,7 +16,7 @@ def test_copia_tem_banco_conferido_arquivos_e_chaves(servicos):
     (servicos.local.arquivos / "abc123.dpapi").write_bytes(b"cifrado")
     feita = cs.fazer(servicos.local)
     meta = json.loads((feita / "copia.json").read_text(encoding="utf-8"))
-    assert meta["integridade"] == "ok" and meta["arquivos"] == 1 and meta["versao_banco"] == "0009"
+    assert meta["integridade"] == "ok" and meta["arquivos"] == 1 and meta["versao_banco"] == "0010"
     copia = sqlite3.connect(feita / "juridico.db")
     tabelas = {r[0] for r in copia.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     copia.close()

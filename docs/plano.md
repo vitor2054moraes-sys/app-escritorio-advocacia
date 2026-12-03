@@ -117,9 +117,9 @@ segurança do ECC) → demonstração. Ao fim de cada um: README atualizado e bi
    - OCR de PDF escaneado pelo OCR do Windows;
    - status de cada documento.
    - Sem os documentos obrigatórios, o caso não avança (regra no domínio, com teste).
-3. **Análise da IA:** grafo e base local, artigo conferido no MCP "leis", DataJud e o JSON no formato do
+3. **Análise da IA** (versão mínima na sessão 10; ver `docs/modulos/03-analise.md`): grafo e base local, artigo conferido no MCP "leis", DataJud e o JSON no formato do
    `modelo_resposta.json`. Fonte não verificada deixa o caso "Pendente".
-4. **Revisão:**
+4. **Revisão** (feita na sessão 11; ver `docs/modulos/04-revisao.md`):
    - fila por advogado da área;
    - edição do JSON;
    - aprovar, corrigir ou recusar;
