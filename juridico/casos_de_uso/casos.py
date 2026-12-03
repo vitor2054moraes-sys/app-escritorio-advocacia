@@ -19,7 +19,7 @@ from ..dominio import fluxo as fx
 from ..dominio.papeis import pode_ver_caso
 from ..infra import relogio
 from ..infra.auditoria import Auditoria
-from ..infra.banco import Banco, travar_para_numerar
+from ..infra.banco import Banco, serializar_escrita
 from .contas import Usuario
 
 
@@ -73,7 +73,7 @@ class Casos:
         cid = str(uuid.uuid4())
         agora = relogio.iso(relogio.agora())
         ano = str((relogio.agora() - timedelta(hours=3)).year)
-        travar_para_numerar(c, "casos")
+        serializar_escrita(c, "casos")
         ultimo = c.execute(select(t.c.numero_interno).where(t.c.numero_interno.like(f"{ano}-%"))
                            .order_by(t.c.numero_interno.desc()).limit(1)).scalar()
         n = int(ultimo.split("-")[1]) if ultimo else 0

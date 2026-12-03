@@ -37,7 +37,7 @@ from ..dominio import documentos
 from ..dominio.papeis import PAPEIS_USUARIO
 from ..infra import chaves, cofre, relogio, senhas, totp
 from ..infra.auditoria import Auditoria
-from ..infra.banco import Banco
+from ..infra.banco import Banco, serializar_escrita
 from ..infra.mensagens import CaixaLocal, Mensagem
 from ..locais import Local
 from .segundo_fator import BLOQUEIO_TOTP, SegundoFator
@@ -132,7 +132,7 @@ class Contas:
 
     # ---------------------------------------------------------------- limite de tentativas (sem corrida)
     def _tentativa(self, chave: str) -> None:
-        """Conta e grava a tentativa NA MESMA transação (BEGIN IMMEDIATE: uma por vez), ANTES de conferir a senha.
+        """Conta e grava a tentativa NA MESMA transação (uma por vez: BEGIN IMMEDIATE no SQLite, trava no PostgreSQL), ANTES de conferir a senha.
         Passou do limite (por chave ou no geral do grupo dela): MuitasTentativas, sem nem rodar o scrypt."""
         t = self.banco.t("tentativas_login")
         agora = relogio.agora()
@@ -140,6 +140,7 @@ class Contas:
         minuto = relogio.iso(agora - timedelta(minutes=1))
         grupo = next((g for g in GRUPOS_DE_LIMITE if chave.startswith(g)), (chave,))
         with self.banco.transacao() as c:
+            serializar_escrita(c, "tentativas_login")         # PostgreSQL: conta e grava uma de cada vez
             por_chave = c.execute(select(func.count()).select_from(t).where(
                 and_(t.c.chave_hmac == chave, t.c.em >= janela))).scalar()
             geral = c.execute(select(func.count()).select_from(t).where(
@@ -248,6 +249,8 @@ class Contas:
         agora = relogio.iso(relogio.agora())
         with self.banco.transacao() as c:
             pedidas = self._areas_validas(c, papel, areas or [])
+            if so_sem_admin:
+                serializar_escrita(c, "usuarios")             # PostgreSQL: só um primeiro acesso confere por vez
             if so_sem_admin and c.execute(select(u.c.id).where(and_(u.c.papel == "admin", u.c.ativo == 1))).first():
                 raise NaoAutorizado("código do primeiro acesso inválido")
             if c.execute(select(u.c.id).where(u.c.email == email)).first():

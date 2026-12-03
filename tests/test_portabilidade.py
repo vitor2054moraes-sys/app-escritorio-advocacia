@@ -19,7 +19,7 @@ from juridico import locais
 from juridico.api.app import montar_servicos
 from juridico.dominio import identificacao as idf
 from juridico.infra import cofre, copia_seguranca, ocr, ocr_tesseract
-from juridico.infra.banco import Banco, travar_para_numerar
+from juridico.infra.banco import Banco, serializar_escrita
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TEM_CRYPTOGRAPHY = importlib.util.find_spec("cryptography") is not None
@@ -173,9 +173,9 @@ def test_banco_url_troca_o_banco_e_desliga_a_copia_local(monkeypatch, tmp_path):
 def test_trava_de_numeracao_so_aceita_nome_de_tabela():
     b = Banco("sqlite:///:memory:")
     with b.engine.connect() as c:
-        travar_para_numerar(c, "auditoria")                                     # no SQLite não faz nada
+        serializar_escrita(c, "auditoria")                                     # no SQLite não faz nada
         with pytest.raises(ValueError):
-            travar_para_numerar(c, "auditoria; DROP TABLE casos")
+            serializar_escrita(c, "auditoria; DROP TABLE casos")
     b.fechar()
 
 

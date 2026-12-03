@@ -108,11 +108,12 @@ class Banco:
         self.engine.dispose()
 
 
-def travar_para_numerar(conn: Connection, tabela: str) -> None:
-    """Antes de ler o "último número" para gerar o próximo (auditoria, número do caso).
+def serializar_escrita(conn: Connection, tabela: str) -> None:
+    """Antes de todo "confere e depois grava" que não pode correr em paralelo: o "último número" para gerar o próximo
+    (auditoria, número do caso), o limite de tentativas de login e o "ainda não há administrador" do primeiro acesso.
     SQLite: nada a fazer — toda escrita já é `BEGIN IMMEDIATE`, uma de cada vez. PostgreSQL (sessão 10): as transações
-    rodam em paralelo; `SHARE ROW EXCLUSIVE` conflita consigo mesmo, então quem numera espera a vez, e a leitura comum
-    continua livre."""
+    rodam em paralelo; `SHARE ROW EXCLUSIVE` conflita consigo mesmo, então quem confere espera a vez, e a leitura comum
+    continua livre. Foi a suíte rodando no PostgreSQL que achou as duas corridas do login e do primeiro acesso."""
     if not re.fullmatch(r"[a-z_]+", tabela):          # o nome vai no SQL: só os nossos, nunca algo vindo de fora
         raise ValueError("nome de tabela inválido")
     if conn.dialect.name == "postgresql":
@@ -128,4 +129,4 @@ def apos_commit(conn: Connection, f) -> None:
         lista.append(f)
 
 
-__all__ = ["Banco", "Connection", "apos_commit", "instrucoes", "travar_para_numerar"]
+__all__ = ["Banco", "Connection", "apos_commit", "instrucoes", "serializar_escrita"]

@@ -1,9 +1,11 @@
 """Achados da revisão do módulo 0 (revisores de código e de segurança do ECC): cada um com o teste que o pega."""
 import json
+import os
 import re
 import sqlite3
 import threading
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -220,10 +222,17 @@ def test_erro_do_banco_nao_leva_os_valores_para_o_log(servicos):
     assert servicos.banco.engine.hide_parameters is True
 
 
-def test_sem_localappdata_o_app_recusa_em_vez_de_usar_o_onedrive(monkeypatch):
+def test_sem_localappdata_o_app_recusa_em_vez_de_usar_o_onedrive(monkeypatch, tmp_path):
     monkeypatch.delenv("LOCALAPPDATA", raising=False)
-    with pytest.raises(RuntimeError, match="LOCALAPPDATA"):
-        locais.padrao()
+    monkeypatch.delenv("JURIDICO_PASTA_DADOS", raising=False)
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    if os.name == "nt":
+        with pytest.raises(RuntimeError, match="LOCALAPPDATA"):
+            locais.padrao()
+    else:                                                    # sessão 10: no Linux, a pasta de dados do usuário
+        assert locais.padrao().raiz == Path.home() / ".local" / "share" / "AppAdvocacia"
+    monkeypatch.setenv("JURIDICO_PASTA_DADOS", str(tmp_path / "volume"))   # contêiner/servidor: o volume próprio
+    assert locais.padrao().raiz == tmp_path / "volume"
 
 
 # ------------------------------------------------------------------ API: erro 500 com os cabeçalhos

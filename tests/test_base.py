@@ -38,8 +38,9 @@ def test_migrar_duas_vezes_nao_muda_nada(servicos):
 
 
 def test_chaves_estrangeiras_ligadas_e_instrucoes(servicos):
-    with servicos.banco.leitura() as c:
-        assert c.execute(text("PRAGMA foreign_keys")).scalar() == 1
+    if servicos.banco.engine.dialect.name == "sqlite":       # no PostgreSQL a chave estrangeira está sempre ligada
+        with servicos.banco.leitura() as c:
+            assert c.execute(text("PRAGMA foreign_keys")).scalar() == 1
     assert instrucoes("-- comentário; com ponto e vírgula\nCREATE TABLE a (x TEXT); INSERT INTO a VALUES ('1');\n") == \
         ["CREATE TABLE a (x TEXT)", "INSERT INTO a VALUES ('1')"]
 

@@ -11,7 +11,7 @@ quem mexe no arquivo do banco sem ser ele (outra conta, um backup restaurado, um
 
 Sem dado pessoal: o detalhe que tiver algo com cara de CPF, CNPJ ou e-mail é RECUSADO (defesa em profundidade).
 Numeração sem buraco nem repetição: no SQLite toda transação de escrita é `BEGIN IMMEDIATE` (uma de cada vez); no
-PostgreSQL, `travar_para_numerar` tranca a tabela contra OUTRA numeração até o commit (sessão 10).
+PostgreSQL, `serializar_escrita` tranca a tabela contra OUTRA numeração até o commit (sessão 10).
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from pathlib import Path
 from sqlalchemy import func, insert, select
 
 from . import cofre, relogio
-from .banco import Banco, Connection, apos_commit, travar_para_numerar
+from .banco import Banco, Connection, apos_commit, serializar_escrita
 
 ZERO = "0" * 64
 ATORES = ("ia", "usuario", "cliente", "sistema")
@@ -89,7 +89,7 @@ class Auditoria:
         if any(p.search(detalhe_json) for p in _PESSOAL):
             raise DadoPessoalNaAuditoria("o detalhe da auditoria não pode ter CPF, CNPJ ou e-mail")
         t = self.banco.t("auditoria")
-        travar_para_numerar(conn, "auditoria")
+        serializar_escrita(conn, "auditoria")
         ultimo = conn.execute(select(t.c.seq, t.c.hash).order_by(t.c.seq.desc()).limit(1)).first()
         seq = ultimo.seq + 1 if ultimo else 1
         anterior = ultimo.hash if ultimo else ZERO
