@@ -27,6 +27,7 @@ from sqlalchemy import insert, update
 
 from . import config, locais
 from .api.app import Servicos, montar_servicos
+from .infra.ia import IaGravada
 from .casos_de_uso.casos import Ator
 from .dominio import triagem as tr
 from .casos_de_uso.contas import Usuario
@@ -35,6 +36,7 @@ from .infra import cofre, relogio, senhas, totp
 
 CASOS = config.RAIZ / "casos_ficticios"
 PORTA_DEMO = 8791
+AREA_PRONTA_PARA_IA = "consumidor"     # sessão 10: o caso desta área espera o advogado pedir a análise da IA
 NOMES = {
     "consumidor": "Dra. Ana Exemplo", "civel": "Dr. Bruno Exemplo", "familia_sucessoes": "Dra. Carla Exemplo",
     "trabalhista": "Dr. Diego Exemplo", "previdenciario": "Dra. Elisa Exemplo", "tributario": "Dr. Fábio Exemplo",
@@ -99,7 +101,7 @@ def carregar(local: locais.Local | None = None) -> dict:
         raise RuntimeError(f"a demonstração só monta numa pasta '-demo' (recebeu {local.raiz})")
     if local.raiz.exists():
         shutil.rmtree(local.raiz)
-    s = montar_servicos(local)
+    s = montar_servicos(local, modelo_ia=IaGravada())   # demonstração: a análise usa as respostas gravadas
     acessos = []
     segredo = totp.novo_segredo()
     admin_id, senha_admin = _usuario(s, "Administrador (você)", "admin@demo.invalid", "admin")
@@ -166,7 +168,19 @@ def carregar(local: locais.Local | None = None) -> dict:
                 c.execute(insert(t_doc).values(id=str(uuid.uuid4()), caso_id=cid, codigo=cod, obrigatorio=int(obrig),
                                                origem="area", status=status, motivo=motivo, atualizado_em=agora))
         etapa = "aguardando_documentos"
-        if resposta is not None:
+        if resposta is not None and area == AREA_PRONTA_PARA_IA:
+            # sessão 10 (módulo 3): este fica PRONTO para o advogado pedir a análise na tela (resposta gravada, sem custo)
+            s.casos.mudar_status(Ator.sistema(), cid, "documentos_completos")
+            adv = advogados[area]
+            t_caso = s.banco.t("casos")
+            with s.banco.transacao() as c:
+                c.execute(update(t_caso).where(t_caso.c.id == cid).values(
+                    advogado_id=adv.id, pseudonimizacao_conferida_em=agora, pseudonimizacao_conferida_por=adv.id))
+                c.execute(insert(s.banco.t("consentimentos")).values(
+                    id=str(uuid.uuid4()), cliente_id=cli, finalidade="analise_por_ia", versao_termo="demonstracao",
+                    aceito_em=agora))
+            etapa = "documentos_completos"
+        elif resposta is not None:
             s.casos.mudar_status(Ator.sistema(), cid, "documentos_completos")
             s.casos.mudar_status(Ator.sistema(), cid, "em_analise")
             valido = _validar(resposta)
@@ -195,7 +209,7 @@ def carregar(local: locais.Local | None = None) -> dict:
                 etapa = "em_revisao"
             with s.banco.transacao() as c:
                 c.execute(update(s.banco.t("casos")).where(s.banco.t("casos").c.id == cid).values(advogado_id=adv.id))
-        resumo.append({"area": area, "status": etapa, "analise": resposta is not None})
+        resumo.append({"area": area, "status": etapa, "analise": resposta is not None and etapa != "documentos_completos"})
     linhas = ["Demonstração do App de Advocacia — dados FICTÍCIOS", f"Abra: http://{config.HOST}:{PORTA_DEMO}", "",
               "Segundo fator das contas da EQUIPE (só na demonstração todas usam a mesma chave):",
               f"  chave do aplicativo: {segredo}",

@@ -1,0 +1,181 @@
+"""Módulo 3 (versão mínima, sessão 10): o rascunho de análise da IA para o advogado.
+
+Fluxo (as regras são as de `docs/regras_do_agente.md` e o fluxo é o do `db/schema.sql`):
+1. Só advogado da área ou administrador pede, e só se:
+   - a equipe já conferiu o relato pseudonimizado ("Conferi o relato");
+   - o cliente consentiu com a análise por IA (LGPD: finalidade separada e opcional);
+   - o caso está com documentos completos (ou pendente / correção pedida / análise anterior que falhou).
+2. O caso vai para "Em análise" e a análise é REGISTRADA antes da chamada: uma falha fica gravada e dá para tentar de novo.
+3. A IA recebe só o que pode:
+   - o relato PSEUDONIMIZADO;
+   - a área e a urgência;
+   - a lista de documentos (tipo e situação).
+
+   O texto lido pelo OCR NÃO vai, porque não passa pela pseudonimização (regra 12).
+4. A resposta passa pelo validador do formato (`docs/modelo_resposta.json`) e pelo VERIFICADOR de fontes, que é código
+   (`dominio/verificacao.py`): o que a IA escreveu em "verificacao" não vale.
+5. Status:
+   - formato válido e toda afirmação verificada (ou pedido recusado pela IA, regra 15) → "Análise concluída" → "Em
+     revisão";
+   - senão → "Pendente", e o advogado assume a conferência das fontes na revisão.
+
+   Nada vai ao cliente sem revisão aprovada (regra 2, já garantida pelo fluxo).
+6. Auditoria: quem pediu, a versão, o modelo, o formato, quantas pendentes e os tokens. Nunca o conteúdo.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import uuid
+from pathlib import Path
+
+from sqlalchemy import func, insert, select, update
+
+from .. import config
+from ..infra import ia as ia_infra
+from ..infra import relogio
+from ..infra.auditoria import Auditoria
+from ..infra.banco import Banco
+from ..dominio import verificacao
+from .casos import Ator, CasoNaoEncontrado, Casos, abrir_relato
+from .contas import ErroConta, Proibido, Usuario
+
+PODEM_PEDIR = ("advogado", "admin")
+STATUS_PEDE = ("documentos_completos", "pendente", "correcao_solicitada", "em_analise")
+DOCS = config.RAIZ / "docs"
+AGENTES = config.RAIZ / ".claude" / "agents"
+
+
+class IaDesligada(ErroConta):
+    status_http = 409
+
+
+def _ler(p: Path) -> str:
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
+
+def _sem_cabecalho(texto: str) -> str:
+    """Tira o cabeçalho YAML (---) dos arquivos de agente."""
+    if texto.startswith("---"):
+        fim = texto.find("\n---", 3)
+        if fim != -1:
+            return texto[fim + 4:].lstrip()
+    return texto
+
+
+class Analise:
+    def __init__(self, banco: Banco, auditoria: Auditoria, casos: Casos, privacidade, modelo: ia_infra.ModeloIA | None):
+        self.banco, self.auditoria, self.casos, self.privacidade = banco, auditoria, casos, privacidade
+        self.modelo = modelo
+        self.schema = json.loads(_ler(DOCS / "modelo_resposta.json"))
+        self.fontes = {f["id"]: f for f in json.loads(_ler(DOCS / "fontes.json"))["fontes"]}
+
+    def situacao(self) -> dict:
+        return ia_infra.situacao(self.modelo)
+
+    # ---------------------------------------------------------------- o pedido para a IA
+    def sistema(self, area: str) -> str:
+        """A parte FIXA por área (vai com cache): as 18 regras, o método comum, o agente da área e as fontes dela."""
+        fontes_area = [{"id": f["id"], "nome": f["nome"], "dispositivos": f.get("dispositivos", [])}
+                       for f in self.fontes.values() if "*" in f.get("areas", []) or area in f.get("areas", [])]
+        return "\n\n".join([
+            "Você escreve o RASCUNHO de análise jurídica para o advogado de um escritório brasileiro. Siga as regras "
+            "abaixo, o método comum e o arquivo da área. Responda só no formato pedido (JSON).",
+            "# Regras do agente jurídico\n" + _ler(DOCS / "regras_do_agente.md"),
+            "# Método comum\n" + _ler(DOCS / "agentes" / "comum.md"),
+            f"# Área: {area}\n" + _sem_cabecalho(_ler(AGENTES / f"advogado-{area}.md")),
+            "# Catálogo de fontes desta área (use só estes fonte_id; o resto vai para o_que_pesquisar)\n"
+            + json.dumps(fontes_area, ensure_ascii=False, sort_keys=True),
+        ])
+
+    def _entrada(self, c, caso) -> str:
+        rel, d = self.banco.t("relatos"), self.banco.t("documentos_exigidos")
+        relato = c.execute(select(rel.c.texto_pseudonimizado).where(rel.c.caso_id == caso.id)
+                           .order_by(rel.c.criado_em.desc()).limit(1)).scalar()
+        docs = [{"codigo": r.codigo, "obrigatorio": bool(r.obrigatorio), "situacao": r.status}
+                for r in c.execute(select(d.c.codigo, d.c.obrigatorio, d.c.status).where(d.c.caso_id == caso.id)
+                                   .order_by(d.c.codigo))]
+        return json.dumps({
+            "caso_id": caso.id, "area": caso.area_codigo,
+            "urgencia": {"nivel": caso.urgencia, "motivos": json.loads(caso.motivos_urgencia or "[]")},
+            "relato_pseudonimizado": abrir_relato(relato) or "",
+            "documentos": docs,
+            "versao_modelo_resposta": self.schema.get("$id") or self.schema.get("title"),
+        }, ensure_ascii=False)
+
+    # ---------------------------------------------------------------- pedir a análise
+    def analisar(self, usuario: Usuario, caso_id: str) -> dict:
+        if usuario.papel not in PODEM_PEDIR:
+            raise Proibido("só advogado da área ou administrador pede a análise da IA")
+        if self.modelo is None:
+            raise IaDesligada(self.situacao()["explicacao"])
+        t, an = self.banco.t("casos"), self.banco.t("analises")
+        with self.banco.transacao() as c:
+            caso = c.execute(select(t).where(t.c.id == caso_id)).first()
+            if not Casos._permitido(usuario, caso):
+                raise CasoNaoEncontrado("caso não encontrado")
+            if caso.status not in STATUS_PEDE:
+                raise ErroConta("a análise da IA vem depois dos documentos completos")
+            if caso.status == "em_analise":
+                ultima = c.execute(select(an).where(an.c.caso_id == caso_id).order_by(an.c.versao.desc()).limit(1)).first()
+                if ultima is not None and ultima.concluida_em is None:
+                    raise ErroConta("já há uma análise em andamento neste caso")
+            if not caso.pseudonimizacao_conferida_em:
+                raise ErroConta("antes da IA, um advogado confere o relato pseudonimizado (botão 'Conferi o relato')")
+            if not self.privacidade.consentimento_ativo(caso.cliente_id, "analise_por_ia"):
+                raise ErroConta("o cliente não autorizou a análise por IA: a análise fica com o advogado")
+            if caso.status != "em_analise":
+                self.casos.transicionar(c, Ator.sistema(), caso, "em_analise")
+            versao = (c.execute(select(func.max(an.c.versao)).where(an.c.caso_id == caso_id)).scalar() or 0) + 1
+            aid, agora = str(uuid.uuid4()), relogio.iso(relogio.agora())
+            c.execute(insert(an).values(id=aid, caso_id=caso_id, versao=versao, modelo=self.modelo.nome,
+                                        modelo_resposta=str(self.schema.get("$id") or "?"), iniciada_em=agora))
+            entrada = self._entrada(c, caso)
+            area = caso.area_codigo
+            self.auditoria.registrar(c, ator_tipo="usuario", ator_id=usuario.id, acao="analise.pedida", caso_id=caso_id,
+                                     detalhe={"versao": versao, "modo": self.modelo.nome})
+        try:
+            resposta = self.modelo.analisar(self.sistema(area), entrada, self.schema, area)
+        except (ia_infra.IaFalhou, ia_infra.IaIndisponivel) as e:
+            self._falhou(caso_id, aid, versao, str(e))
+            raise ErroConta(f"a análise não saiu: {e}. O caso continua em análise; dá para tentar de novo.") from e
+        self._gravar(caso_id, aid, versao, resposta)
+        return self.casos.ver(usuario, caso_id)
+
+    def _falhou(self, caso_id: str, aid: str, versao: int, erro: str) -> None:
+        an = self.banco.t("analises")
+        with self.banco.transacao() as c:
+            c.execute(update(an).where(an.c.id == aid).values(erro=erro[:300], concluida_em=relogio.iso(relogio.agora())))
+            self.auditoria.registrar(c, ator_tipo="ia", ator_id=None, acao="analise.falhou", caso_id=caso_id,
+                                     detalhe={"versao": versao})
+
+    def _gravar(self, caso_id: str, aid: str, versao: int, r: ia_infra.RespostaIA) -> None:
+        sys.path.insert(0, str(config.RAIZ / "tools"))
+        from validar_rascunhos import validar                   # o mesmo validador dos rascunhos (biblioteca padrão)
+        valido = not validar(r.dados, self.schema, self.schema)
+        afirm = verificacao.verificar(r.dados, self.fontes)
+        pend = verificacao.pendentes(afirm)
+        recusa = bool(r.dados.get("recusa"))
+        an, af, t = self.banco.t("analises"), self.banco.t("afirmacoes"), self.banco.t("casos")
+        with self.banco.transacao() as c:
+            c.execute(update(an).where(an.c.id == aid).values(
+                modelo=r.modelo[:80], resposta_json=json.dumps(r.dados, ensure_ascii=False), schema_valido=int(valido),
+                afirmacoes_pendentes=pend, tokens_entrada=r.tokens_entrada, tokens_saida=r.tokens_saida,
+                concluida_em=relogio.iso(relogio.agora())))
+            vistos: set[str] = set()
+            for a in afirm:
+                codigo = a.codigo if a.codigo not in vistos else f"{a.codigo}-{len(vistos) + 1}"
+                vistos.add(codigo)
+                c.execute(insert(af).values(id=str(uuid.uuid4()), analise_id=aid, codigo=codigo[:40], texto=a.texto,
+                                            fonte_id=a.fonte_id, artigo=a.artigo, trecho_citado=a.trecho_citado,
+                                            verificacao=a.verificacao, motivo_pendencia=a.motivo))
+            self.auditoria.registrar(c, ator_tipo="ia", ator_id=None, acao="analise.gerada", caso_id=caso_id, detalhe={
+                "versao": versao, "modo": self.modelo.nome, "formato_valido": valido, "afirmacoes": len(afirm),
+                "pendentes": pend, "recusa": recusa, "tokens_entrada": r.tokens_entrada, "tokens_saida": r.tokens_saida})
+            caso = c.execute(select(t).where(t.c.id == caso_id)).first()
+            if valido and (pend == 0 or recusa):
+                self.casos.transicionar(c, Ator.sistema(), caso, "analise_concluida")
+                caso = c.execute(select(t).where(t.c.id == caso_id)).first()
+                self.casos.transicionar(c, Ator.sistema(), caso, "em_revisao")
+            else:
+                self.casos.transicionar(c, Ator.sistema(), caso, "pendente")

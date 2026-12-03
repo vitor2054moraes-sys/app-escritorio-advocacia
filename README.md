@@ -1,98 +1,97 @@
 # App de Advocacia
 
 **Software para escritórios de advocacia no Brasil: portal do cliente, triagem por área do direito, coleta de
-documentos por foto com OCR local e trilha de auditoria. Feito para o sigilo profissional e a LGPD.**
+documentos por foto com OCR, rascunho de análise por IA com verificação de fontes e trilha de auditoria. Feito para o
+sigilo profissional e a LGPD.**
 
+[![CI](https://github.com/vitor2054moraes-sys/app-escritorio-advocacia/actions/workflows/ci.yml/badge.svg)](https://github.com/vitor2054moraes-sys/app-escritorio-advocacia/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.162-009688?logo=fastapi&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.1%20%2B%20Alembic-D71F00)
-![Cobertura](https://img.shields.io/badge/cobertura-%E2%89%A580%25%20no%20CI-2E7D32)
+![PostgreSQL e SQLite](https://img.shields.io/badge/banco-PostgreSQL%20%7C%20SQLite-336791?logo=postgresql&logoColor=white)
+![Cobertura](https://img.shields.io/badge/cobertura-92%25-2E7D32)
 
-> **English summary.** Software for Brazilian law firms. Clients open a case through a portal, pick a service and
-> describe the problem. The system classifies the area of law, detects urgency and pseudonymizes personal data. It then
-> asks for the right documents, which the client can photograph with the phone camera. The documents are read by the
-> OCR built into Windows, so no file leaves the machine. The system identifies each document type and matches the
-> CPF/CNPJ against the client's record through an HMAC. The legal team reviews everything before the case moves on.
->
-> Security and privacy come first. There is mandatory TOTP 2FA, and every route declares its policy and is denied by
-> default. Personal fields and files are encrypted with Windows DPAPI. The audit log is HMAC-chained, and LGPD (Brazil's
-> GDPR) data-subject rights are built in. Stack: Python 3.12, FastAPI, SQLAlchemy 2 Core and Alembic with frozen SQL
-> migrations, SQLite (portable to PostgreSQL) and a dependency-free JavaScript front end that renders only through
-> `textContent`.
+🇺🇸 [Read in English](README.en.md)
+
+![Demonstração: o cliente escolhe o serviço, conta o caso e manda a foto do RG, que é lida e identificada; o advogado pede a análise da IA e vê cada afirmação com a fonte e o motivo de estar pendente](docs/imagens/demonstracao.gif)
+
+*Demonstração com dados fictícios (38 s): o portal do cliente, a foto do documento lida pelo OCR e o rascunho da IA
+com cada afirmação ligada à fonte e marcada como pendente até ser conferida.*
 
 ---
 
-| Portal do cliente: escolhe o assunto | A foto do RG é lida e identificada |
-|---|---|
-| ![Portal do cliente](docs/imagens/portal-servicos.png) | ![Documento identificado](docs/imagens/cliente-documento-identificado.png) |
-| **Equipe: casos por urgência** | **Equipe: texto lido pelo OCR e conferência** |
-| ![Casos](docs/imagens/equipe-casos.png) | ![Conferência](docs/imagens/equipe-conferencia.png) |
-
-*Capturas da demonstração, com pessoas, casos e documentos fictícios.*
+## Em uma frase
+O cliente conta o caso pelo portal e fotografa os documentos. O sistema classifica a área do direito, detecta a
+urgência, lê e identifica cada documento e entrega ao advogado um rascunho de análise. Nesse rascunho, **nenhuma
+afirmação jurídica vale sem fonte conferida**, e **nada chega ao cliente sem a aprovação do advogado**.
 
 ## Estado
 
 | Módulo | Estado | O que entrega |
 |---|---|---|
-| 0. Base | pronto | Fluxo do caso, papéis e sigilo, contas, auditoria, API protegida |
+| 0. Base | pronto | Fluxo do caso que não pula etapa, papéis e sigilo, contas, auditoria encadeada, API protegida |
 | 1. Triagem | pronto | Relato do cliente, área do direito, urgência, pseudonimização |
 | 2. Coleta | pronto | Serviços por área, foto do documento, OCR, identificação, conferência da equipe |
-| 3 a 7 | planejado | Análise com IA e fontes verificadas, revisão do advogado, prazos e cálculos, execução, monitoramento |
+| 3. Análise da IA | **versão mínima** | Rascunho pelo Claude com saída estruturada, verificador de fontes em código, demonstração sem custo |
+| 4 a 7 | planejado | Revisão e edição pelo advogado, prazos e cálculos, execução, monitoramento |
 
-O plano completo, com a arquitetura alvo e as decisões, está em [docs/plano.md](docs/plano.md). O que foi feito em cada
-módulo está em [docs/modulos/](docs/modulos/).
-
-**Desenho da IA (módulo 3, em rascunho):**
-- A IA trabalha para o advogado, nunca fala com o cliente, e lê só texto pseudonimizado.
-- Toda afirmação jurídica leva fonte e artigo, conferidos por ferramenta (MCP de legislação e DataJud), nunca de
-  memória. Fonte não conferida deixa o caso "Pendente".
-- A resposta segue um JSON validado em código, e nada chega ao cliente sem a aprovação do advogado.
-- São 18 regras em [docs/regras_do_agente.md](docs/regras_do_agente.md) e um agente por área em
-  [.claude/agents/](.claude/agents/).
+O plano completo está em [docs/plano.md](docs/plano.md), cada módulo em [docs/modulos/](docs/modulos/), e **cada
+decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
 
 ## Destaques técnicos
 
-### Domínio
-- **Máquina de estados do caso:** nenhuma mudança pula etapa, e o banco também recusa (tabela `transicoes_status`).
-  Cada etapa tem a sua condição: documentos para a análise, fontes verificadas para aprovar e revisão aprovada para
-  enviar.
-- **Triagem:** a área do direito sai de palavras-chave por área ([docs/areas.json](docs/areas.json)), com a confiança.
-  A urgência é detectada (prisão, liminar, violência doméstica, prazo perto); na dúvida, o caso é marcado como urgente.
-- **Pseudonimização:** CPF, CNPJ, e-mail, telefone, processo, placa, CEP e os nomes citados viram marcadores antes de
-  qualquer análise. O mapa de volta fica cifrado.
-- **Identificação de documentos:** 35 tipos (RG, CNH, comprovante de residência, holerite, contrato…), por sinais com
-  peso. O CPF/CNPJ lido é conferido com o cadastro por comparação de HMAC, sem nunca guardar o número em claro.
+### IA com rédea curta (módulo 3)
+- **O que entra na IA:**
+  - o advogado da área pede, e só com o relato conferido pela equipe e o consentimento do cliente para a análise por
+    IA (LGPD: finalidade separada e opcional);
+  - a IA recebe só o texto **pseudonimizado** (`[PESSOA_1]`, `[CPF_1]`…), a área, a urgência e a lista de documentos;
+  - o texto lido das fotos não vai.
+- **Como ela responde:**
+  - **saída estruturada** (JSON Schema da resposta) pelo SDK oficial do Claude;
+  - cache de prompt na parte fixa (as 18 regras, o agente da área, o catálogo de fontes).
+- **Verificador de fontes em código:**
+  - o que a IA escreve como "verificada" não vale;
+  - sem fonte do catálogo, sem artigo ou sem conferência por ferramenta, a afirmação fica pendente, com o motivo;
+  - o caso vai para "Pendente", e o advogado confere.
+- **Falha, testes e demonstração:**
+  - a análise é registrada antes da chamada, então uma falha fica gravada e dá para tentar de novo;
+  - recusa, corte por tamanho e JSON quebrado são tratados;
+  - os testes usam uma IA falsa;
+  - a demonstração usa respostas gravadas, sem custo, e a chamada real liga com a chave da API.
+- As 18 regras do agente estão em [docs/regras_do_agente.md](docs/regras_do_agente.md), e há um agente por área em
+  [.claude/agents/](.claude/agents/).
 
-### OCR sem nuvem e sem instalar nada
-- A leitura usa `Windows.Media.Ocr` e `Windows.Data.Pdf`, chamados por um script PowerShell 5.1. A imagem passa em
-  base64 pela entrada padrão, sem cópia em claro no disco.
-- O caminho do PowerShell é resolvido pela API do sistema (`GetSystemDirectoryW`), e não pelo `PATH`. Os parâmetros
-  passam por validação.
+### Roda no Windows, no Linux e na nuvem
+| Peça | No Windows (padrão) | Fora do Windows |
+|---|---|---|
+| Cofre | DPAPI do sistema | AES-256-GCM com chave mestra do gerenciador de segredos/KMS |
+| OCR | `Windows.Media.Ocr` (sem instalar nada) | Tesseract + pdftoppm |
+| Banco | SQLite local | PostgreSQL (`JURIDICO_BANCO_URL`) |
+
+- **Interfaces trocáveis:** as três peças são escolhidas por variável de ambiente.
+- **A mesma suíte em três ambientes:** a integração contínua roda Windows, Linux (AES-GCM e Tesseract de verdade) e
+  PostgreSQL 17 (um schema por teste).
+- **O que o PostgreSQL achou:** duas corridas reais que o SQLite escondia, já corrigidas:
+  - 12 tentativas de login simultâneas passavam do limite de 5;
+  - 4 primeiros acessos simultâneos criavam 4 administradores.
 
 ### Segurança e privacidade
-- **Política declarada em cada rota** (`exige(...)`), negada por padrão. O app nem sobe se alguma rota ficar sem
-  política.
-- **Segundo fator obrigatório para todos:** TOTP com QR code e 10 códigos de recuperação, com aviso por e-mail em cada
-  mudança.
-- **Senhas:** scrypt, 12 a 128 caracteres; recusa as 5000 senhas mais vazadas e senhas com o nome ou o e-mail.
-- **Sessões e pedidos:**
-  - cookie `HttpOnly`, mais uma chave de pedido por sessão num cabeçalho (o cookie sozinho não basta);
-  - recusa pedidos vindos de outro site;
-  - CSP estrita, `TrustedHost` e `Permissions-Policy` liberando a câmera só para o próprio site.
-- **Cofre:** nome, documento, e-mail, telefone, relato e arquivos são cifrados com o DPAPI do Windows. Os arquivos ficam
-  com nome opaco, fora de pastas sincronizadas.
-- **Auditoria:** append-only e encadeada por HMAC, então alteração ou apagamento aparece. Ela não aceita CPF, CNPJ nem
-  e-mail.
-- **LGPD:**
-  - ver e exportar os próprios dados;
-  - consentimento por finalidade, com o de IA separado e opcional;
-  - pedidos com prazo de 15 dias;
-  - na exclusão, a conta é anonimizada.
-
-  Detalhes em [docs/lgpd.md](docs/lgpd.md).
-- **Cópia de segurança:** automática ao subir o site e a cada 24 h, mantendo as 14 mais novas.
-- **Verificação:** gitleaks, Semgrep e Trivy; a lista de ataques comuns conferidos está em
-  [docs/verificacao_ataques_comuns.md](docs/verificacao_ataques_comuns.md).
+- **Acesso:**
+  - política declarada em cada rota, negada por padrão, e o app não sobe se faltar alguma;
+  - advogado só vê a própria área.
+- **Contas:**
+  - segundo fator obrigatório (TOTP com QR code e códigos de recuperação);
+  - senhas com scrypt nos parâmetros da OWASP, recusando as 5000 mais vazadas;
+  - sessão com dois segredos: cookie `HttpOnly` mais uma chave de pedido no cabeçalho, porque o cookie de
+    `127.0.0.1` vale para qualquer porta.
+- **Proteções da API:** CSP estrita, `TrustedHost`, anti-CSRF e câmera liberada só para o próprio site.
+- **Dados pessoais cifrados:** nome, documento, e-mail, telefone, relato e arquivos, com nome opaco e fora de pastas
+  sincronizadas.
+- **Auditoria:** append-only e encadeada por HMAC, com uma âncora fora do banco que pega até o apagamento do fim da
+  cadeia. Ela não aceita CPF, CNPJ nem e-mail.
+- **LGPD:** ver e exportar os próprios dados, consentimento por finalidade, pedidos com prazo e anonimização.
+- **Verificação:**
+  - gitleaks, Semgrep e Trivy;
+  - os ataques comuns conferidos estão em [docs/verificacao_ataques_comuns.md](docs/verificacao_ataques_comuns.md).
 
 ### Engenharia
 - **Camadas:**
@@ -102,17 +101,26 @@ módulo está em [docs/modulos/](docs/modulos/).
   | `api/` | HTTP fino |
   | `casos_de_uso/` | casos de uso |
   | `dominio/` | regras puras |
-  | `infra/` | banco, cofre, OCR, auditoria, e-mail, cópias |
+  | `infra/` | banco, cofre, OCR, IA, auditoria |
 
-- **Banco:** SQLAlchemy 2 Core com o esquema refletido; migrações Alembic com SQL congelado. O
-  [db/schema.sql](db/schema.sql) é portável para PostgreSQL.
-- **Testes:** pytest com cobertura mínima de 80% no CI local (`tools/ci.py`). Entre eles, testes de ataques comuns, de
-  isolamento entre clientes e o OCR real em PNG e PDF.
-- **Frontend:** JavaScript sem framework e sem dependências, que só escreve na tela por `textContent` (sem `innerHTML`).
+- **Banco:** SQLAlchemy 2 Core com o esquema refletido e migrações Alembic com SQL congelado. Um teste confere que as
+  migrações dão o mesmo banco que o [db/schema.sql](db/schema.sql).
+- **Fluxo do caso:** é uma tabela de transições que o próprio banco impõe; nenhuma mudança pula etapa.
+- **Tela:** JavaScript sem framework e sem dependências, só `textContent` (sem `innerHTML`).
+- **Testes:** 209, com cobertura mínima de 80% exigida na integração (hoje 92%). Entre eles, ataques comuns,
+  isolamento entre clientes, OCR real e escritas concorrentes.
+
+## Telas
+
+| Portal do cliente: escolhe o assunto | A foto do RG é lida e identificada |
+|---|---|
+| ![Portal do cliente](docs/imagens/portal-servicos.png) | ![Documento identificado](docs/imagens/cliente-documento-identificado.png) |
+| **Equipe: casos por urgência** | **Equipe: texto lido pelo OCR e conferência** |
+| ![Casos](docs/imagens/equipe-casos.png) | ![Conferência](docs/imagens/equipe-conferencia.png) |
 
 ## Como rodar
 
-Requisitos: **Windows 10/11**, porque o DPAPI e o OCR vêm do sistema, e Python 3.12.
+**Windows** (o ambiente do escritório):
 
 ```powershell
 py -3.12 -m venv "$env:USERPROFILE\.venvs\app-advocacia"
@@ -121,33 +129,50 @@ $py = "$env:USERPROFILE\.venvs\app-advocacia\Scripts\python.exe"
 
 .\demo.ps1                    # demonstração com dados FICTÍCIOS em http://127.0.0.1:8791
 .\demo.ps1 codigo             # o código do 2º fator da demonstração
-& $py -m juridico app         # o site em http://127.0.0.1:8790 (primeiro acesso cria o administrador)
+& $py -m juridico app         # o site em http://127.0.0.1:8790 (o primeiro acesso cria o administrador)
 & $py tools\ci.py             # rascunhos coerentes + testes com cobertura mínima de 80%
 ```
 
-Os outros comandos (cópia de segurança, auditoria, exemplos de demonstração, zerar o segundo fator) e o detalhe de
-cada módulo estão em [docs/guia.md](docs/guia.md).
+**Linux, contêiner ou nuvem:**
+
+```bash
+sudo apt install tesseract-ocr tesseract-ocr-por poppler-utils
+python3.12 -m pip install -r requirements-dev.txt -r requirements-linux.txt -c requirements-travado.txt
+export JURIDICO_CHAVE_MESTRA="$(python -m juridico chave-mestra | tail -n 1)"   # na nuvem: do gerenciador de segredos
+export JURIDICO_BANCO_URL="postgresql+psycopg://usuario@servidor/juridico"     # opcional: sem ela, SQLite local
+export JURIDICO_PASTA_DADOS=/srv/juridico                                     # opcional: o volume dos dados
+python -m juridico demo
+```
+
+- **Análise pelo Claude de verdade:**
+  - instale `requirements-ia.txt`;
+  - ponha `ANTHROPIC_API_KEY` no `.env` da pasta local;
+  - cada análise gasta créditos da API.
+- **Outros comandos** (cópia de segurança, auditoria, exemplos no site real, zerar o segundo fator): ver
+  [docs/guia.md](docs/guia.md).
 
 ## Estrutura
 
 ```
 juridico/
 ├── api/            FastAPI: app (proteções), politica (quem pode o quê), rotas
-├── casos_de_uso/   contas, segundo fator, triagem, coleta, casos, privacidade, exemplos
-├── dominio/        fluxo do caso, papéis, triagem, identificação de documentos (regras puras)
-├── infra/          banco, cofre (DPAPI), auditoria (HMAC), OCR do Windows, TOTP, senhas, cópias de segurança
-└── recursos/       script de OCR (PowerShell) e ícone
+├── casos_de_uso/   contas, segundo fator, triagem, coleta, análise da IA, casos, privacidade, exemplos
+├── dominio/        fluxo do caso, papéis, triagem, identificação de documentos, verificador de fontes (regras puras)
+├── infra/          banco, cofre (DPAPI/AES-GCM), OCR (Windows/Tesseract), IA (Claude/gravada), auditoria, TOTP…
+└── recursos/       script de OCR do Windows e ícone
 web_simples/        portal do cliente e painel da equipe (JavaScript puro)
-migracoes/          Alembic com SQL congelado (0001 a 0008)
-casos_ficticios/    casos de exemplo por área, sem dado real
-docs/               plano, módulos, áreas, serviços, fontes, LGPD
-tests/              pytest (inclui ataques comuns e OCR real)
+migracoes/          Alembic com SQL congelado (0001 a 0009)
+casos_ficticios/    12 casos de exemplo, um por área, com a resposta do agente
+docs/               plano, módulos, decisões técnicas, regras do agente, áreas, serviços, fontes, LGPD
+.github/workflows/  integração contínua (Windows, Linux, PostgreSQL)
+tests/              pytest (209 testes)
 ```
 
 ## Sobre o projeto
 
-Projeto pessoal, construído em sessões curtas com apoio de IA (Claude Code) como par de programação. O plano, as
-decisões e o que cada módulo entregou estão em [docs/](docs/). Os arquivos de áreas, serviços, fontes e o termo de
-privacidade são **rascunhos**: precisam de revisão jurídica antes de qualquer uso real.
+Projeto pessoal, construído em sessões curtas com apoio de IA (Claude Code) como par de programação. Os requisitos e as
+decisões de negócio são do autor. O código passou por agentes de revisão de código e de segurança, e cada achado virou um
+teste. As decisões técnicas estão explicadas em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
 
-Todos os casos e pessoas de exemplo são fictícios.
+Os arquivos de áreas, serviços, fontes e o termo de privacidade são **rascunhos**: precisam de revisão jurídica antes de
+qualquer uso real. Todas as pessoas, casos e documentos de exemplo são fictícios.

@@ -328,6 +328,7 @@ CREATE TABLE afirmacoes (
     verificada_por  TEXT CHECK (verificada_por IN ('mcp_leis', 'base_advocacia_aberta', 'datajud', 'advogado')),
     url_oficial     TEXT,
     verificada_em   TEXT,
+    motivo_pendencia TEXT,                         -- (migração 0009) por que ficou pendente (verificador de fontes)
     UNIQUE (analise_id, codigo),
     CHECK (verificacao <> 'verificada' OR (fonte_id IS NOT NULL AND artigo IS NOT NULL AND verificada_por IS NOT NULL))
 );

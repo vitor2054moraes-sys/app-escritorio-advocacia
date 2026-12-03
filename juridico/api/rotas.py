@@ -483,3 +483,17 @@ class PedidoConcluir(BaseModel):
 @api.post("/lgpd/pedidos/{pid}/concluir")
 def concluir_pedido_lgpd(pid: str, p: PedidoConcluir, request: Request, u: Usuario = Depends(exige("admin"))):
     return _servicos(request).privacidade.concluir(u, pid, p.status, p.motivo)
+
+
+# ------------------------------------------------------------------ análise da IA (sessão 10, módulo 3 mínimo)
+@api.get("/ia")
+def ia_situacao(request: Request, _u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
+    """Ligada pelo Claude, a demonstração com respostas gravadas ou desligada (e o que falta para ligar)."""
+    return _servicos(request).analise.situacao()
+
+
+@api.post("/casos/{cid}/analise")
+async def pedir_analise(request: Request, cid: str = Path(..., pattern=ID),
+                        u: Usuario = Depends(exige("admin", "advogado"))):
+    """A chamada ao modelo pode levar um minuto: roda fora do laço de eventos (o site continua respondendo)."""
+    return await run_in_threadpool(_servicos(request).analise.analisar, u, cid)

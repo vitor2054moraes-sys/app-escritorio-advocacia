@@ -137,12 +137,13 @@ class Casos:
                 ultima = c.execute(select(an).where(an.c.caso_id == caso_id).order_by(an.c.versao.desc()).limit(1)).first()
                 afirmacoes = [dict(r._mapping) for r in c.execute(
                     select(af.c.codigo, af.c.texto, af.c.fonte_id, af.c.artigo, af.c.trecho_citado, af.c.verificacao,
-                           af.c.verificada_por).where(af.c.analise_id == ultima.id).order_by(af.c.codigo))] if ultima else []
+                           af.c.verificada_por, af.c.motivo_pendencia).where(af.c.analise_id == ultima.id).order_by(af.c.codigo))] if ultima else []
         if not permitido:
             raise self._negar(usuario, caso_id, caso is not None)
         analise = None
         if ultima is not None:
             analise = {"versao": ultima.versao, "modelo": ultima.modelo, "schema_valido": bool(ultima.schema_valido),
+                       "erro": ultima.erro, "tokens_entrada": ultima.tokens_entrada, "tokens_saida": ultima.tokens_saida,
                        "resposta": json.loads(ultima.resposta_json) if ultima.resposta_json else None,
                        "afirmacoes": afirmacoes, "concluida_em": ultima.concluida_em}
         proximas = [{"para": x.para, "exige_motivo": x.exige_motivo, "descricao": x.descricao}

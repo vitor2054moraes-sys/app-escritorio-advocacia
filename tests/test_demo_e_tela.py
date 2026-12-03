@@ -31,7 +31,8 @@ def test_demo_so_monta_em_pasta_demo(tmp_path):
         demo.carregar(locais.Local(tmp_path / "AppAdvocacia"))
 
 
-def test_demo_passa_pelo_fluxo_de_verdade(tmp_path, casos_teste):
+def test_demo_passa_pelo_fluxo_de_verdade(tmp_path, casos_teste, monkeypatch):
+    monkeypatch.setattr(demo, "AREA_PRONTA_PARA_IA", "nenhuma")       # todos os casos com resposta já analisados
     local = locais.Local(tmp_path / "AppAdvocacia-demo")
     r = demo.carregar(local)
     por_area = {c["area"]: c for c in r["casos"]}
@@ -49,7 +50,27 @@ def test_demo_passa_pelo_fluxo_de_verdade(tmp_path, casos_teste):
     s.banco.fechar()
 
 
-def test_demo_admin_ve_tudo_e_advogado_so_a_area(tmp_path, casos_teste):
+def test_demo_tem_um_caso_pronto_para_o_advogado_pedir_a_analise(tmp_path, casos_teste):
+    """Sessão 10 (módulo 3): o caso de consumidor espera o advogado; a análise usa a resposta gravada (sem custo)."""
+    local = locais.Local(tmp_path / "AppAdvocacia-demo")
+    r = demo.carregar(local)
+    por_area = {c["area"]: c for c in r["casos"]}
+    assert por_area["consumidor"]["status"] == "documentos_completos" and not por_area["consumidor"]["analise"]
+    from juridico.infra.ia import IaGravada
+    s = montar_servicos(local, modelo_ia=IaGravada())
+    u = s.banco.t("usuarios")
+    with s.banco.leitura() as c:
+        adv = s.contas.usuario(c.execute(select(u.c.id).where(u.c.email == "consumidor@demo.invalid")).scalar())
+    caso = next(c for c in s.casos.listar(adv) if c["area"] == "consumidor")
+    visto = s.analise.analisar(adv, caso["id"])
+    assert visto["status"] == "pendente" and visto["analise"]["modelo"].startswith("resposta gravada")
+    assert all(a["verificacao"] == "pendente" for a in visto["analise"]["afirmacoes"])
+    assert s.auditoria.verificar()["ok"]
+    s.banco.fechar()
+
+
+def test_demo_admin_ve_tudo_e_advogado_so_a_area(tmp_path, casos_teste, monkeypatch):
+    monkeypatch.setattr(demo, "AREA_PRONTA_PARA_IA", "nenhuma")
     local = locais.Local(tmp_path / "AppAdvocacia-demo")
     demo.carregar(local)
     senhas = {}

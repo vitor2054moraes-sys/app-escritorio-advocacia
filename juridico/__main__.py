@@ -111,7 +111,8 @@ def main(argv: list[str] | None = None) -> int:
         local = demo.pasta_demo()
         _log(local)
         print(f"Demonstração montada em {r['pasta']} — logins em {r['acesso']}")
-        servicos = montar_servicos(local)
+        from .infra.ia import IaGravada
+        servicos = montar_servicos(local, modelo_ia=IaGravada())   # a análise da IA usa as respostas gravadas (sem custo)
         return _servir(criar_app(servicos, url_publica=f"http://{config.HOST}:{args.porta}"), args.porta,
                        args.sem_navegador)
     local = locais.padrao().criar()

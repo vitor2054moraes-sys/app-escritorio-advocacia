@@ -451,6 +451,31 @@ function lista(itens, fazer) {
   return itens && itens.length ? el("ul", {}, itens.map((x) => el("li", {}, fazer(x)))) : el("p", { classe: "apagado" }, "—");
 }
 
+// sessão 10 (módulo 3 mínimo): o advogado pede o rascunho da IA. O que vai para a IA e o que volta passam por regras
+// em código (relato conferido, consentimento do cliente, verificador de fontes); a tela só explica e mostra.
+const STATUS_PEDE_IA = ["documentos_completos", "pendente", "correcao_solicitada", "em_analise"];
+function blocoPedirAnalise(c) {
+  if (!STATUS_PEDE_IA.includes(c.status)) return null;
+  const caixa = el("div", { classe: "cartao" }, el("p", { classe: "apagado pequeno" }, "Conferindo a análise por IA…"));
+  api("GET", "/api/ia").then((ia) => {
+    const botao = el("button", { type: "button", disabled: !ia.ligada, ao_clicar: async () => {
+      if (botao.disabled) return;
+      botao.disabled = true;
+      botao.textContent = "Analisando… (pode levar um minuto)";
+      try { await api("POST", `/api/casos/${encodeURIComponent(c.id)}/analise`); await telaCaso(c.id); }
+      catch (e) { botao.disabled = false; botao.textContent = "Gerar análise da IA"; caixa.append(erro(e)); }
+    } }, "Gerar análise da IA");
+    caixa.replaceChildren(...[            // replaceChildren escreve "null" como texto: os vazios saem antes
+      el("p", {}, ia.explicacao),
+      el("p", { classe: "apagado pequeno" }, "A IA recebe só o relato pseudonimizado (conferido pela equipe), a área, a " +
+        "urgência e a lista de documentos — o texto lido das fotos não vai. Cada afirmação passa pelo verificador de " +
+        "fontes, e nada chega ao cliente sem a aprovação do advogado."),
+      c.analise && c.analise.erro ? el("p", { classe: "erro", role: "alert" }, `A última tentativa falhou: ${c.analise.erro}`) : null,
+      botao].filter(Boolean));
+  }).catch((e) => caixa.replaceChildren(erro(e)));
+  return caixa;
+}
+
 function blocoAnalise(a) {
   if (!a) return el("p", { classe: "apagado" }, "Ainda não há análise.");
   const r = a.resposta || {};
@@ -479,7 +504,8 @@ function blocoAnalise(a) {
       return el("tr", {}, el("td", {}, x.id),
         el("td", {}, x.texto, x.trecho_citado ? el("blockquote", {}, x.trecho_citado) : null),
         el("td", {}, `${x.fonte_id || "sem fonte"} ${x.artigo || ""}`),
-        el("td", {}, el("span", { classe: `selo ${banco.verificacao}` }, banco.verificacao === "verificada" ? "✓ verificada" : "◌ pendente")));
+        el("td", {}, el("span", { classe: `selo ${banco.verificacao}` }, banco.verificacao === "verificada" ? "✓ verificada" : "◌ pendente"),
+          banco.motivo_pendencia ? el("div", { classe: "apagado pequeno" }, banco.motivo_pendencia) : null));
     }))));
   partes.push(el("h2", {}, "Documentos do cliente"), lista(r.documentos_cliente, (d) => `${d.codigo}: ${d.situacao} — ${d.por_que}`));
   partes.push(el("h2", {}, "Perguntas ao cliente"), lista(r.perguntas_ao_cliente, (q) => q));
@@ -644,7 +670,7 @@ async function telaCaso(id) {
     el("h2", {}, "Documentos"), blocoColeta(c),
     el("h2", {}, "Relato (pseudonimizado)"), el("div", { classe: "cartao" }, c.relato || "—"),
     el("h2", {}, "Mudar status"), blocoProximas(c),
-    el("h2", {}, "Análise"), blocoAnalise(c.analise),
+    el("h2", {}, "Análise"), blocoPedirAnalise(c), blocoAnalise(c.analise),
     el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
 }
 

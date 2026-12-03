@@ -1,0 +1,7 @@
+# Módulo 3 (análise da IA), sessão 10 — só quando o escritório for usar a API do Claude de verdade.
+# Sem isto o app funciona: a análise fica "desligada" (ou "gravada", na demonstração).
+# Versão FIXA, com 2+ semanas de publicação (conferida em 02/12/2026). Ao instalar, trave as dependências dela com
+# `python -m pip freeze` no requirements-travado.txt.
+# Instalar: python -m pip install -r requirements-ia.txt -c requirements-travado.txt
+# Chave: ANTHROPIC_API_KEY no .env da pasta local (nunca no git). Cada análise gasta créditos da API.
+anthropic==2.10.0         # 2026-11-17 — SDK oficial do Claude (saída estruturada, cache de prompt, fluxo)

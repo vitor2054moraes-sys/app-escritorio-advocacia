@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import config, locais
 from ..casos_de_uso import areas as uc_areas
+from ..casos_de_uso.analise import Analise
 from ..casos_de_uso.casos import Casos, CasoNaoEncontrado
 from ..casos_de_uso.coleta import Coleta
 from ..casos_de_uso.exemplos import Exemplos
@@ -30,7 +31,7 @@ from ..casos_de_uso.contas import Contas, ErroConta
 from ..casos_de_uso.privacidade import Privacidade
 from ..casos_de_uso.triagem import Triagem
 from ..dominio.fluxo import ErroFluxo
-from ..infra import chaves, mensagens
+from ..infra import chaves, ia, mensagens
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco
 from . import politica, rotas
@@ -62,6 +63,7 @@ class Servicos:
     triagem: Triagem
     coleta: Coleta
     exemplos: Exemplos
+    analise: Analise
 
 
 def _banco_novo(banco: Banco) -> bool:
@@ -70,7 +72,9 @@ def _banco_novo(banco: Banco) -> bool:
         return not any(c.execute(select(func.count()).select_from(banco.t(t))).scalar() for t in ("usuarios", "auditoria"))
 
 
-def montar_servicos(local: locais.Local | None = None) -> Servicos:
+def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher") -> Servicos:
+    """`modelo_ia`: "escolher" (pela chave/ambiente: `infra/ia.escolher`), None (desligada) ou um modelo pronto
+    (a demonstração passa as respostas gravadas; os testes, um falso)."""
     local = (local or locais.padrao()).criar()
     url = config.banco_url()
     banco = Banco(url) if url else Banco.em_arquivo(local.banco)
@@ -86,7 +90,9 @@ def montar_servicos(local: locais.Local | None = None) -> Servicos:
     triagem = Triagem(banco, auditoria, casos, privacidade)
     coleta = Coleta(banco, auditoria, casos, contas, privacidade, local.arquivos, triagem.catalogo)
     exemplos = Exemplos(banco, auditoria, contas, casos, triagem, coleta, local)
-    return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos)
+    modelo = ia.escolher(local.raiz) if modelo_ia == "escolher" else modelo_ia
+    analise = Analise(banco, auditoria, casos, privacidade, modelo)
+    return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos, analise)
 
 
 # telemetria do FastAPI DESLIGADA de forma explícita (hoje não exportaria nada — só o opentelemetry-api está instalado —,
