@@ -148,3 +148,7 @@ business decisions are the author's. Code and security review agents checked the
 
 The area, service and source catalogs and the privacy notice are **drafts** that need legal review before any real
 use. All people, cases and documents in the examples are fictitious.
+
+## License
+[MIT](LICENSE). The leaked-password list (`juridico/dados/senhas_comuns.txt`) comes from SecLists, also MIT (the notice
+is in the file itself). The license covers the code; the legal drafts still need review before real use, as noted above.

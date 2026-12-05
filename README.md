@@ -181,3 +181,8 @@ teste. As decisões técnicas estão explicadas em [docs/decisoes_tecnicas.md](d
 
 Os arquivos de áreas, serviços, fontes e o termo de privacidade são **rascunhos**: precisam de revisão jurídica antes de
 qualquer uso real. Todas as pessoas, casos e documentos de exemplo são fictícios.
+
+## Licença
+[MIT](LICENSE). A lista das senhas mais vazadas (`juridico/dados/senhas_comuns.txt`) vem do SecLists, também MIT (o aviso
+está no próprio arquivo). A licença cobre o código; os rascunhos jurídicos continuam precisando de revisão antes de uso
+real, como dito acima.
