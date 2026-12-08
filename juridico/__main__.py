@@ -154,7 +154,12 @@ def _servir(app, porta: int, sem_navegador: bool) -> int:
         return 1
     if not sem_navegador:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
-    uvicorn.run(app, host=config.HOST, port=porta, log_level="warning" if SEM_JANELA else "info", server_header=False)
+    fila = app.state.servicos.fila      # sessão 13: o trabalhador da fila (a análise da IA) só roda no servidor
+    fila.iniciar()
+    try:
+        uvicorn.run(app, host=config.HOST, port=porta, log_level="warning" if SEM_JANELA else "info", server_header=False)
+    finally:
+        fila.parar()
     return 0
 
 

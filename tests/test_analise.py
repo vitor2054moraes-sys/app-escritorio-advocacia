@@ -46,6 +46,13 @@ def _usuario(servicos, papel, areas=(), email=None):
     return servicos.contas.usuario(uid)
 
 
+def _analisar(servicos, usuario, cid):
+    """Sessão 13: o pedido põe a chamada na FILA; aqui ela roda na hora (os testes não ligam a thread)."""
+    servicos.analise.analisar(usuario, cid)
+    servicos.fila.rodar_pendentes()
+    return servicos.casos.ver(usuario, cid)
+
+
 def _caso_pronto(servicos, area="consumidor", conferido=True, consentiu=True):
     """Caso com documentos completos, relato pseudonimizado e (por padrão) conferido e com o consentimento de IA."""
     admin = _usuario(servicos, "admin")
@@ -86,7 +93,7 @@ def com_ia(servicos):
 def test_rascunho_vai_para_pendente_e_a_ia_so_ve_o_pseudonimizado(servicos, com_ia):
     cid, _ = _caso_pronto(servicos)
     adv = _usuario(servicos, "advogado", ["consumidor"])
-    visto = servicos.analise.analisar(adv, cid)
+    visto = _analisar(servicos, adv, cid)
     assert visto["status"] == "pendente"                                   # fontes do catálogo ainda não conferidas
     a = visto["analise"]
     assert a["versao"] == 1 and a["modelo"] == "modelo-falso" and a["schema_valido"] and a["tokens_saida"] == 800
@@ -108,7 +115,7 @@ def test_recusa_valida_da_ia_vai_direto_para_a_revisao(servicos):
     servicos.analise.modelo = IaFalsa(recusa)
     cid, _ = _caso_pronto(servicos, area="protecao_patrimonial")
     adv = _usuario(servicos, "advogado", ["protecao_patrimonial"])
-    visto = servicos.analise.analisar(adv, cid)
+    visto = _analisar(servicos, adv, cid)
     assert visto["status"] == "em_revisao" and visto["analise"]["resposta"]["recusa"]          # regra 15
 
 
@@ -117,7 +124,7 @@ def test_formato_invalido_nao_conclui(servicos):
     del quebrada["limitacoes"]
     servicos.analise.modelo = IaFalsa(quebrada)
     cid, admin = _caso_pronto(servicos)
-    visto = servicos.analise.analisar(admin, cid)
+    visto = _analisar(servicos, admin, cid)
     assert visto["status"] == "pendente" and not visto["analise"]["schema_valido"]
 
 
@@ -150,14 +157,14 @@ def test_desligada_explica_o_que_falta(servicos, app):
 
 
 def test_falha_fica_registrada_e_da_para_tentar_de_novo(servicos):
-    servicos.analise.modelo = IaFalsa(erro=ia.IaFalhou("a API do Claude não respondeu: APITimeoutError"))
+    """Falha DEFINITIVA (recusa, corte, JSON quebrado): não repete sozinha (gastaria créditos); o advogado pede de novo."""
+    servicos.analise.modelo = IaFalsa(erro=ia.IaFalhou("a resposta não é um JSON válido"))
     cid, admin = _caso_pronto(servicos)
-    with pytest.raises(ErroConta, match="tentar de novo"):
-        servicos.analise.analisar(admin, cid)
-    visto = servicos.casos.ver(admin, cid)
-    assert visto["status"] == "em_analise" and "APITimeoutError" in visto["analise"]["erro"]
+    visto = _analisar(servicos, admin, cid)
+    assert visto["status"] == "em_analise" and "JSON" in visto["analise"]["erro"]
+    assert visto["analise"]["fila"]["status"] == "falhou" and visto["analise"]["fila"]["tentativas"] == 1
     servicos.analise.modelo = IaFalsa()
-    visto = servicos.analise.analisar(admin, cid)
+    visto = _analisar(servicos, admin, cid)
     assert visto["status"] == "pendente" and visto["analise"]["versao"] == 2
 
 
@@ -168,7 +175,10 @@ def test_rota_da_tela(app, servicos, com_ia):
     entrar(c, "adv-rota@example.com", "frase longa de teste 123")
     assert c.get("/api/ia").json()["ligada"] is True
     r = c.post(f"/api/casos/{cid}/analise")
-    assert r.status_code == 200 and r.json()["status"] == "pendente"
+    assert r.status_code == 200 and r.json()["status"] == "em_analise"           # responde na hora: a IA roda na fila
+    assert r.json()["analise"]["fila"]["status"] == "pendente" and com_ia.chamadas == []
+    servicos.fila.rodar_pendentes()
+    assert c.get(f"/api/casos/{cid}").json()["status"] == "pendente"
     assert c.post(f"/api/casos/{cid}/analise", headers={"X-Advocacia-App": ""}).status_code == 403   # anti-CSRF
 
 

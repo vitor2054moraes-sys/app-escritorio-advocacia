@@ -17,7 +17,7 @@ from sqlalchemy import and_, case, false, func, insert, or_, select, update
 
 from ..dominio import fluxo as fx
 from ..dominio.papeis import pode_ver_caso
-from ..infra import cofre, relogio
+from ..infra import cofre, fila, relogio
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco, serializar_escrita
 from .contas import Usuario
@@ -153,6 +153,8 @@ class Casos:
                     .order_by(rv.c.em.desc()).limit(1)).scalar() if ultima else None
                 envio = c.execute(select(ev.c.enviado_em, ev.c.mensagem_cifrada).where(ev.c.caso_id == caso_id)
                                   .order_by(ev.c.enviado_em.desc()).limit(1)).first()
+                # sessão 13: a chamada roda na fila em segundo plano — na fila, rodando, nova tentativa, falhou
+                tarefa = fila.situacao(self.banco, c, caso_id, "analise") if ultima else None
         if not permitido:
             raise self._negar(usuario, caso_id, caso is not None)
         analise = None
@@ -161,7 +163,7 @@ class Casos:
                        "erro": ultima.erro, "tokens_entrada": ultima.tokens_entrada, "tokens_saida": ultima.tokens_saida,
                        "resposta": (json.loads(cofre.abrir_texto(editada)) if editada else
                                     json.loads(ultima.resposta_json) if ultima.resposta_json else None),
-                       "editada": editada is not None, "afirmacoes": afirmacoes, "concluida_em": ultima.concluida_em}
+                       "editada": editada is not None, "afirmacoes": afirmacoes, "concluida_em": ultima.concluida_em, "fila": tarefa}
         proximas = [{"para": x.para, "exige_motivo": x.exige_motivo, "descricao": x.descricao}
                     for x in self.fluxo.permitidas(caso.status, usuario.papel) if x.para not in PELA_REVISAO]
         return {"id": caso.id, "numero": caso.numero_interno, "status": caso.status, "area": caso.area_codigo,

@@ -495,8 +495,15 @@ def ia_situacao(request: Request, _u: Usuario = Depends(exige("admin", "advogado
 @api.post("/casos/{cid}/analise")
 async def pedir_analise(request: Request, cid: str = Path(..., pattern=ID),
                         u: Usuario = Depends(exige("admin", "advogado"))):
-    """A chamada ao modelo pode levar um minuto: roda fora do laço de eventos (o site continua respondendo)."""
+    """Sessão 13: registra o pedido e põe a chamada na fila em segundo plano; responde na hora ("Em análise")."""
     return await run_in_threadpool(_servicos(request).analise.analisar, u, cid)
+
+
+@api.get("/casos/{cid}/analise/andamento")
+def andamento_analise(request: Request, cid: str = Path(..., pattern=ID),
+                      u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
+    """Sessão 13: só a situação do pedido (a tela consulta enquanto a tarefa roda), sem o conteúdo do caso."""
+    return _servicos(request).analise.andamento(u, cid)
 
 
 # ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)

@@ -34,7 +34,9 @@ def _em_revisao(servicos):
         c.execute(update(servicos.banco.t("clientes")).where(servicos.banco.t("clientes").c.id == cli).values(
             nome_cifrado=cofre.proteger_texto(NOME_REAL), email_cifrado=cofre.proteger_texto("cliente@example.com")))
     adv = _usuario(servicos, "advogado", ["consumidor"])
-    assert servicos.analise.analisar(adv, cid)["status"] == "pendente"
+    servicos.analise.analisar(adv, cid)
+    servicos.fila.rodar_pendentes()                    # sessão 13: a chamada da IA roda na fila
+    assert servicos.casos.ver(adv, cid)["status"] == "pendente"
     servicos.casos.mudar_status(Ator.de_usuario(adv), cid, "em_revisao", "o advogado confere as fontes", usuario=adv)
     return cid, adv, cli
 
@@ -112,6 +114,7 @@ def test_correcao_volta_para_a_ia_com_as_notas_pseudonimizadas(servicos):
     falsa = IaFalsa()
     servicos.analise.modelo = falsa
     assert servicos.analise.analisar(adv, cid)["analise"]["versao"] == 2
+    servicos.fila.rodar_pendentes()                    # a tarefa leva "com_notas": o status já mudou quando ela roda
     entrada = json.loads(falsa.chamadas[0]["entrada"])["notas_da_revisao"]
     assert "[PESSOA_1]" in entrada and "[EMPRESA_1]" in entrada and "[DADO_REMOVIDO]" in entrada
     for dado in (NOME_REAL, EMPRESA, "111.444.777-35", "maria@example.com", CPF_REAL):

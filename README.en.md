@@ -62,6 +62,8 @@ technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tec
   - the case moves to "Pending" for the lawyer to check.
 - **Failures, tests and demo:**
   - the analysis is recorded before the call, so failures are kept and can be retried;
+  - the call runs in a **background queue** (a database table, no Redis): transient API errors go back to the
+    queue with a delay, up to 3 attempts, and a task cut off by a server crash restarts on its own;
   - refusals, truncation and broken JSON are handled;
   - tests use a fake model;
   - the demo replays recorded answers at no cost, and real calls switch on with an API key.

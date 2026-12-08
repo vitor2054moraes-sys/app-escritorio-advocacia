@@ -35,7 +35,23 @@ class IaIndisponivel(RuntimeError):
 
 
 class IaFalhou(RuntimeError):
-    """A chamada não deu uma resposta utilizável (recusa, corte por tamanho, JSON quebrado, erro da API)."""
+    """A chamada não deu uma resposta utilizável (recusa, corte por tamanho, JSON quebrado, erro da API).
+    `transitoria`: pode passar sozinha (rede, tempo esgotado, limite de pedidos, API sobrecarregada) — a fila tenta de
+    novo mais tarde; recusa, corte e JSON quebrado NÃO (repetir só gastaria créditos)."""
+
+    def __init__(self, msg: str, transitoria: bool = False):
+        super().__init__(msg)
+        self.transitoria = transitoria
+
+
+# erros do SDK que passam sozinhos (o próprio SDK já repete algumas vezes; aqui é a fila, minutos depois)
+_TRANSITORIOS = {"APIConnectionError", "APITimeoutError", "RateLimitError", "InternalServerError", "OverloadedError",
+                 "ServiceUnavailableError"}
+
+
+def _transitorio(e: Exception) -> bool:
+    status = getattr(e, "status_code", None)
+    return type(e).__name__ in _TRANSITORIOS or (isinstance(status, int) and (status in (408, 409, 429) or status >= 500))
 
 
 @dataclass(frozen=True)
@@ -121,7 +137,7 @@ class IaClaude:
         except IaFalhou:
             raise
         except Exception as e:  # noqa: BLE001 — erro do SDK/da rede vira falha registrada, sem derrubar o site
-            raise IaFalhou(f"a API do Claude não respondeu: {type(e).__name__}") from e
+            raise IaFalhou(f"a API do Claude não respondeu: {type(e).__name__}", transitoria=_transitorio(e)) from e
         if msg.stop_reason == "refusal":
             raise IaFalhou("o Claude recusou o pedido (a análise fica com o advogado)")
         if msg.stop_reason == "max_tokens":

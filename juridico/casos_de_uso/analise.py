@@ -6,6 +6,8 @@ Fluxo (as regras são as de `docs/regras_do_agente.md` e o fluxo é o do `db/sch
    - o cliente consentiu com a análise por IA (LGPD: finalidade separada e opcional);
    - o caso está com documentos completos (ou pendente / correção pedida / análise anterior que falhou).
 2. O caso vai para "Em análise" e a análise é REGISTRADA antes da chamada: uma falha fica gravada e dá para tentar de novo.
+   Sessão 13: a chamada sai do pedido HTTP e vai para a FILA em segundo plano (`infra/fila.py`), gravada na mesma
+   transação. Falha transitória (rede, API sobrecarregada) tenta de novo sozinha, até 3 vezes; as outras falham na hora.
 3. A IA recebe só o que pode:
    - o relato PSEUDONIMIZADO;
    - a área e a urgência;
@@ -34,6 +36,8 @@ from sqlalchemy import func, insert, select, update
 from .. import config
 from ..infra import ia as ia_infra
 from ..infra import relogio
+from ..infra.fila import Fila, Tarefa, TentarDeNovo
+from ..infra.fila import situacao as fila_situacao
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco
 from ..dominio import verificacao
@@ -65,9 +69,12 @@ def _sem_cabecalho(texto: str) -> str:
 
 
 class Analise:
-    def __init__(self, banco: Banco, auditoria: Auditoria, casos: Casos, privacidade, modelo: ia_infra.ModeloIA | None):
+    def __init__(self, banco: Banco, auditoria: Auditoria, casos: Casos, privacidade, modelo: ia_infra.ModeloIA | None,
+                 fila: Fila):
         self.banco, self.auditoria, self.casos, self.privacidade = banco, auditoria, casos, privacidade
         self.modelo = modelo
+        self.fila = fila
+        fila.registrar("analise", self._executar, self._desistir)
         self.schema = json.loads(_ler(DOCS / "modelo_resposta.json"))
         self.fontes = {f["id"]: f for f in json.loads(_ler(DOCS / "fontes.json"))["fontes"]}
 
@@ -90,7 +97,7 @@ class Analise:
             + json.dumps(fontes_area, ensure_ascii=False, sort_keys=True),
         ])
 
-    def _entrada(self, c, caso) -> str:
+    def _entrada(self, c, caso, com_notas: bool) -> str:
         rel, d = self.banco.t("relatos"), self.banco.t("documentos_exigidos")
         relato = c.execute(select(rel.c.texto_pseudonimizado).where(rel.c.caso_id == caso.id)
                            .order_by(rel.c.criado_em.desc()).limit(1)).scalar()
@@ -104,11 +111,12 @@ class Analise:
             "documentos": docs,
             "versao_modelo_resposta": self.schema.get("$id") or self.schema.get("title"),
             # sessão 11: o advogado pediu correção — as notas dele, pseudonimizadas (regra 12)
-            "notas_da_revisao": notas_para_ia(self.banco, c, caso.id) if caso.status == "correcao_solicitada" else None,
+            "notas_da_revisao": notas_para_ia(self.banco, c, caso.id) if com_notas else None,
         }, ensure_ascii=False)
 
-    # ---------------------------------------------------------------- pedir a análise
+    # ---------------------------------------------------------------- pedir a análise (vai para a fila)
     def analisar(self, usuario: Usuario, caso_id: str) -> dict:
+        """Confere tudo, registra a análise e põe a chamada na fila. Devolve o caso "Em análise", com a tarefa."""
         if usuario.papel not in PODEM_PEDIR:
             raise Proibido("só advogado da área ou administrador pede a análise da IA")
         if self.modelo is None:
@@ -134,17 +142,55 @@ class Analise:
             aid, agora = str(uuid.uuid4()), relogio.iso(relogio.agora())
             c.execute(insert(an).values(id=aid, caso_id=caso_id, versao=versao, modelo=self.modelo.nome,
                                         modelo_resposta=str(self.schema.get("$id") or "?"), iniciada_em=agora))
-            entrada = self._entrada(c, caso)
-            area = caso.area_codigo
+            # a carga só leva ids e números (sem dado pessoal); o relato é lido do banco na hora de rodar. As notas da
+            # revisão entram se o pedido veio de "correção pedida" (o status já mudou quando a tarefa rodar)
+            self.fila.por(c, "analise", caso_id, {"analise_id": aid, "versao": versao,
+                                                   "com_notas": caso.status == "correcao_solicitada"})
             self.auditoria.registrar(c, ator_tipo="usuario", ator_id=usuario.id, acao="analise.pedida", caso_id=caso_id,
                                      detalhe={"versao": versao, "modo": self.modelo.nome})
+        return self.casos.ver(usuario, caso_id)
+
+    def andamento(self, usuario: Usuario, caso_id: str) -> dict:
+        """Só a situação do pedido (status do caso, versão, fila) — a tela consulta a cada poucos segundos enquanto a
+        tarefa roda. Não mostra conteúdo do caso, então não grava "acesso ao caso" a cada consulta (a auditoria não
+        vira ruído); quem não pode ver o caso recebe o mesmo "não encontrado" (e a tentativa é registrada)."""
+        t, an = self.banco.t("casos"), self.banco.t("analises")
+        with self.banco.leitura() as c:
+            caso = c.execute(select(t).where(t.c.id == caso_id)).first()
+            permitido = Casos._permitido(usuario, caso) and usuario.papel != "cliente"
+            if permitido:
+                ultima = c.execute(select(an.c.versao, an.c.concluida_em, an.c.erro).where(an.c.caso_id == caso_id)
+                                   .order_by(an.c.versao.desc()).limit(1)).first()
+                tarefa = fila_situacao(self.banco, c, caso_id, "analise")
+        if not permitido:
+            raise self.casos._negar(usuario, caso_id, caso is not None)
+        return {"status": caso.status, "versao": ultima.versao if ultima else None,
+                "concluida_em": ultima.concluida_em if ultima else None, "erro": ultima.erro if ultima else None,
+                "fila": tarefa}
+
+    # ---------------------------------------------------------------- rodar (o trabalhador da fila chama)
+    def _executar(self, t: Tarefa) -> None:
+        aid, versao, caso_id = t.carga["analise_id"], t.carga["versao"], t.caso_id
+        if self.modelo is None:
+            raise IaDesligada(self.situacao()["explicacao"])
+        an, tc = self.banco.t("analises"), self.banco.t("casos")
+        with self.banco.leitura() as c:
+            ana = c.execute(select(an).where(an.c.id == aid)).first()
+            if ana is None or ana.concluida_em is not None:
+                return                                    # já resolvida (ou apagada com os exemplos): nada a fazer
+            caso = c.execute(select(tc).where(tc.c.id == caso_id)).first()
+            entrada = self._entrada(c, caso, bool(t.carga.get("com_notas")))
+            area = caso.area_codigo
         try:
             resposta = self.modelo.analisar(self.sistema(area), entrada, self.schema, area)
-        except (ia_infra.IaFalhou, ia_infra.IaIndisponivel) as e:
-            self._falhou(caso_id, aid, versao, str(e))
-            raise ErroConta(f"a análise não saiu: {e}. O caso continua em análise; dá para tentar de novo.") from e
+        except ia_infra.IaFalhou as e:
+            if e.transitoria:
+                raise TentarDeNovo(str(e)) from e
+            raise
         self._gravar(caso_id, aid, versao, resposta)
-        return self.casos.ver(usuario, caso_id)
+
+    def _desistir(self, t: Tarefa, erro: str) -> None:
+        self._falhou(t.caso_id, t.carga["analise_id"], t.carga["versao"], erro)
 
     def _falhou(self, caso_id: str, aid: str, versao: int, erro: str) -> None:
         an = self.banco.t("analises")

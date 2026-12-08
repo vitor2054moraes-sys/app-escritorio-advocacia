@@ -62,7 +62,9 @@ def test_demo_tem_um_caso_pronto_para_o_advogado_pedir_a_analise(tmp_path, casos
     with s.banco.leitura() as c:
         adv = s.contas.usuario(c.execute(select(u.c.id).where(u.c.email == "consumidor@demo.invalid")).scalar())
     caso = next(c for c in s.casos.listar(adv) if c["area"] == "consumidor")
-    visto = s.analise.analisar(adv, caso["id"])
+    s.analise.analisar(adv, caso["id"])
+    assert s.fila.rodar_pendentes() == 1               # sessão 13: a chamada da IA roda na fila
+    visto = s.casos.ver(adv, caso["id"])
     assert visto["status"] == "pendente" and visto["analise"]["modelo"].startswith("resposta gravada")
     assert all(a["verificacao"] == "pendente" for a in visto["analise"]["afirmacoes"])
     assert s.auditoria.verificar()["ok"]

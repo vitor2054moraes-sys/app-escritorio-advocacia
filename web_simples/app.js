@@ -454,23 +454,58 @@ function lista(itens, fazer) {
 // sessão 10 (módulo 3 mínimo): o advogado pede o rascunho da IA. O que vai para a IA e o que volta passam por regras
 // em código (relato conferido, consentimento do cliente, verificador de fontes); a tela só explica e mostra.
 const STATUS_PEDE_IA = ["documentos_completos", "pendente", "correcao_solicitada", "em_analise"];
+
+// sessão 13: a chamada da IA roda numa FILA em segundo plano. Enquanto a tarefa não termina, a tela consulta só o
+// andamento (rota leve, sem o conteúdo do caso) e recarrega o caso quando algo muda.
+let VIGIA_ANALISE = null;
+const horaLocal = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const emCurso = (a) => !!(a && !a.concluida_em && a.fila && ["pendente", "rodando"].includes(a.fila.status));
+
+function textoFila(f) {
+  if (f.status === "rodando") return "A IA está escrevendo o rascunho (costuma levar de um a alguns minutos).";
+  if (f.tentativas > 0) {
+    return `A tentativa ${f.tentativas} de ${f.tentativas_max} falhou (${f.erro || "erro"}). ` +
+      `Nova tentativa às ${horaLocal(f.rodar_depois_de)}, sozinha.`;
+  }
+  return "Na fila: a análise roda em segundo plano. Pode sair desta página; ela continua.";
+}
+
+function vigiarAnalise(c) {
+  clearTimeout(VIGIA_ANALISE);
+  if (!emCurso(c.analise)) return;
+  const antes = JSON.stringify([c.status, c.analise.fila.status, c.analise.fila.tentativas]);
+  VIGIA_ANALISE = setTimeout(async () => {
+    if (location.hash !== `#/caso/${c.id}`) return;               // saiu da página: para de consultar
+    try {
+      const a = await api("GET", `/api/casos/${encodeURIComponent(c.id)}/analise/andamento`);
+      const agora = JSON.stringify([a.status, a.fila && a.fila.status, a.fila && a.fila.tentativas]);
+      if (agora !== antes || a.concluida_em) return telaCaso(c.id);
+      vigiarAnalise(c);
+    } catch { vigiarAnalise(c); }
+  }, 4000);
+}
+
 function blocoPedirAnalise(c) {
   if (!STATUS_PEDE_IA.includes(c.status)) return null;
+  vigiarAnalise(c);
   const caixa = el("div", { classe: "cartao" }, el("p", { classe: "apagado pequeno" }, "Conferindo a análise por IA…"));
   api("GET", "/api/ia").then((ia) => {
-    const botao = el("button", { type: "button", disabled: !ia.ligada, ao_clicar: async () => {
+    const rodando = emCurso(c.analise);
+    const botao = el("button", { type: "button", disabled: !ia.ligada || rodando, ao_clicar: async () => {
       if (botao.disabled) return;
       botao.disabled = true;
-      botao.textContent = "Analisando… (pode levar um minuto)";
+      botao.textContent = "Pondo na fila…";
       try { await api("POST", `/api/casos/${encodeURIComponent(c.id)}/analise`); await telaCaso(c.id); }
       catch (e) { botao.disabled = false; botao.textContent = "Gerar análise da IA"; caixa.append(erro(e)); }
-    } }, "Gerar análise da IA");
+    } }, rodando ? "Análise em andamento…" : "Gerar análise da IA");
+    const falhou = c.analise && c.analise.erro && !rodando;
     caixa.replaceChildren(...[            // replaceChildren escreve "null" como texto: os vazios saem antes
       el("p", {}, ia.explicacao),
       el("p", { classe: "apagado pequeno" }, "A IA recebe só o relato pseudonimizado (conferido pela equipe), a área, a " +
         "urgência e a lista de documentos — o texto lido das fotos não vai. Cada afirmação passa pelo verificador de " +
         "fontes, e nada chega ao cliente sem a aprovação do advogado."),
-      c.analise && c.analise.erro ? el("p", { classe: "erro", role: "alert" }, `A última tentativa falhou: ${c.analise.erro}`) : null,
+      rodando ? el("p", { role: "status" }, textoFila(c.analise.fila)) : null,
+      falhou ? el("p", { classe: "erro", role: "alert" }, `A última tentativa falhou: ${c.analise.erro}`) : null,
       botao].filter(Boolean));
   }).catch((e) => caixa.replaceChildren(erro(e)));
   return caixa;

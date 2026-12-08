@@ -59,6 +59,8 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
   - o caso vai para "Pendente", e o advogado confere.
 - **Falha, testes e demonstração:**
   - a análise é registrada antes da chamada, então uma falha fica gravada e dá para tentar de novo;
+  - a chamada roda numa **fila em segundo plano** (uma tabela do banco, sem Redis): erro passageiro da API volta
+    para a fila com espera, até 3 tentativas, e a tarefa interrompida por uma queda do servidor recomeça sozinha;
   - recusa, corte por tamanho e JSON quebrado são tratados;
   - os testes usam uma IA falsa;
   - a demonstração usa respostas gravadas, sem custo, e a chamada real liga com a chave da API.
