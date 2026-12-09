@@ -53,6 +53,10 @@ def sem_rede(monkeypatch):
     monkeypatch.setattr(fontes_publicas, "_baixar_json", _nao)
     # sessão 14: nem ao MCP "leis" (o leis-mcp baixa o texto da norma); os testes dele passam um executor falso
     monkeypatch.setenv("JURIDICO_LEIS", "desligado")
+    # sessão 15: nem ao DataJud (os testes do módulo 7 passam um adaptador falso ou trocam `_abrir`)
+    from juridico.infra import datajud
+    monkeypatch.setenv("JURIDICO_DATAJUD", "desligado")
+    monkeypatch.setattr(datajud, "_abrir", _nao)
 
 
 @pytest.fixture(autouse=True)

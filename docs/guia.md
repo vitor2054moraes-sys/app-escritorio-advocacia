@@ -6,8 +6,8 @@ Software para escritórios de advocacia no Brasil. Ele recebe o relato do client
 os documentos certos, pesquisa fontes verificadas e entrega ao advogado uma resposta objetiva em JSON. O advogado
 revisa e aprova antes de qualquer envio ao cliente.
 
-**Estado:** módulos 0 a 4 prontos (base, triagem, coleta por foto, análise da IA em versão mínima, revisão pelo
-advogado), com a tela em `web_simples/`. O resumo e os destaques estão no [README](../README.md).
+**Estado:** módulos 0 a 5 prontos (base, triagem, coleta por foto, análise da IA em versão mínima, revisão pelo
+advogado, prazos e cálculos) e a parte 1 do módulo 7 (processos do caso no DataJud), com a tela em `web_simples/`. O resumo e os destaques estão no [README](../README.md).
 **Atalho:** `.\criar_atalho.ps1` põe "App de Advocacia" na Área de Trabalho e no Menu Iniciar (abre o site sem janela).
 
 O plano está em [plano.md](plano.md); o que foi feito em cada módulo fica em [modulos/](modulos/).
@@ -89,6 +89,14 @@ e do git.
 | Foto do documento | `#/meu-caso/…` → "Fotografar ou enviar" | Câmera ou arquivo (JPEG, PNG, PDF até 10 MB). O arquivo é guardado cifrado, com nome opaco, fora do OneDrive. |
 | Leitura e identificação | `infra/ocr_windows.py`, `dominio/identificacao.py` | OCR do próprio Windows, sem instalar nada e sem cópia em claro no disco. Identifica o tipo do documento e confere o CPF/CNPJ com o cadastro pelo HMAC. |
 | Conferência da equipe | caso → "Documentos" | Texto lido, foto, validar, recusar (o motivo vai ao cliente) e dispensar (só o advogado). Com os obrigatórios validados, o caso avança sozinho. |
+
+## Módulo 7 (parte 1) — processos do caso no DataJud ([detalhes](modulos/07-processos.md))
+
+| Peça | Onde | O que garante |
+|---|---|---|
+| Número do processo | caso → "Processos (DataJud)", `dominio/processos.py` | Dígitos do CNJ conferidos aqui; tribunal tirado do número (TJs, TRFs, TRTs, STJ, TST). Número errado não sai do computador. |
+| Consulta | `infra/datajud.py`, fila em segundo plano | Uma ao cadastrar e uma por dia. Vai só o número. Chave pública do CNJ em `DATAJUD_API_KEY` no `.env` local; `JURIDICO_DATAJUD=gravado` usa dados fictícios. |
+| Resultado e alerta | `casos_de_uso/processos.py` | Resultado cifrado no caso. Andamento novo vira selo na lista e aviso no caso, só para a equipe. Parar de acompanhar guarda os dados; remover apaga tudo. |
 
 ## Contas, segundo fator e LGPD ([detalhes](lgpd.md))
 

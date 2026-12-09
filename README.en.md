@@ -38,7 +38,8 @@ never the AI's analysis.
 | 3. AI analysis | **minimal version** | Draft by Claude with structured output, source verifier in code, quotes checked against the "leis" MCP server, zero-cost demo |
 | 4. Review | done | The lawyer checks each source, edits while keeping the original, approves, asks the AI for a correction or declines, and sends the client their own message |
 | 5. Deadlines and calculations | done | Deadlines in business or calendar days (civil, small claims, labor and criminal procedure) with the 20 Dec–20 Jan suspension and a day-by-day log; monetary correction and interest from Central Bank series, with each area's regime |
-| 6 and 7 | planned | Execution, monitoring |
+| 6. Execution | planned | Tasks and service invoices |
+| 7. Monitoring | **part 1** | The case's lawsuits via DataJud: CNJ number checked by its check digits, automatic daily lookup, encrypted result stored in the case, team-only alert on new court activity. Certificates and law changes: planned |
 
 The full plan is in [docs/plano.md](docs/plano.md) and each module is in [docs/modulos/](docs/modulos/). Every
 technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md) (Portuguese).
@@ -91,6 +92,17 @@ technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tec
   and the rule. What the calculation does not cover becomes a warning (state or city holidays, a contract index).
 - **Checked:** 2024 IPCA and INPC match the official totals (4.83% and 4.77%). Public data is cached, and the request
   carries only the year or the series code.
+
+### The case's lawsuits via DataJud (module 7, part 1)
+- **Number checked locally:** the CNJ check digits (mod 97) are verified before any lookup, so a mistyped number never
+  leaves the computer. Lookups cover state, federal and labor courts, plus the STJ and TST.
+- **Automatic and gentle with the API:** one lookup when the number is added, then one a day, through the background
+  queue. One request at a time, with a pause between them. A 429 or a network failure retries with a delay; a rejected
+  key stops at once.
+- **Stored encrypted:** the number and the last 100 court events are kept in the case through the vault. Sealed cases
+  store nothing. Only the number is sent to the API.
+- **Team-only alerts:** new court activity shows as a badge on the case list and a notice in the case, without the
+  number or the event text. "Mark as seen" records who saw it. The client never sees this part.
 
 ### Runs on Windows, Linux and in the cloud
 | Piece | Windows (default) | Elsewhere |
@@ -165,7 +177,8 @@ python -m juridico demo
 ```
 
 For real Claude calls, install `requirements-ia.txt` and set `ANTHROPIC_API_KEY` in the local `.env`. Each analysis
-uses API credits.
+uses API credits. For DataJud lookups, set `DATAJUD_API_KEY` (CNJ's public key, published on the DataJud wiki) in the
+same `.env`; without it the numbers are stored and lookups stay off. The key never goes in the code: CNJ rotates it.
 
 ## About
 

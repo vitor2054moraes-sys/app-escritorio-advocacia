@@ -38,7 +38,8 @@ afirmação jurídica vale sem fonte conferida**. O advogado confere, edita e ap
 | 3. Análise da IA | **versão mínima** | Rascunho pelo Claude com saída estruturada, verificador de fontes em código, trecho citado conferido no MCP "leis", demonstração sem custo |
 | 4. Revisão | pronto | O advogado confere cada fonte, edita guardando o original, aprova, pede correção à IA ou recusa, e envia ao cliente uma mensagem dele |
 | 5. Prazos e cálculos | pronto | Prazo em dias úteis ou corridos (CPC, Juizados, CLT, CPP) com a suspensão de 20/12 a 20/01 e a memória dia a dia; correção e juros por série do Banco Central, com o regime de cada área |
-| 6 e 7 | planejado | Execução, monitoramento |
+| 6. Execução | planejado | Tarefas e NFS-e dos honorários |
+| 7. Monitoramento | **parte 1** | Processos do caso pelo DataJud: número CNJ conferido pelos dígitos, consulta automática uma vez por dia, resultado cifrado no caso e alerta de andamento novo só para a equipe. Certidões e mudança de lei: planejado |
 
 O plano completo está em [docs/plano.md](docs/plano.md), cada módulo em [docs/modulos/](docs/modulos/), e **cada
 decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
@@ -88,6 +89,16 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
   regra. O que a conta não cobre vira alerta (feriado estadual ou municipal, índice do contrato).
 - **Conferido:** o IPCA e o INPC de 2024 batem com os acumulados oficiais (4,83% e 4,77%). As fontes guardam o que
   buscaram, e o pedido leva só o ano ou o código da série.
+
+### Processos do caso no DataJud (módulo 7, parte 1)
+- **Número conferido aqui:** os dígitos verificadores do CNJ (módulo 97) são calculados antes de qualquer consulta, e
+  número errado não sai do computador. A consulta cobre a Justiça Estadual, a Federal, a do Trabalho, o STJ e o TST.
+- **Automático e gentil com a API:** uma consulta ao cadastrar e depois uma por dia, pela fila em segundo plano. Uma
+  de cada vez, com pausa entre duas. 429 e queda de rede tentam de novo com espera; chave recusada para na hora.
+- **Guardado e cifrado:** o número e os últimos 100 andamentos ficam no caso pelo cofre. Processo com sigilo não
+  guarda nada. Para a API vai só o número.
+- **Alerta só para a equipe:** andamento novo vira um selo na lista de casos e um aviso no caso, sem o número nem o
+  texto do andamento. "Marcar como visto" registra quem viu. O cliente não vê esta parte.
 
 ### Roda no Windows, no Linux e na nuvem
 | Peça | No Windows (padrão) | Fora do Windows |
@@ -177,6 +188,9 @@ python -m juridico demo
   - instale `requirements-ia.txt`;
   - ponha `ANTHROPIC_API_KEY` no `.env` da pasta local;
   - cada análise gasta créditos da API.
+- **Consulta ao DataJud:** ponha `DATAJUD_API_KEY` (a chave pública do CNJ, publicada na wiki do DataJud) no `.env` da
+  pasta local. Sem ela, os processos ficam guardados e a consulta fica desligada. A chave nunca vai para o código: o
+  CNJ a troca de tempos em tempos.
 - **Outros comandos** (cópia de segurança, auditoria, exemplos no site real, zerar o segundo fator): ver
   [docs/guia.md](docs/guia.md).
 
@@ -190,11 +204,11 @@ juridico/
 ├── infra/          banco, cofre (DPAPI/AES-GCM), OCR (Windows/Tesseract), IA (Claude/gravada), auditoria, TOTP…
 └── recursos/       script de OCR do Windows e ícone
 web_simples/        portal do cliente e painel da equipe (JavaScript puro)
-migracoes/          Alembic com SQL congelado (0001 a 0010)
+migracoes/          Alembic com SQL congelado (0001 a 0012)
 casos_ficticios/    12 casos de exemplo, um por área, com a resposta do agente
 docs/               plano, módulos, decisões técnicas, regras do agente, áreas, serviços, fontes, LGPD
 .github/workflows/  integração contínua (Windows, Linux, PostgreSQL)
-tests/              pytest (310 testes; 4 só no PostgreSQL)
+tests/              pytest (368 testes; 4 só no PostgreSQL)
 ```
 
 ## Sobre o projeto

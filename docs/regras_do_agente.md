@@ -40,7 +40,8 @@ Valem para a IA do produto E para quem escreve o código dela. Arquivos: `docs/a
 **Dados pessoais e sigilo (LGPD; EAOAB art. 7º, II e art. 34, VII; Código de Ética da OAB, arts. 35 a 38 — a conferir)**
 12. A IA só lê texto PSEUDONIMIZADO ([PESSOA_1], [CPF_1]…); o mapa fica cifrado no banco. Nunca repete nem pede CPF,
     endereço ou dado de saúde na resposta.
-13. Nada de dado pessoal em busca na web; DataJud só com o número do processo e com a autorização do advogado no caso.
+13. Nada de dado pessoal em busca na web; DataJud só com o número do processo, cadastrado no caso pela equipe que o
+    vê (administrador, advogado da área ou assistente: decisão do usuário em 09/12/2026).
 14. Acesso por caso e por área, negado por padrão; toda leitura de caso fica em `acessos`; toda ação da IA e das
     pessoas fica na `auditoria` (encadeada por hash, sem dado pessoal em claro).
 

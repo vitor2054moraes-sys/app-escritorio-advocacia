@@ -81,6 +81,10 @@ form.linha.largo { max-width: none; }
 label.marcar { display: flex; gap: 6px; align-items: center; }
 .selo.vencido { background: var(--perigo-fundo); color: var(--perigo); border-color: #f2b8b8; }
 .selo.no_prazo { background: var(--ok-fundo); color: var(--ok); border-color: #b5dcc4; }
+/* sessão 15: processos do caso (DataJud) */
+.selo.encontrado { background: var(--ok-fundo); color: var(--ok); border-color: #b5dcc4; }
+.selo.sigiloso, .selo.novo { background: var(--alerta-fundo); color: var(--alerta); border-color: #f0d39a; }
+.selo.falhou { background: var(--perigo-fundo); color: var(--perigo); border-color: #f2b8b8; }
 table.memoria { margin: 6px 0; }
 table.memoria td, table.memoria th { font-size: 13px; padding: 4px 7px; }
 details > summary { cursor: pointer; color: var(--marca); margin: 6px 0; }

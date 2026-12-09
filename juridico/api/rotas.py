@@ -259,7 +259,10 @@ def fluxo(request: Request, _u: Usuario = Depends(exige())):
 
 @api.get("/casos")
 def listar_casos(request: Request, u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
-    return {"casos": _servicos(request).casos.listar(u)}
+    s = _servicos(request)
+    casos = s.casos.listar(u)
+    alertas = s.processos.nao_vistos_por_caso([c["id"] for c in casos])   # sessão 15: o selo de andamento novo
+    return {"casos": [{**c, "alertas": alertas.get(c["id"], 0)} for c in casos]}
 
 
 @api.get("/casos/{cid}")
@@ -556,6 +559,53 @@ def calcular_correcao(p: PedidoCorrecao, request: Request, cid: str = Path(..., 
                       u: Usuario = Depends(exige(*EQUIPE))):
     """Valor corrigido e juros com a memória mês a mês (consulta o Banco Central só com o código da série)."""
     return _servicos(request).calculos.correcao(u, cid, **p.model_dump())
+
+
+# ------------------------------------------------------------------ processos do caso no DataJud (sessão 15, módulo 7)
+class PedidoProcesso(BaseModel):
+    numero: str = Field(..., min_length=20, max_length=40)
+
+
+class PedidoAcompanhar(BaseModel):
+    ativo: bool
+
+
+@api.get("/casos/{cid}/processos")
+def listar_processos(request: Request, cid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    """Os processos do caso, o último resultado guardado e os alertas não vistos. O cliente não vê (decisão 3)."""
+    return _servicos(request).processos.listar(u, cid)
+
+
+@api.post("/casos/{cid}/processos", status_code=201)
+def cadastrar_processo(p: PedidoProcesso, request: Request, cid: str = Path(..., pattern=ID),
+                       u: Usuario = Depends(exige(*EQUIPE))):
+    """Confere os dígitos do CNJ aqui e põe a primeira consulta na fila; depois, uma por dia."""
+    return _servicos(request).processos.cadastrar(u, cid, p.numero)
+
+
+@api.post("/casos/{cid}/processos/{mid}/consultar")
+def consultar_processo(request: Request, cid: str = Path(..., pattern=ID), mid: str = Path(..., pattern=ID),
+                       u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).processos.consultar_agora(u, cid, mid)
+
+
+@api.post("/casos/{cid}/processos/{mid}/acompanhar")
+def acompanhar_processo(p: PedidoAcompanhar, request: Request, cid: str = Path(..., pattern=ID),
+                        mid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).processos.acompanhar(u, cid, mid, p.ativo)
+
+
+@api.post("/casos/{cid}/processos/{mid}/visto")
+def processo_visto(request: Request, cid: str = Path(..., pattern=ID), mid: str = Path(..., pattern=ID),
+                   u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).processos.marcar_visto(u, cid, mid)
+
+
+@api.delete("/casos/{cid}/processos/{mid}")
+def remover_processo(request: Request, cid: str = Path(..., pattern=ID), mid: str = Path(..., pattern=ID),
+                     u: Usuario = Depends(exige(*EQUIPE))):
+    """Para processo cadastrado por engano: apaga o número, o resultado e os alertas."""
+    return _servicos(request).processos.remover(u, cid, mid)
 
 
 # ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)

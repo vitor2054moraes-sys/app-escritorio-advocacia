@@ -136,7 +136,7 @@ segurança do ECC) → demonstração. Ao fim de cada um: README atualizado e bi
 7. **Monitoramento:**
    - renovação de certidões;
    - mudança de lei, pela vigência do MCP "leis";
-   - processos novos, pelo DataJud.
+   - processos do caso pelo DataJud (feito na sessão 15; ver `docs/modulos/07-processos.md`).
 
 **Regras de negócio no domínio, todas com teste:**
 - dívida ou processo achado no módulo patrimonial leva o caso para defesa processual;
@@ -208,3 +208,12 @@ segurança do ECC) → demonstração. Ao fim de cada um: README atualizado e bi
      Só consulta por número de processo, nunca varredura de índice.
    - Nenhum número de processo foi enviado.
    - O uso no produto (processos do caso e monitoramento, módulo 7) espera as perguntas do bilhete da sessão 14.
+
+**Resolvidas na sessão 15 (09/12/2026):**
+1. **DataJud no produto** (respostas às 5 perguntas do bilhete da sessão 14: "1 todos; 2 sim; 3 só a equipe;
+   4 automático; 5 guardar"):
+   - a equipe que vê o caso cadastra o número, conferido aqui pelos dígitos do CNJ;
+   - uma consulta ao cadastrar e uma por dia, pela fila;
+   - o resultado fica cifrado no caso;
+   - andamento novo vira alerta só para a equipe.
+   Detalhes e os padrões escolhidos: `docs/modulos/07-processos.md`.

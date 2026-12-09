@@ -11,7 +11,10 @@ resposta do Claude (minutos) dentro do pedido HTTP. Agora:
   até `TENTATIVAS_MAX`; qualquer outra falha é definitiva e chama `desistir` — repetir uma recusa ou um JSON quebrado só
   gastaria créditos;
 - reinício do servidor: o que estava "rodando" volta para "pendente" ao iniciar (a tarefa não se perde);
-- a carga é JSON SEM dado pessoal (ids e números); o texto do caso é lido do banco na hora de rodar.
+- a carga é JSON SEM dado pessoal (ids e números); o texto do caso é lido do banco na hora de rodar;
+- sessão 15: `agenda(funcao)` registra o que o trabalhador chama a cada volta ANTES de rodar a fila (a consulta diária
+  do DataJud põe na fila os processos com a consulta vencida). Erro numa função da agenda vai para o log e não para
+  o trabalhador.
 
 Os testes não ligam a thread: chamam `rodar_pendentes()` e veem o resultado na hora.
 """
@@ -71,6 +74,7 @@ class Fila:
     def __init__(self, banco: Banco):
         self.banco = banco
         self._tratadores: dict[str, _Tratador] = {}
+        self._agenda: list[Callable[[], int]] = []
         self._acordar = threading.Event()
         self._parar = threading.Event()
         self._thread: threading.Thread | None = None
@@ -78,6 +82,19 @@ class Fila:
 
     def registrar(self, tipo: str, executar: Callable[[Tarefa], None], desistir: Callable[[Tarefa, str], None]) -> None:
         self._tratadores[tipo] = _Tratador(executar, desistir)
+
+    def agenda(self, funcao: Callable[[], int]) -> None:
+        """`funcao()` roda a cada volta do trabalhador e devolve quantas tarefas pôs na fila."""
+        self._agenda.append(funcao)
+
+    def rodar_agenda(self) -> int:
+        postas = 0
+        for funcao in self._agenda:
+            try:
+                postas += funcao() or 0
+            except Exception:  # noqa: BLE001 — uma agenda com erro não para as outras nem o trabalhador
+                log.exception("fila: erro na agenda %s", getattr(funcao, "__qualname__", funcao))
+        return postas
 
     # ---------------------------------------------------------------- pôr na fila (na transação de quem pede)
     def por(self, c, tipo: str, caso_id: str | None, carga: dict) -> str:
@@ -174,6 +191,7 @@ class Fila:
 
     def _laco(self) -> None:
         while not self._parar.is_set():
+            self.rodar_agenda()
             try:
                 self.rodar_pendentes()
             except Exception:  # noqa: BLE001 — um erro do banco não mata o trabalhador

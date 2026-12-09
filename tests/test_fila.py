@@ -171,3 +171,14 @@ def test_andamento_so_a_situacao_e_sem_registro_de_acesso(app, servicos):
     outra = TestClient(app, headers=APP)
     entrar(outra, "adv-outra@example.com", "frase longa de teste 123")
     assert outra.get(f"/api/casos/{cid}/analise/andamento").status_code == 404        # outra área: nem sabe que existe
+
+
+def test_agenda_roda_e_erro_numa_nao_para_as_outras(servicos):
+    """Sessão 15: a consulta diária do DataJud entra pela agenda do trabalhador."""
+    chamadas = []
+
+    def quebra():
+        raise RuntimeError("falha de teste")
+    servicos.fila.agenda(quebra)
+    servicos.fila.agenda(lambda: chamadas.append(1) or 2)
+    assert servicos.fila.rodar_agenda() == 2 and chamadas == [1]     # a do DataJud (desligado nos testes) põe 0

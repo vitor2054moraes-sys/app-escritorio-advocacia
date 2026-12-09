@@ -12,6 +12,9 @@ r"""Demonstração com dados FICTÍCIOS: os 12 advogados-agentes por área e os 
 - Cada caso passa pelo fluxo de verdade (as mesmas regras e transições do sistema): triagem → documentos → análise →
   pendente (as respostas gravadas entram sem passar pelo MCP "leis") → revisão. A análise é a resposta do advogado-agente da
   área (`casos_ficticios/respostas/<área>.json`), conferida contra o `docs/modelo_resposta.json`.
+- Sessão 15 (módulo 7): o caso de consumidor acompanha dois processos de número FICTÍCIO pelo DataJud GRAVADO
+  (`infra/datajud.DataJudGravado`): nenhum pedido sai do computador. Um tem andamento novo (o alerta aparece) e o outro
+  não é encontrado.
 """
 from __future__ import annotations
 
@@ -32,10 +35,16 @@ from .casos_de_uso.casos import Ator
 from .dominio import triagem as tr
 from .casos_de_uso.contas import Usuario
 from .dominio import documentos
+from .dominio import processos as dp
 from .infra import cofre, relogio, senhas, totp
+from .infra.datajud import DataJudGravado
 
 CASOS = config.RAIZ / "casos_ficticios"
 PORTA_DEMO = 8791
+# sessão 15: números FICTÍCIOS (só o DataJud gravado os vê; o sequencial com 9 = "não encontrado")
+PROCESSOS_DEMO = (dp.com_digitos(4321, 2026, 8, 16, 1), dp.com_digitos(9876543, 2026, 8, 16, 1))
+DATAJUD = DataJudGravado()   # o mesmo na montagem e no servidor da demonstração (os andamentos novos continuam)
+AREA_PROCESSOS = "consumidor"
 AREA_PRONTA_PARA_IA = "consumidor"     # sessão 10: o caso desta área espera o advogado pedir a análise da IA
 # sessão 11: os valores (FICTÍCIOS) por trás dos marcadores do caso pronto, para a mensagem ao cliente sair com nomes
 PSEUDONIMOS_DEMO = {"[EMPRESA_1]": ("empresa", "Loja Exemplo Eletro Ltda"), "[PROTOCOLO_1]": ("outro", "2026-1112-0457")}
@@ -103,7 +112,8 @@ def carregar(local: locais.Local | None = None) -> dict:
         raise RuntimeError(f"a demonstração só monta numa pasta '-demo' (recebeu {local.raiz})")
     if local.raiz.exists():
         shutil.rmtree(local.raiz)
-    s = montar_servicos(local, modelo_ia=IaGravada())   # demonstração: a análise usa as respostas gravadas
+    s = montar_servicos(local, modelo_ia=IaGravada(),   # demonstração: a análise usa as respostas gravadas
+                        consulta_datajud=DATAJUD)          # e o DataJud, andamentos fictícios
     acessos = []
     segredo = totp.novo_segredo()
     admin_id, senha_admin = _usuario(s, "Administrador (você)", "admin@demo.invalid", "admin")
@@ -128,6 +138,7 @@ def carregar(local: locais.Local | None = None) -> dict:
     cat_completo = json.loads((config.RAIZ / "docs" / "areas.json").read_text(encoding="utf-8"))
     catalogo = {a["codigo"]: a for a in cat_completo["areas"]}
     resumo = []
+    caso_com_processos = None
     for arq in sorted(CASOS.glob("*.json")):
         caso = json.loads(arq.read_text(encoding="utf-8"))
         area = caso["area_esperada"]
@@ -148,6 +159,8 @@ def carregar(local: locais.Local | None = None) -> dict:
                                               documento_cifrado=cofre.proteger_texto("(fictício)"),
                                               documento_final="00", criado_em=agora))
         cid = s.casos.criar(Ator.sistema(), cli, area, urg.get("nivel", "nenhuma"), urg.get("motivos", []))
+        if area == AREA_PROCESSOS:
+            caso_com_processos = cid
         with s.banco.transacao() as c:
             c.execute(insert(t_rel).values(id=str(uuid.uuid4()), caso_id=cid, texto_cifrado=cofre.proteger_texto(caso["relato"]),
                                            texto_pseudonimizado=cofre.proteger_texto(caso["relato"]), criado_em=agora))
@@ -223,6 +236,17 @@ def carregar(local: locais.Local | None = None) -> dict:
             with s.banco.transacao() as c:
                 c.execute(update(s.banco.t("casos")).where(s.banco.t("casos").c.id == cid).values(advogado_id=adv.id))
         resumo.append({"area": area, "status": etapa, "analise": resposta is not None and etapa != "documentos_completos"})
+    # sessão 15 (módulo 7): os processos fictícios do caso de consumidor, a primeira consulta e a "do dia seguinte"
+    if caso_com_processos is not None:
+        for numero in PROCESSOS_DEMO:
+            s.processos.cadastrar(advogados[AREA_PROCESSOS], caso_com_processos, dp.formatar(numero))
+        s.fila.rodar_pendentes()
+        t_mon = s.banco.t("monitoramentos")
+        with s.banco.transacao() as c:
+            c.execute(update(t_mon).where(t_mon.c.caso_id == caso_com_processos)
+                      .values(proxima_em=relogio.iso(relogio.agora())))
+        s.processos.agendar_vencidos()
+        s.fila.rodar_pendentes()
     linhas = ["Demonstração do App de Advocacia — dados FICTÍCIOS", f"Abra: http://{config.HOST}:{PORTA_DEMO}", "",
               "Segundo fator das contas da EQUIPE (só na demonstração todas usam a mesma chave):",
               f"  chave do aplicativo: {segredo}",

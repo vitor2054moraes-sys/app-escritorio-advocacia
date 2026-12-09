@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -45,22 +46,36 @@ def _fora(caminho: str) -> bool:
     return any(p == f or p.startswith(f + "/") or f"/{f}/" in f"/{p}" for f in FORA)
 
 
+def _copia_do_que_o_git_leva(destino: Path) -> Path:
+    """Os arquivos versionados e os novos ainda não ignorados, copiados para `destino`. Sessão 15: o `gitleaks dir .`
+    lia também `repos/` e `graph/` (~670 MB de terceiros, fora do git) e passou dos 15 minutos."""
+    nomes = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=RAIZ,
+                           capture_output=True, check=True).stdout.split(b"\0")
+    for nome in filter(None, nomes):
+        rel = nome.decode("utf-8")
+        if (RAIZ / rel).is_file() and not _fora(rel):
+            (destino / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(RAIZ / rel, destino / rel)
+    return destino
+
+
 def gitleaks(tmp: Path) -> tuple[list[dict], str]:
     exe = EXECUTAVEIS["gitleaks"][0]
     achados = []
-    for modo in ("git", "dir"):
+    copia = _copia_do_que_o_git_leva(tmp / "arquivos")
+    for modo, alvo in (("git", "."), ("dir", str(copia))):
         saida = tmp / f"gitleaks_{modo}.json"
-        feito = _rodar([str(exe), modo, ".", "--redact", "--no-banner", "--exit-code", "0", "--report-format", "json",
+        feito = _rodar([str(exe), modo, alvo, "--redact", "--no-banner", "--exit-code", "0", "--report-format", "json",
                         "--report-path", str(saida)])
         if feito.returncode != 0 or not saida.exists():
             raise RuntimeError(f"o gitleaks ({modo}) não terminou: {feito.stderr.strip()[-200:]}")
         for x in json.loads(saida.read_text(encoding="utf-8") or "[]") if saida.exists() else []:
-            if modo == "dir" and _fora(x.get("File", "")):
-                continue
+            if modo == "dir":
+                x["File"] = os.path.relpath(x.get("File", ""), copia)
             achados.append({"severidade": "ALTA", "regra": x.get("RuleID"), "arquivo": x.get("File"),
                             "linha": x.get("StartLine"), "onde": "histórico" if modo == "git" else "arquivos",
                             "descricao": x.get("Description", "")})
-    return achados, "histórico do git e arquivos do projeto"
+    return achados, "histórico do git e os arquivos que o git leva (versionados e novos não ignorados)"
 
 
 def semgrep(tmp: Path) -> tuple[list[dict], str]:

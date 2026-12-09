@@ -392,7 +392,8 @@ async function telaCasos() {
   try { dados = await api("GET", "/api/casos"); } catch (e) { return mostrar(erro(e)); }
   const linhas = dados.casos.map((c) => {
     const tr = el("tr", { classe: "clicavel", tabindex: "0" },
-      el("td", {}, c.numero), el("td", {}, AREAS[c.area] || c.area || "sem área"), el("td", {}, STATUS[c.status] || c.status),
+      el("td", {}, c.numero, c.alertas ? [" ", el("span", { classe: "selo novo", title: "andamento novo em processo do caso" }, `🔔 ${c.alertas}`)] : null),
+      el("td", {}, AREAS[c.area] || c.area || "sem área"), el("td", {}, STATUS[c.status] || c.status),
       el("td", {}, seloUrgencia(c.urgencia)), el("td", { classe: "apagado pequeno" }, c.atualizado_em.replace("T", " ").replace("Z", " UTC")));
     const abrir = () => { location.hash = `#/caso/${c.id}`; };
     tr.addEventListener("click", abrir);
@@ -918,6 +919,78 @@ function blocoCalculos(c) {
   return caixa;
 }
 
+// ------------------------------------------------------------------ processos do caso no DataJud (sessão 15, módulo 7)
+const SELO_PROCESSO = { aguardando: "aguardando", encontrado: "encontrado", nao_encontrado: "não encontrado",
+                        sigiloso: "sigiloso", falhou: "falhou" };
+
+function cartaoProcesso(p, base, redesenhar) {
+  const r = p.resumo;
+  const url = `${base}/${encodeURIComponent(p.id)}`;
+  const acao = (rotulo, fazer) => el("button", { type: "button", classe: "fantasma", ao_clicar: async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try { if (await fazer() !== false) await redesenhar(); else b.disabled = false; }
+    catch (e) { b.disabled = false; b.after(erro(e)); }
+  } }, rotulo);
+  const andamentos = r ? el("details", {},
+    el("summary", {}, `Andamentos (${r.andamentos.length}${r.total_andamentos > r.andamentos.length ? ` de ${r.total_andamentos}` : ""})`),
+    el("table", { classe: "memoria" }, el("thead", {}, el("tr", {}, el("th", {}, "Data"), el("th", {}, "Andamento"), el("th", {}, "Grau"))),
+      el("tbody", {}, r.andamentos.map((a) => el("tr", {},
+        el("td", {}, `${dataBr(a.data)} ${a.data.slice(11, 16)}`),
+        el("td", {}, a.nome, a.complementos.length ? el("span", { classe: "apagado pequeno" }, ` (${a.complementos.join("; ")})`) : null),
+        el("td", {}, a.grau || "—")))))) : null;
+  return el("div", { classe: "cartao" },
+    el("p", {}, el("strong", {}, p.numero), ` · ${p.tribunal} (${p.segmento}) `,
+      el("span", { classe: `selo ${p.situacao}` }, SELO_PROCESSO[p.situacao] || p.situacao),
+      p.alertas_nao_vistos ? [" ", el("span", { classe: "selo novo" }, `🔔 ${p.alertas_nao_vistos} alerta(s)`)] : null,
+      p.ativo ? null : [" ", el("span", { classe: "selo" }, "não acompanhado")]),
+    el("p", { classe: "apagado pequeno" }, p.situacao_texto, p.erro ? `: ${p.erro}` : "", p.na_fila ? " · consulta na fila" : "",
+      ` · última consulta: ${data(p.ultima_em)}`, p.proxima_em && !p.na_fila ? ` · próxima: ${data(p.proxima_em)}` : "",
+      p.por ? ` · cadastrado por ${p.por}` : ""),
+    r ? el("ul", { classe: "pequeno" }, r.instancias.map((i) => el("li", {},
+      [i.grau, i.classe, i.orgao_julgador, i.sistema].filter(Boolean).join(" · "),
+      i.ajuizado_em ? ` · ajuizado em ${dataBr(i.ajuizado_em)}` : ""))) : null,
+    r && r.assuntos.length ? el("p", { classe: "pequeno" }, el("strong", {}, "Assuntos: "), r.assuntos.join("; ")) : null,
+    r && p.situacao !== "encontrado" ? el("p", { classe: "apagado pequeno" }, `Resultado guardado de ${data(p.resultado_em)}.`) : null,
+    andamentos,
+    el("p", {},
+      p.alertas_nao_vistos ? acao("Marcar como visto", () => api("POST", `${url}/visto`)) : null, " ",
+      acao("Consultar agora", () => api("POST", `${url}/consultar`)), " ",
+      acao(p.ativo ? "Parar de acompanhar" : "Voltar a acompanhar", () => api("POST", `${url}/acompanhar`, { ativo: !p.ativo })), " ",
+      acao("Remover", () => (confirm("Remover este processo do caso? O número, o resultado e os alertas guardados são apagados.")
+        ? api("DELETE", url) : false))));
+}
+
+function blocoProcessos(c) {
+  const caixa = el("div", {}, el("p", { classe: "apagado pequeno" }, "Carregando os processos…"));
+  const base = `/api/casos/${encodeURIComponent(c.id)}/processos`;
+  const desenhar = async () => {
+    let d;
+    try { d = await api("GET", base); } catch (e) { return caixa.replaceChildren(erro(e)); }
+    const numero = el("input", { type: "text", name: "numero", required: true, minlength: "20", maxlength: "40",
+                                 autocomplete: "off", placeholder: "0000000-00.0000.0.00.0000" });
+    const f = el("form", { classe: "linha" },
+      campo("Número do processo (padrão CNJ)", numero, "os dígitos são conferidos aqui; para o DataJud vai só o número"),
+      el("button", { type: "submit" }, "Acompanhar este processo"));
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      try { await api("POST", base, { numero: numero.value }); await desenhar(); } catch (e) { f.append(erro(e)); }
+    });
+    caixa.replaceChildren(...[        // replaceChildren não achata listas
+      el("p", { classe: d.datajud.ligado ? "apagado pequeno" : "aviso-area pequeno" }, d.datajud.explicacao),
+      el("p", { classe: "apagado pequeno" }, "Só a equipe vê esta parte. A consulta é automática, uma vez por dia; andamento " +
+        "novo vira alerta aqui e na lista de casos. Justiça Estadual, Federal e do Trabalho, STJ e TST."),
+      d.alertas.map((a) => el("p", { classe: "aviso-area", role: "status" }, "🔔 ", a.mensagem,
+        el("span", { classe: "apagado pequeno" }, ` · ${data(a.criado_em)}`))),
+      f,
+      d.processos.length ? d.processos.map((p) => cartaoProcesso(p, base, desenhar))
+        : el("p", { classe: "apagado" }, "Nenhum processo cadastrado."),
+    ].flat());
+  };
+  desenhar();
+  return caixa;
+}
+
 async function telaCaso(id) {
   let c;
   try { c = await api("GET", `/api/casos/${encodeURIComponent(id)}`); } catch (e) { return mostrar(erro(e)); }
@@ -931,6 +1004,7 @@ async function telaCaso(id) {
     el("h2", {}, "Mudar status"), blocoProximas(c),
     el("h2", {}, "Análise"), blocoPedirAnalise(c), blocoRevisao(c), blocoAnalise(c.analise, c),
     el("h2", {}, "Prazos e cálculos"), blocoCalculos(c),
+    el("h2", {}, "Processos (DataJud)"), blocoProcessos(c),
     el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
 }
 

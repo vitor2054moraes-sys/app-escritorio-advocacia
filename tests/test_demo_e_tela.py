@@ -71,6 +71,22 @@ def test_demo_tem_um_caso_pronto_para_o_advogado_pedir_a_analise(tmp_path, casos
     s.banco.fechar()
 
 
+def test_demo_acompanha_dois_processos_ficticios_sem_sair_do_computador(tmp_path, casos_teste):
+    """Sessão 15 (módulo 7): o DataJud GRAVADO; um processo com andamento novo (o alerta) e um não encontrado."""
+    local = locais.Local(tmp_path / "AppAdvocacia-demo")
+    demo.carregar(local)
+    s = montar_servicos(local, consulta_datajud=demo.DATAJUD)
+    u = s.banco.t("usuarios")
+    with s.banco.leitura() as c:
+        adv = s.contas.usuario(c.execute(select(u.c.id).where(u.c.email == "consumidor@demo.invalid")).scalar())
+    caso = next(c for c in s.casos.listar(adv) if c["area"] == "consumidor")
+    v = s.processos.listar(adv, caso["id"])
+    assert v["datajud"]["modo"] == "gravado" and len(v["alertas"]) == 1
+    assert sorted(p["situacao"] for p in v["processos"]) == ["encontrado", "nao_encontrado"]
+    assert s.auditoria.verificar()["ok"]
+    s.banco.fechar()
+
+
 def test_demo_admin_ve_tudo_e_advogado_so_a_area(tmp_path, casos_teste, monkeypatch):
     monkeypatch.setattr(demo, "AREA_PRONTA_PARA_IA", "nenhuma")
     local = locais.Local(tmp_path / "AppAdvocacia-demo")
