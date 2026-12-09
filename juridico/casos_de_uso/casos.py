@@ -142,7 +142,7 @@ class Casos:
                 ultima = c.execute(select(an).where(an.c.caso_id == caso_id).order_by(an.c.versao.desc()).limit(1)).first()
                 afirmacoes = [dict(r._mapping) for r in c.execute(
                     select(af.c.codigo, af.c.texto, af.c.fonte_id, af.c.artigo, af.c.trecho_citado, af.c.verificacao,
-                           af.c.verificada_por, af.c.motivo_pendencia).where(af.c.analise_id == ultima.id).order_by(af.c.codigo))] if ultima else []
+                           af.c.verificada_por, af.c.url_oficial, af.c.motivo_pendencia).where(af.c.analise_id == ultima.id).order_by(af.c.codigo))] if ultima else []
                 # sessão 11 (módulo 4): as decisões da revisão, a análise como vale e a mensagem enviada
                 rv, ev = self.banco.t("revisoes"), self.banco.t("envios_cliente")
                 revisoes = [{"decisao": r.decisao, "em": r.em, "editada": r.json_editado is not None}

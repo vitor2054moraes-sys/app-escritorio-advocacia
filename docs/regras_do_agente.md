@@ -20,9 +20,12 @@ Valem para a IA do produto E para quem escreve o código dela. Arquivos: `docs/a
 6. Vigência: "sem revogação registrada" NÃO quer dizer "vigente" — dizer o que a fonte informa e de quando é a captura.
 
 **Prazos e cálculos**
-7. Prazo só pela calculadora: dias úteis no CPC (art. 219), dias corridos no CPP (art. 798), feriados nacionais da
-   BrasilAPI — feriado estadual ou municipal que falte vira ALERTA. Sempre com a memória de cálculo.
-8. Correção monetária só pela série oficial (IPCA 433, INPC 188, Selic 4390 no SGS do Banco Central), com memória.
+7. Prazo só pela calculadora: dias úteis no CPC (art. 219), nos Juizados (Lei 9.099, art. 12-A) e na CLT (art. 775),
+   dias corridos no CPP (art. 798); suspensão de 20/12 a 20/01 sempre (só as exceções do CPP, art. 798-A, a
+   afastam); feriados nacionais da BrasilAPI — feriado estadual ou municipal que falte vira ALERTA. Sempre com a
+   memória de cálculo.
+8. Correção monetária só pela série oficial do SGS do Banco Central (IPCA 433, INPC 188, Selic 4390; no trabalhista
+   também IPCA-E 10764 e TR 7811), com memória; vale antes o índice do contrato ou da decisão.
 
 **Urgência**
 9. Prisão, liminar, audiência marcada, violência doméstica ou prazo em menos de 5 dias úteis: urgência 'urgente', no

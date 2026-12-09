@@ -5,7 +5,9 @@ A IA pode ESCREVER "verificada" no JSON, mas quem decide é este verificador:
 - `fonte_id` que não existe em `docs/fontes.json`       → pendente ("fonte fora do catálogo": a regra 5 manda não inventar);
 - fonte do catálogo ainda não conferida (`pendente` lá) → pendente ("fonte do catálogo ainda não conferida");
 - só vira "verificada" com uma conferência por ferramenta registrada (MCP "leis", base local, DataJud) ou pelo advogado.
-  Neste módulo mínimo nenhuma ferramenta roda ainda: tudo sai pendente e o caso vai para "Pendente", como o fluxo manda.
+  Sessão 14: o MCP "leis" confere a afirmação de lei (`infra/leis.py`): o artigo existe, a fonte não o dá como revogado e
+  o `trecho_citado` está, palavra por palavra, no texto (regra 4). Quando a conferência tenta e não confirma, o motivo
+  dela vai junto (`motivos`).
 """
 from __future__ import annotations
 
@@ -23,19 +25,24 @@ class Afirmacao:
     motivo: str | None
 
 
-def verificar(resposta: dict, fontes: dict[str, dict], conferidas: dict[str, str] | None = None) -> list[Afirmacao]:
-    """`fontes`: id -> entrada de docs/fontes.json. `conferidas`: código da afirmação -> quem conferiu (ferramenta)."""
-    conferidas = conferidas or {}
+def verificar(resposta: dict, fontes: dict[str, dict], conferidas: dict[str, str] | None = None,
+              motivos: dict[str, str] | None = None) -> list[Afirmacao]:
+    """`fontes`: id -> entrada de docs/fontes.json. `conferidas`: código da afirmação -> quem conferiu (ferramenta).
+    `motivos`: código -> por que a ferramenta não confirmou (vai para o advogado no lugar do motivo genérico)."""
+    conferidas, motivos = conferidas or {}, motivos or {}
     saida = []
     for x in resposta.get("afirmacoes") or []:
-        codigo = str(x.get("id") or "").strip() or f"A{len(saida) + 1}"
+        dado = str(x.get("id") or "").strip()
+        codigo = dado or f"A{len(saida) + 1}"        # código inventado aqui nunca casa com uma conferência
         fonte, artigo = (x.get("fonte_id") or None), (x.get("artigo") or None)
         if not fonte or not artigo:
             estado, motivo = "pendente", "sem fonte ou sem artigo"
         elif fonte not in fontes:
             estado, motivo = "pendente", "fonte fora do catálogo"
-        elif codigo in conferidas:
+        elif dado and codigo in conferidas:
             estado, motivo = "verificada", None
+        elif dado and codigo in motivos:
+            estado, motivo = "pendente", motivos[codigo]
         elif ((fontes[fonte].get("verificacao") or {}).get("status") or "pendente") != "verificada":
             estado, motivo = "pendente", "fonte do catálogo ainda não conferida"
         else:

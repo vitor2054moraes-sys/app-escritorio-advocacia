@@ -68,3 +68,20 @@ fieldset.coluna { display: grid; gap: 8px; }
 /* sessão 11 (módulo 4): mensagem do advogado ao cliente, com as quebras de linha */
 .mensagem { white-space: pre-wrap; line-height: 1.55; }
 .cartao label { display: block; margin: 8px 0; }
+/* sessão 13 — prazos e cálculos (módulo 5) */
+select { font: inherit; padding: 7px 9px; border: 1px solid var(--borda); border-radius: 7px; background: var(--cartao); }
+h3 { font-size: 15px; margin: 14px 0 6px; }
+.duas-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.duas-colunas .cartao { margin: 0; min-width: 0; }
+.calc label { display: grid; gap: 4px; margin: 0; }
+.calc label.marcar { display: flex; gap: 6px; align-items: center; }
+.calc form.linha { grid-template-columns: minmax(0, 1fr); }
+.calc select, .calc input:not([type=checkbox]) { width: 100%; max-width: 100%; box-sizing: border-box; }
+form.linha.largo { max-width: none; }
+label.marcar { display: flex; gap: 6px; align-items: center; }
+.selo.vencido { background: var(--perigo-fundo); color: var(--perigo); border-color: #f2b8b8; }
+.selo.no_prazo { background: var(--ok-fundo); color: var(--ok); border-color: #b5dcc4; }
+table.memoria { margin: 6px 0; }
+table.memoria td, table.memoria th { font-size: 13px; padding: 4px 7px; }
+details > summary { cursor: pointer; color: var(--marca); margin: 6px 0; }
+[hidden] { display: none !important; }

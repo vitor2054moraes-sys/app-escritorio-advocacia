@@ -240,7 +240,7 @@ class Exemplos:
         else:
             self.casos.mudar_status(Ator.sistema(), cid, "pendente")
             self.casos.mudar_status(Ator("usuario", adv.id, "advogado"), cid, "em_revisao",
-                                    "o advogado confere as fontes na revisão (exemplo: o MCP 'leis' ainda não roda)",
+                                    "o advogado confere as fontes na revisão (exemplo: a resposta gravada entra sem a conferência no MCP 'leis')",
                                     usuario=adv)
 
     def _foto(self, cliente: Usuario, cid: str, linhas: list[str], nome: str) -> dict | None:

@@ -44,6 +44,18 @@ def banco_da_vez(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def sem_rede(monkeypatch):
+    """Sessão 13: nenhum teste vai à BrasilAPI ou ao Banco Central (os testes do módulo 5 trocam as funções de busca)."""
+    from juridico.infra import fontes_publicas
+
+    def _nao(url, *a, **k):
+        raise AssertionError(f"um teste tentou ir à rede: {url}")
+    monkeypatch.setattr(fontes_publicas, "_baixar_json", _nao)
+    # sessão 14: nem ao MCP "leis" (o leis-mcp baixa o texto da norma); os testes dele passam um executor falso
+    monkeypatch.setenv("JURIDICO_LEIS", "desligado")
+
+
+@pytest.fixture(autouse=True)
 def scrypt_leve(monkeypatch):
     monkeypatch.setattr(senhas, "N", 2 ** 10)   # o de verdade é 2^17 (~0,3 s por senha)
     monkeypatch.setattr(senhas, "_FALSO", None)

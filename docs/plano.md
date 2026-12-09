@@ -125,8 +125,8 @@ segurança do ECC) → demonstração. Ao fim de cada um: README atualizado e bi
    - aprovar, corrigir ou recusar;
    - cada fonte marcada como verificada ou pendente.
    - Nada é enviado ao cliente sem aprovação (regra no domínio, com teste).
-5. **Prazos e cálculos:**
-   - dias úteis pelo CPC e dias corridos pelo CPP;
+5. **Prazos e cálculos** (feito na sessão 13; ver `docs/modulos/05-prazos-calculos.md`):
+   - dias úteis no CPC, nos Juizados e na CLT, e dias corridos no CPP;
    - feriados da BrasilAPI, com cache;
    - correção por IPCA, INPC e Selic (`python-bcb`).
    - Cada cálculo mostra a memória de cálculo.
@@ -194,4 +194,17 @@ segurança do ECC) → demonstração. Ao fim de cada um: README atualizado e bi
 3. A chave da Claude API no `.env`, só a partir do módulo 3. O uso gasta créditos.
 4. O município do escritório, para a NFS-e (módulo 6).
 5. Os agentes de revisão do ECC em `.claude/`, sem os hooks.
-6. A primeira execução dos MCP (`uvx` baixa os pacotes e, no "leis", um índice de ~100 MB): só com o seu ok.
+6. ~~A primeira execução dos MCP~~: OK dado em 08/12/2026 e feita na sessão 14 (ver abaixo).
+
+**Resolvidas na sessão 14 (09/12/2026):**
+1. **MCP "leis"** (`leis-mcp@0.3.0`; a 0.3.1 saiu em 06/12 e fica para depois das 2 semanas):
+   - o índice (1.218.990 normas, ~100 MB) fica em `%USERPROFILE%\.cache\leis-mcp`, fora do OneDrive;
+   - o catálogo foi conferido por `tools/conferir_fontes.py`;
+   - a análise confere o trecho citado (`docs/modulos/03-analise.md`).
+2. **MCP "juridico"** (`mcp-juridico-brasil@0.1.0`, publicada em 22/06/2026):
+   - o servidor sobe pelo stdio e lista 9 ferramentas;
+   - a API pública do DataJud aceita a chave pública do CNJ;
+   - a API LIMITA pedidos: deu 429 depois de duas consultas pesadas (`match_all` num tribunal, que estourou o tempo).
+     Só consulta por número de processo, nunca varredura de índice.
+   - Nenhum número de processo foi enviado.
+   - O uso no produto (processos do caso e monitoramento, módulo 7) espera as perguntas do bilhete da sessão 14.

@@ -1,87 +1,71 @@
-# Módulo 5 — Prazos e cálculos (PLANO, aguardando respostas)
+# Módulo 5 — Prazos e cálculos
 
-Sessão 13 (08/12/2026). Só o plano: o código espera as respostas da seção "Perguntas", porque são regras jurídicas e a
-regra do projeto é **perguntar antes de supor**. O que está escrito abaixo como "entendo que" é para o advogado
-conferir; nada disso vira código sem a resposta.
+Sessão 13 (08/12/2026). O plano saiu com 11 perguntas jurídicas, e o usuário respondeu no mesmo dia. O módulo foi
+feito com essas respostas. O que a conta não cobre aparece como ALERTA na memória (regras 7 e 8 de
+`docs/regras_do_agente.md`), e quem confere é o advogado.
 
-## Objetivo
-Uma calculadora que a IA e a equipe usam do mesmo jeito (regras 7 e 8 de `docs/regras_do_agente.md`):
-- **prazo:** data-limite a partir de um ato (intimação, publicação, citação), com a memória de cálculo dia a dia;
-- **correção:** valor atualizado por série oficial do Banco Central, com a memória mês a mês.
-
-A IA nunca calcula de cabeça: ela pede o cálculo à ferramenta, e a memória vai junto para a revisão do advogado.
-
-## Desenho proposto (camadas de sempre)
-| Peça | Onde | O que faz |
+## As respostas do usuário
+| Pergunta | Resposta | Como ficou |
 |---|---|---|
-| Regras de contagem | `dominio/prazos.py` (puro) | Recebe a data do ato, o número de dias, o tipo de contagem e o calendário; devolve a data-limite e a memória (cada dia: conta / não conta e por quê). |
-| Calendário | `infra/feriados.py` | Feriados nacionais da BrasilAPI (`brasilapi_feriados` em `docs/fontes.json`), guardados no banco por ano; feriado estadual, municipal ou suspensão do tribunal que não esteja na lista vira **ALERTA** na memória (regra 7). |
-| Séries | `infra/sgs.py` | IPCA 433, INPC 188, Selic 4390 do SGS (`bcb_sgs`), guardadas no banco por mês; mês sem dado publicado = o cálculo para e diz até quando dá. |
-| Correção | `dominio/correcao.py` (puro) | Valor, data inicial, data final, índice e regra de juros → valor final e memória mês a mês. |
-| Casos de uso | `casos_de_uso/calculos.py` | Quem pode calcular, o cálculo guardado no caso (versão, quem pediu), auditoria sem o valor. |
-| Tela | `web_simples/app.js` | Calculadora na página do caso, com a memória e os alertas visíveis. |
-| IA | ferramenta para o módulo 3 | A análise pede o prazo e a correção à ferramenta; o resultado volta como fonte "calculadora". |
+| Quais contagens? | "TODOS" | CPC (dias úteis, art. 219), Juizados Especiais Cíveis (Lei 9.099, art. 12-A), CLT (art. 775) e CPP (dias corridos, art. 798). |
+| De qual data a contagem começa? | "Por aquela que advogados usam" | **Disponibilização no Diário eletrônico** (padrão da tela): publicação no dia útil seguinte e começo no dia útil depois da publicação (Lei 11.419, art. 4º, §§ 3º e 4º; CPC, art. 224). Também a **intimação pelo sistema** (dia da ciência ou o 10º dia corrido do envio, Lei 11.419, art. 5º) e o **ato em data certa** (pessoal, audiência, juntada; CPC, art. 231). |
+| Recesso de 20/12 a 20/01 | "Não pode ser alterado conforme adm ou advogado" | Sempre aplicado (CPC, art. 220; CLT, art. 775-A; CPP, art. 798-A; Juizados pelo CPC, art. 220). Não há opção para desligar, e um teste confere. Só as exceções que a própria lei traz (CPP, art. 798-A: réu preso, Lei Maria da Penha, medida urgente) o afastam, e elas ficam escritas na memória. |
+| Índice de cada área e regra antes da Lei 14.905/2024 | "Utilize o mais utilizado" | Ver "Regimes" abaixo. A regra de antes de 30/08/2024 é a das tabelas práticas dos tribunais estaduais (INPC + 1% ao mês), com um alerta sobre a decisão da Corte Especial do STJ (Selic). |
+| A BrasilAPI e o Banco Central | "Isso" (só o ano e o código da série) | `infra/fontes_publicas.py`: endereços fixos, prazo curto, resposta conferida, guardado no banco. |
 
-Rede: só a BrasilAPI e a API do Banco Central, e só com o ano ou o código da série (nenhum dado do caso sai). Sem
-dependência nova: o `httpx` já fixado basta (o plano antigo citava `python-bcb`; não é preciso).
+As perguntas que ficaram sem resposta tiveram o padrão mais conservador, e cada uma aparece como alerta:
+- **Prazo em dobro:** o advogado marca, e a memória pede para conferir a hipótese.
+- **Feriado estadual, municipal ou do tribunal:** alerta em todo prazo, como diz a regra 7.
+- **Prazo de direito material** (decadência, prescrição): fica fora desta versão.
+- **Pro rata die:** não entra. A conta usa meses cheios, como as tabelas.
+- **Quem usa a calculadora:** a equipe. O cliente não usa; o que chega a ele é a mensagem do advogado.
 
-## Perguntas (respostas do advogado / do usuário)
+## Regimes de correção (padrão pela área do caso; o advogado pode escolher outro)
+| Regime | Áreas (padrão) | Regra |
+|---|---|---|
+| Cível | consumidor, cível, família, empresarial, imobiliário, penal, proteção patrimonial, defesa processual | Até 08/2024: INPC + juros de 1% ao mês (CC, art. 406; CTN, art. 161, § 1º); antes de 2003, 0,5% (CC de 1916). Desde 09/2024: IPCA + taxa legal = Selic − IPCA, zero se negativa (CC, arts. 389 e 406, com a Lei 14.905/2024). |
+| Trabalhista | trabalhista | Antes do ajuizamento: IPCA-E + juros pela TR (ADC 58; Lei 8.177, art. 39). Do ajuizamento a 08/2024: Selic. Desde 09/2024: IPCA + taxa legal. Alerta: conferir no PJe-Calc. |
+| Fazenda Pública | previdenciário, administrativo | Selic uma única vez desde 12/2021 (EC 113/2021, art. 3º). Antes disso (Temas 810 do STF e 905 do STJ) a conta para e explica. |
+| Tributário | tributário | Selic desde 01/1996 (Lei 9.250/1995, art. 39, § 4º). |
 
-### Prazos processuais
-1. **Quais contagens entram na primeira versão?** Entendo que são:
-   - CPC: dias úteis (art. 219);
-   - CPP: dias corridos (art. 798);
-   - CLT: dias úteis (art. 775);
-   - Juizados Especiais: dias úteis (Lei 9.099, art. 12-A).
+Em todos os regimes:
+- meses cheios, do mês da data inicial ao mês ANTERIOR ao da data final;
+- juros simples sobre o valor corrigido;
+- a deflação entra, sem baixar do valor original;
+- se faltar o mês na série do Banco Central, a conta para e diz até quando dá;
+- não calcula antes do Plano Real (07/1994).
 
-   Fica só CPC + CPP, como diz a regra 7, ou entram as quatro?
-2. **Começo da contagem:**
-   - Entendo que no CPC se exclui o dia do começo e se inclui o do vencimento (art. 224).
-   - No Diário eletrônico, a publicação é o primeiro dia útil depois da disponibilização, e a contagem começa no primeiro
-     dia útil depois da publicação (art. 224, §§ 2º e 3º).
-   - **A calculadora pede a data da disponibilização, a da publicação ou a da intimação?** E ela trata os casos do
-     art. 231 (correio, oficial de justiça, intimação eletrônica com 10 dias para a consulta, Lei 11.419, art. 5º, § 3º)?
-3. **Recesso:**
-   - Entendo que os prazos do CPC ficam suspensos de 20/12 a 20/01 (art. 220), e na CLT também (art. 775-A).
-   - A calculadora aplica essa suspensão sozinha?
-   - E no CPP? Entendo que lá o prazo é contínuo (art. 798), e a calculadora só o prorroga quando termina em domingo ou
-     feriado (§ 3º).
-4. **Prazo em dobro** (Fazenda Pública, MP, Defensoria — arts. 180, 183, 186; litisconsortes, art. 229): a calculadora
-   pergunta quem é a parte, ou fica para o advogado informar o número de dias já dobrado?
-5. **Feriados fora da BrasilAPI** (estaduais, municipais, do tribunal, ponto facultativo, indisponibilidade do sistema
-   do art. 224, § 1º):
-   - só ALERTA, como diz a regra 7?
-   - ou o escritório cadastra os da sua comarca e o alerta fica só para o que não estiver cadastrado?
-6. **Prazos de direito material** (decadência e prescrição, como o CDC art. 26, que a triagem já cita em dias
-   corridos): entram na calculadora ou ficam só com o advogado?
+## Entregas
+| Peça | Onde | O que garante |
+|---|---|---|
+| Contagem | `dominio/prazos.py` (puro) | Os 4 ritos, os 3 eventos, a suspensão fixa, a Súmula 310 e o art. 798, § 3º no CPP, o prazo em dobro, a urgência (regra 9: menos de 5 dias úteis). Memória dia a dia e alertas. |
+| Correção | `dominio/correcao.py` (puro) | Os 4 regimes, as séries do SGS (IPCA 433, INPC 188, Selic 4390, IPCA-E 10764, TR 7811). Memória mês a mês. |
+| Fontes | `infra/fontes_publicas.py` | Feriados por ano e índices por mês guardados (migração 0011). O ano corrente é renovado a cada 30 dias, e o mês ainda não publicado é perguntado de novo no máximo a cada 6 h. Fonte fora do ar = erro 503 claro, nada gravado. |
+| Caso de uso | `casos_de_uso/calculos.py` | Só a equipe que vê o caso; resultado CIFRADO no caso (o vencimento fica em claro para a lista de urgência); auditoria sem valores; ver a lista registra acesso. |
+| Rotas | `GET /casos/{id}/calculos`, `GET …/calculos/opcoes`, `POST …/calculos/prazo`, `POST …/calculos/correcao` | Equipe (administrador, advogado da área, assistente). Outra área: 404. |
+| Tela | `web_simples/app.js` → `blocoCalculos` | Seção "Prazos e cálculos" na página do caso: os dois formulários, a lista com a situação (no prazo, urgente, vencido) e a memória em `<details>`. |
+| Banco | migração 0011 | As tabelas `prazos` e `calculos` da 0001 eram rascunho (sem uso) e foram refeitas; mais `feriados`, `feriados_anos`, `indices_mensais` e `indices_consultas`. |
 
-### Correção e juros
-7. **Qual índice em cada caso, na falta de índice no contrato?** Entendo que, desde a Lei 14.905/2024:
-   - a correção é pelo IPCA (CC art. 389, parágrafo único);
-   - os juros legais são a Selic menos o IPCA, e o resultado negativo vale zero (CC art. 406, §§ 1º e 3º).
+## Conferido
+- O IPCA e o INPC de 2024 vindos do Banco Central dão 4,83% e 4,77%, os acumulados oficiais. Os testes usam esses
+  valores.
+- Os feriados de 2026 e 2027 da BrasilAPI trazem Carnaval, Sexta-feira Santa e Corpus Christi.
+- Na demonstração, com dados reais:
+  - disponibilização em 15/12/2026 e 15 dias úteis no CPC → vence em 10/02/2027, passando pela suspensão e pelo
+    Carnaval de 2027;
+  - R$ 1.000,00 de 15/01/2024 a 10/01/2025 no regime cível → R$ 1.148,16 (INPC + 1% até 08/2024, IPCA + taxa legal
+    depois).
 
-   Perguntas:
-   - Qual a regra para o período ANTES de 30/08/2024 (transição)?
-   - Na área trabalhista vale o que ficou da ADC 58 do STF, ou a Lei 14.905?
-   - Débitos da Fazenda Pública: a Selic uma única vez (EC 113/2021, art. 3º)?
-   - Onde entra o INPC (188)? Tabelas de tribunal? Previdenciário?
-8. **Detalhes do cálculo:**
-   - pro rata die no mês incompleto ou só meses cheios?
-   - mês de IPCA negativo entra (deflação) ou é zerado?
-   - juros simples ou compostos?
-   - termo inicial dos juros: citação, vencimento ou evento danoso, conforme o caso?
-9. **Tabelas dos tribunais** (por exemplo a do TJ do estado do escritório): é preciso bater com alguma, para o
-   advogado comparar?
+## Como testar
+- `tests/test_prazos.py` (16 testes): cada rito, cada evento, a suspensão, o Carnaval, o CPP com e sem exceção, a
+  ciência no sábado, o 10º dia no domingo, o prazo em dobro, a urgência e a entrada inválida.
+- `tests/test_calculos.py` (18 testes): os regimes, a taxa legal negativa, a deflação, os juros a partir de uma data,
+  o mês não publicado, as três fases trabalhistas, os períodos fora da conta, o cifrado e a auditoria, o cache das
+  fontes, a fonte fora do ar e as permissões nas rotas.
+- Nenhum teste vai à rede: o `conftest.py` bloqueia, e os testes trocam as buscas por funções de teste.
 
-### Produto
-10. **Quem usa a calculadora:** só advogado e assistente, ou o cliente também vê o resultado (pela mensagem do
-    advogado, como no módulo 4)?
-11. **Rede:** o servidor pode chamar a BrasilAPI e a API do Banco Central? Só vão o ano e o código da série.
-
-## Testes previstos (antes do código)
-- Contagem com sexta-feira, feriado nacional, fim de mês, ano bissexto e recesso.
-- CPP prorrogado quando termina no domingo.
-- Feriado faltando vira alerta, nunca silêncio.
-- Correção com mês sem dado publicado: o cálculo para e diz até quando dá.
-- Os valores conferidos contra a calculadora do Banco Central (Calculadora do Cidadão) em 3 ou 4 exemplos fixos.
-- Sem rede nos testes: as séries e os feriados vêm de arquivos fictícios.
+## Fora desta versão
+- A IA pedir o prazo e a correção à calculadora (ferramenta na chamada do módulo 3). Hoje a análise escreve "calcular
+  pela calculadora", e o advogado calcula na página do caso.
+- Feriados estaduais e municipais cadastrados pelo escritório (hoje: alerta).
+- Os Temas 810 e 905 (Fazenda antes de 12/2021), pro rata die e prazos de direito material.

@@ -35,9 +35,10 @@ afirmação jurídica vale sem fonte conferida**. O advogado confere, edita e ap
 | 0. Base | pronto | Fluxo do caso que não pula etapa, papéis e sigilo, contas, auditoria encadeada, API protegida |
 | 1. Triagem | pronto | Relato do cliente, área do direito, urgência, pseudonimização |
 | 2. Coleta | pronto | Serviços por área, foto do documento, OCR, identificação, conferência da equipe |
-| 3. Análise da IA | **versão mínima** | Rascunho pelo Claude com saída estruturada, verificador de fontes em código, demonstração sem custo |
+| 3. Análise da IA | **versão mínima** | Rascunho pelo Claude com saída estruturada, verificador de fontes em código, trecho citado conferido no MCP "leis", demonstração sem custo |
 | 4. Revisão | pronto | O advogado confere cada fonte, edita guardando o original, aprova, pede correção à IA ou recusa, e envia ao cliente uma mensagem dele |
-| 5 a 7 | planejado | Prazos e cálculos, execução, monitoramento |
+| 5. Prazos e cálculos | pronto | Prazo em dias úteis ou corridos (CPC, Juizados, CLT, CPP) com a suspensão de 20/12 a 20/01 e a memória dia a dia; correção e juros por série do Banco Central, com o regime de cada área |
+| 6 e 7 | planejado | Execução, monitoramento |
 
 O plano completo está em [docs/plano.md](docs/plano.md), cada módulo em [docs/modulos/](docs/modulos/), e **cada
 decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
@@ -57,6 +58,14 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
   - o que a IA escreve como "verificada" não vale;
   - sem fonte do catálogo, sem artigo ou sem conferência por ferramenta, a afirmação fica pendente, com o motivo;
   - o caso vai para "Pendente", e o advogado confere.
+- **Conferência no MCP "leis"** (1,2 milhão de normas, versão fixa):
+  - o trecho que a IA citou precisa estar, palavra por palavra, no texto do artigo, e a fonte não pode dá-lo como
+    revogado; só assim a afirmação vira "verificada", com o link do normas.leg.br;
+  - as leis do catálogo foram conferidas pela URN, 20 de 21 (`tools/conferir_fontes.py`);
+  - nada do caso sai: a norma vem do catálogo, e o artigo passa por um formato fechado.
+- **Conferido de verdade:** nas respostas gravadas dos 12 casos fictícios, a conferência achou:
+  - um erro de digitação num trecho ("As despachar", em vez de "Ao despachar");
+  - um texto antigo do CTN ("prescreve em cinco anos", hoje "em 5 (cinco) anos").
 - **Falha, testes e demonstração:**
   - a análise é registrada antes da chamada, então uma falha fica gravada e dá para tentar de novo;
   - a chamada roda numa **fila em segundo plano** (uma tabela do banco, sem Redis): erro passageiro da API volta
@@ -66,6 +75,19 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
   - a demonstração usa respostas gravadas, sem custo, e a chamada real liga com a chave da API.
 - As 18 regras do agente estão em [docs/regras_do_agente.md](docs/regras_do_agente.md), e há um agente por área em
   [.claude/agents/](.claude/agents/).
+
+### Prazos e cálculos com memória (módulo 5)
+- **Prazo:** dias úteis no CPC, nos Juizados e na CLT, corridos no CPP (com a Súmula 310 do STF e a prorrogação do
+  art. 798, § 3º), a partir da data que o advogado tem na mão (disponibilização no Diário, intimação pelo sistema com
+  ciência ou o 10º dia, ou o ato). A suspensão de 20/12 a 20/01 entra sempre e não tem botão para desligar; só as
+  exceções do CPP, art. 798-A, a afastam.
+- **Correção e juros:** séries do Banco Central, com o regime de cada área (cível com a transição da Lei 14.905/2024,
+  trabalhista da ADC 58, Fazenda pela EC 113, tributário pela Selic). Meses cheios e juros simples, como as tabelas
+  dos tribunais.
+- **Memória:** o prazo mostra cada dia, com o motivo de contar ou não, e a correção mostra cada mês, com o índice e a
+  regra. O que a conta não cobre vira alerta (feriado estadual ou municipal, índice do contrato).
+- **Conferido:** o IPCA e o INPC de 2024 batem com os acumulados oficiais (4,83% e 4,77%). As fontes guardam o que
+  buscaram, e o pedido leva só o ano ou o código da série.
 
 ### Roda no Windows, no Linux e na nuvem
 | Peça | No Windows (padrão) | Fora do Windows |
@@ -172,7 +194,7 @@ migracoes/          Alembic com SQL congelado (0001 a 0010)
 casos_ficticios/    12 casos de exemplo, um por área, com a resposta do agente
 docs/               plano, módulos, decisões técnicas, regras do agente, áreas, serviços, fontes, LGPD
 .github/workflows/  integração contínua (Windows, Linux, PostgreSQL)
-tests/              pytest (215 testes)
+tests/              pytest (310 testes; 4 só no PostgreSQL)
 ```
 
 ## Sobre o projeto

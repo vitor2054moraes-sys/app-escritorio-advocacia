@@ -540,7 +540,10 @@ function blocoAnalise(a, caso) {
       return el("tr", {}, el("td", {}, x.id),
         el("td", {}, x.texto, x.trecho_citado ? el("blockquote", {}, x.trecho_citado) : null),
         el("td", {}, `${x.fonte_id || "sem fonte"} ${x.artigo || ""}`),
-        el("td", {}, el("span", { classe: `selo ${banco.verificacao}` }, banco.verificacao === "verificada" ? "✓ verificada" : "◌ pendente"),
+        el("td", {}, el("span", { classe: `selo ${banco.verificacao}` }, SELO_VERIFICACAO[banco.verificacao] || "◌ pendente"),
+          banco.verificacao === "verificada" && banco.verificada_por ? el("div", { classe: "apagado pequeno" },
+            QUEM_CONFERIU[banco.verificada_por] || banco.verificada_por,
+            /^https:\/\//.test(banco.url_oficial || "") ? [" · ", el("a", { href: banco.url_oficial, target: "_blank", rel: "noopener noreferrer" }, "texto oficial")] : null) : null,
           banco.motivo_pendencia ? el("div", { classe: "apagado pequeno" }, banco.motivo_pendencia) : null,
           podeConferir && banco.verificacao !== "verificada" ? el("div", { classe: "botoes" },
             el("button", { type: "button", classe: "fantasma pequeno", title: "Li o artigo na fonte oficial e confere",
@@ -774,6 +777,147 @@ function blocoColeta(c) {
     docs.length ? null : el("p", { classe: "apagado pequeno" }, "Nenhum arquivo enviado ainda."));
 }
 
+// ------------------------------------------------------------------ prazos e cálculos (sessão 13, módulo 5)
+// sessão 14: quem conferiu a afirmação (o MCP "leis" confere o trecho citado no texto da lei)
+const SELO_VERIFICACAO = { verificada: "✓ verificada", pendente: "◌ pendente", divergente: "✗ divergente" };
+const QUEM_CONFERIU = { mcp_leis: "conferida no MCP \"leis\"", advogado: "conferida pelo advogado",
+  base_advocacia_aberta: "conferida na base local", datajud: "conferida no DataJud" };
+const SITUACAO_PRAZO = { urgente: "⚠ urgente (menos de 5 dias úteis)", vencido: "✕ vencido", no_prazo: "✓ no prazo" };
+const dataBr = (iso) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—");
+const ROTULO_EVENTO = { diario: "Data da disponibilização no Diário", portal: "Data do envio pelo sistema",
+                        ato: "Data da intimação ou ciência" };
+
+function campo(rotulo, entrada, dica) {
+  return el("label", {}, rotulo, entrada, dica ? el("span", { classe: "apagado pequeno" }, dica) : null);
+}
+
+function escolha(nome, itens, padrao, vazio) {
+  const s = el("select", { name: nome }, vazio ? el("option", { value: "" }, vazio) : null,
+    itens.map((x) => el("option", { value: x.codigo, selected: x.codigo === padrao }, x.nome)));
+  return s;
+}
+
+function memoriaPrazo(p) {
+  return el("details", {}, el("summary", {}, "Memória de cálculo (dia a dia)"),
+    el("table", { classe: "memoria" }, el("thead", {}, el("tr", {}, el("th", {}, "Data"), el("th", {}, "Dia"), el("th", {}, "O que conta"))),
+      el("tbody", {}, p.memoria.map((m) => el("tr", { classe: m.conta ? "" : "apagado" },
+        el("td", {}, dataBr(m.data)), el("td", {}, m.dia_semana), el("td", {}, m.texto))))),
+    el("p", { classe: "pequeno" }, el("strong", {}, "Regras: "), p.bases.join(" · ")),
+    p.alertas.map((a) => el("p", { classe: "aviso-area pequeno" }, "⚠ ", a)));
+}
+
+function cartaoPrazo(p, aberto) {
+  return el("div", { classe: "cartao" },
+    el("p", {}, el("strong", {}, p.descricao || `Prazo de ${p.dias} dia(s)`), " — vence em ",
+      el("strong", {}, `${dataBr(p.vencimento)} (${p.vencimento_dia_semana})`), " ",
+      el("span", { classe: `selo ${p.situacao}` }, SITUACAO_PRAZO[p.situacao] || p.situacao),
+      p.situacao !== "vencido" ? el("span", { classe: "apagado pequeno" }, ` · ${p.dias_uteis_restantes} dia(s) útil(eis) até lá`) : null),
+    el("p", { classe: "apagado pequeno" }, `${p.rito_nome} · ${p.evento_nome} · ${p.dias_contados} dia(s) · começa a contar em ${dataBr(p.inicio)}`,
+      p.por ? ` · calculado por ${p.por}` : "", ` em ${data(p.calculado_em)}`),
+    (() => { const m = memoriaPrazo(p); if (aberto) m.open = true; return m; })());
+}
+
+function cartaoCorrecao(k, aberto) {
+  const det = el("details", {}, el("summary", {}, "Memória de cálculo (mês a mês)"),
+    el("table", { classe: "memoria" },
+      el("thead", {}, el("tr", {}, ["Mês", "Regra", "Correção", "Juros do mês", "Fator acumulado", "Juros acumulados"].map((x) => el("th", {}, x)))),
+      el("tbody", {}, k.memoria.map((m) => el("tr", {}, el("td", {}, m.mes), el("td", {}, m.regra), el("td", {}, m.correcao),
+        el("td", {}, m.juros_mes), el("td", {}, m.fator_acumulado), el("td", {}, m.juros_acumulados))))),
+    el("p", { classe: "pequeno" }, "Séries do Banco Central (SGS): ", k.series.map((x) => `${x.nome} (${x.codigo_sgs})`).join(", ") || "—"),
+    k.alertas.map((a) => el("p", { classe: "aviso-area pequeno" }, "⚠ ", a)));
+  if (aberto) det.open = true;
+  const real = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return el("div", { classe: "cartao" },
+    el("p", {}, el("strong", {}, k.descricao || "Correção e juros"), ": ", real(k.valor), " → ", el("strong", {}, real(k.total)),
+      el("span", { classe: "apagado pequeno" }, ` (corrigido ${real(k.valor_corrigido)} + juros ${real(k.juros)}, ${k.juros_percentual})`)),
+    el("p", { classe: "apagado pequeno" }, `${k.regime_nome} · de ${dataBr(k.data_inicial)} a ${dataBr(k.data_final)} · ${k.meses} mês(es) · fator ${k.fator}`,
+      k.por ? ` · calculado por ${k.por}` : "", ` em ${data(k.calculado_em)}`),
+    det);
+}
+
+function blocoCalculos(c) {
+  const caixa = el("div", {}, el("p", { classe: "apagado pequeno" }, "Carregando a calculadora…"));
+  const base = `/api/casos/${encodeURIComponent(c.id)}/calculos`;
+  let novo = null;      // o último calculado aparece com a memória aberta
+  const desenhar = async () => {
+    let op, lista;
+    try { [op, lista] = await Promise.all([api("GET", `${base}/opcoes`), api("GET", base)]); }
+    catch (e) { return caixa.replaceChildren(erro(e)); }
+    // ---- prazo
+    const rito = escolha("rito", op.ritos, op.rito_padrao);
+    const evento = escolha("evento", op.eventos, op.evento_padrao);
+    const dataEvento = el("input", { type: "date", required: true, name: "data_evento" });
+    const rotuloData = campo(ROTULO_EVENTO[op.evento_padrao], dataEvento);
+    const ciencia = campo("Data da ciência (se a intimação foi aberta)", el("input", { type: "date", name: "data_ciencia" }),
+      "sem ciência, vale o 10º dia corrido depois do envio (Lei 11.419/2006, art. 5º, § 3º)");
+    const excecao = campo("Exceção da lei (só processo penal)", escolha("excecao_cpp", op.excecoes_cpp, "", "nenhuma: o prazo fica suspenso no recesso"));
+    const ajustar = () => {
+      rotuloData.firstChild.textContent = ROTULO_EVENTO[evento.value];
+      ciencia.hidden = evento.value !== "portal";
+      excecao.hidden = rito.value !== "cpp";
+    };
+    rito.addEventListener("change", ajustar); evento.addEventListener("change", ajustar);
+    const fPrazo = el("form", { classe: "linha largo" },
+      campo("Rito", rito), campo("A partir de", evento), rotuloData, ciencia,
+      campo("Prazo em dias", el("input", { type: "number", name: "dias", min: "1", max: "365", required: true })),
+      el("label", { classe: "marcar" }, el("input", { type: "checkbox", name: "em_dobro" }), " Prazo em dobro (Fazenda, MP, Defensoria…)"),
+      excecao,
+      campo("Descrição (opcional)", el("input", { type: "text", name: "descricao", maxlength: "200", placeholder: "ex.: contestação" })),
+      el("p", { classe: "apagado pequeno" }, "A suspensão de 20/12 a 20/01 entra sempre (CPC, art. 220; CLT, art. 775-A; CPP, art. 798-A) e não se desliga."),
+      el("button", { type: "submit" }, "Calcular o prazo"));
+    ajustar();
+    fPrazo.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const f = new FormData(fPrazo);
+      const corpo = { rito: f.get("rito"), evento: f.get("evento"), data_evento: f.get("data_evento"),
+                      dias: Number(f.get("dias")), em_dobro: f.get("em_dobro") === "on",
+                      descricao: f.get("descricao") || null };
+      if (corpo.evento === "portal" && f.get("data_ciencia")) corpo.data_ciencia = f.get("data_ciencia");
+      if (corpo.rito === "cpp" && f.get("excecao_cpp")) corpo.excecao_cpp = f.get("excecao_cpp");
+      try { novo = (await api("POST", `${base}/prazo`, corpo)).id; await desenhar(); }
+      catch (e) { fPrazo.append(erro(e)); }
+    });
+    // ---- correção
+    const regime = escolha("regime", op.regimes, op.regime_padrao);
+    const ajuizamento = campo("Data do ajuizamento (trabalhista)", el("input", { type: "date", name: "data_ajuizamento" }));
+    const ajustarRegime = () => { ajuizamento.hidden = regime.value !== "trabalhista"; };
+    regime.addEventListener("change", ajustarRegime);
+    const fCorr = el("form", { classe: "linha largo" },
+      campo("Valor (R$)", el("input", { type: "text", inputmode: "decimal", name: "valor", required: true, placeholder: "1.234,56" })),
+      campo("Data inicial (do débito)", el("input", { type: "date", name: "data_inicial", required: true })),
+      campo("Data final (do cálculo)", el("input", { type: "date", name: "data_final", required: true })),
+      campo("Regime", regime, "o padrão vem da área do caso; vale o índice do contrato ou da decisão, se houver"),
+      ajuizamento,
+      campo("Início dos juros (opcional)", el("input", { type: "date", name: "data_juros" }), "ex.: a citação; sem data, os juros contam desde a data inicial"),
+      campo("Descrição (opcional)", el("input", { type: "text", name: "descricao", maxlength: "200" })),
+      el("button", { type: "submit" }, "Calcular a correção"));
+    ajustarRegime();
+    fCorr.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const f = new FormData(fCorr);
+      const valor = String(f.get("valor")).trim().replace(/\./g, "").replace(",", ".");
+      const corpo = { valor, data_inicial: f.get("data_inicial"), data_final: f.get("data_final"),
+                      regime: f.get("regime"), descricao: f.get("descricao") || null };
+      if (f.get("data_juros")) corpo.data_juros = f.get("data_juros");
+      if (corpo.regime === "trabalhista" && f.get("data_ajuizamento")) corpo.data_ajuizamento = f.get("data_ajuizamento");
+      try { novo = (await api("POST", `${base}/correcao`, corpo)).id; await desenhar(); }
+      catch (e) { fCorr.append(erro(e)); }
+    });
+    caixa.replaceChildren(...[        // replaceChildren não achata listas (escreveria "[object HTMLDivElement]")
+      el("p", { classe: "apagado pequeno" }, "Feriados nacionais da BrasilAPI e índices do Banco Central (o pedido leva só o ano ou o " +
+        "código da série). Cada cálculo fica guardado no caso, com a memória, para o advogado conferir."),
+      el("div", { classe: "duas-colunas" },
+        el("div", { classe: "cartao calc" }, el("h3", {}, "Prazo"), fPrazo),
+        el("div", { classe: "cartao calc" }, el("h3", {}, "Correção monetária e juros"), fCorr)),
+      el("h3", {}, `Prazos calculados (${lista.prazos.length})`),
+      lista.prazos.length ? lista.prazos.map((p) => cartaoPrazo(p, p.id === novo)) : el("p", { classe: "apagado" }, "Nenhum ainda."),
+      el("h3", {}, `Correções calculadas (${lista.correcoes.length})`),
+      lista.correcoes.length ? lista.correcoes.map((k) => cartaoCorrecao(k, k.id === novo)) : el("p", { classe: "apagado" }, "Nenhuma ainda.")].flat());
+  };
+  desenhar();
+  return caixa;
+}
+
 async function telaCaso(id) {
   let c;
   try { c = await api("GET", `/api/casos/${encodeURIComponent(id)}`); } catch (e) { return mostrar(erro(e)); }
@@ -786,6 +930,7 @@ async function telaCaso(id) {
     el("h2", {}, "Relato (pseudonimizado)"), el("div", { classe: "cartao" }, c.relato || "—"),
     el("h2", {}, "Mudar status"), blocoProximas(c),
     el("h2", {}, "Análise"), blocoPedirAnalise(c), blocoRevisao(c), blocoAnalise(c.analise, c),
+    el("h2", {}, "Prazos e cálculos"), blocoCalculos(c),
     el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
 }
 

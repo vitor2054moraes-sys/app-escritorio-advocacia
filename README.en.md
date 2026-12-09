@@ -35,9 +35,10 @@ never the AI's analysis.
 | 0. Foundation | done | Case workflow that cannot skip steps, roles and confidentiality, accounts, chained audit log, hardened API |
 | 1. Triage | done | Client's account of the case, area of law, urgency, pseudonymization |
 | 2. Collection | done | Services by area, document photos, OCR, document identification, team review |
-| 3. AI analysis | **minimal version** | Draft by Claude with structured output, source verifier in code, zero-cost demo |
+| 3. AI analysis | **minimal version** | Draft by Claude with structured output, source verifier in code, quotes checked against the "leis" MCP server, zero-cost demo |
 | 4. Review | done | The lawyer checks each source, edits while keeping the original, approves, asks the AI for a correction or declines, and sends the client their own message |
-| 5 to 7 | planned | Deadlines and calculations, execution, monitoring |
+| 5. Deadlines and calculations | done | Deadlines in business or calendar days (civil, small claims, labor and criminal procedure) with the 20 Dec–20 Jan suspension and a day-by-day log; monetary correction and interest from Central Bank series, with each area's regime |
+| 6 and 7 | planned | Execution, monitoring |
 
 The full plan is in [docs/plano.md](docs/plano.md) and each module is in [docs/modulos/](docs/modulos/). Every
 technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md) (Portuguese).
@@ -60,6 +61,15 @@ technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tec
   - a claim without a catalog source, without an article, or not yet checked by a tool stays *pending*, with the
     reason;
   - the case moves to "Pending" for the lawyer to check.
+- **Checked against the "leis" MCP server** (1.2 million Brazilian laws, pinned version):
+  - the passage the model quoted must appear word for word in the article text, and the source must not mark it as
+    repealed; only then the claim becomes "verified", with the official normas.leg.br link;
+  - the laws in the catalog were checked by their URN, 20 of 21 (`tools/conferir_fontes.py`);
+  - nothing from the case leaves the machine: the law comes from the catalog, and the article goes through a closed
+    format.
+- **Tested for real:** on the recorded answers of the 12 fictional cases, the check found:
+  - a typo in a quote;
+  - an outdated wording of the Tax Code ("cinco anos", now "5 (cinco) anos").
 - **Failures, tests and demo:**
   - the analysis is recorded before the call, so failures are kept and can be retried;
   - the call runs in a **background queue** (a database table, no Redis): transient API errors go back to the
@@ -67,6 +77,20 @@ technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tec
   - refusals, truncation and broken JSON are handled;
   - tests use a fake model;
   - the demo replays recorded answers at no cost, and real calls switch on with an API key.
+
+### Deadlines and calculations with a full log (module 5)
+- **Deadlines:** business days for civil procedure, small claims and labor courts, calendar days for criminal
+  procedure (with STF precedent 310 and the art. 798 § 3 extension), counted from the date the lawyer actually has
+  (official gazette availability, electronic notice with acknowledgement or the 10-day default, or a dated act). The
+  20 Dec–20 Jan suspension always applies and cannot be switched off; only the criminal-procedure exceptions of
+  art. 798-A lift it.
+- **Correction and interest:** Central Bank series, with each area's regime (civil with the Law 14,905/2024
+  transition, labor per ADC 58, government debts per EC 113, tax by Selic). Whole months and simple interest, like
+  the courts' tables.
+- **Log:** every day of a deadline shows whether it counts and why, and every month of a correction shows the index
+  and the rule. What the calculation does not cover becomes a warning (state or city holidays, a contract index).
+- **Checked:** 2024 IPCA and INPC match the official totals (4.83% and 4.77%). Public data is cached, and the request
+  carries only the year or the series code.
 
 ### Runs on Windows, Linux and in the cloud
 | Piece | Windows (default) | Elsewhere |

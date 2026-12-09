@@ -359,35 +359,30 @@ CREATE TABLE envios_cliente (
 );
 
 -- ------------------------------------------------------------------ prazos, cálculos e execução
+-- (migração 0011, sessão 13 — módulo 5) a entrada e a memória ficam cifradas; o vencimento, em claro
 CREATE TABLE prazos (
-    id                      TEXT PRIMARY KEY,
-    caso_id                 TEXT NOT NULL REFERENCES casos(id),
-    descricao               TEXT NOT NULL,
-    regra                   TEXT NOT NULL CHECK (regra IN ('cpc_dias_uteis', 'cpp_dias_corridos', 'dias_corridos')),
-    data_inicio             TEXT NOT NULL,         -- data da intimação/publicação
-    dias                    INTEGER NOT NULL,
-    uf                      TEXT,
-    municipio_ibge          TEXT,
-    data_fim                TEXT NOT NULL,
-    feriados_considerados   TEXT NOT NULL,         -- JSON: as datas que entraram na conta
-    memoria_calculo         TEXT NOT NULL,         -- texto: como se chegou à data
-    conferido_por           TEXT REFERENCES usuarios(id),
-    calculado_em            TEXT NOT NULL
+    id                  TEXT PRIMARY KEY,
+    caso_id             TEXT NOT NULL REFERENCES casos(id),
+    rito                TEXT NOT NULL CHECK (rito IN ('cpc', 'juizado', 'clt', 'cpp')),
+    evento              TEXT NOT NULL CHECK (evento IN ('diario', 'portal', 'ato')),
+    dias                INTEGER NOT NULL CHECK (dias > 0),
+    vencimento          TEXT NOT NULL,             -- em claro: a lista dos vencimentos (urgência) não abre o cofre
+    resultado_cifrado   TEXT NOT NULL,             -- a entrada, a memória dia a dia e os alertas (cofre)
+    calculado_por       TEXT NOT NULL REFERENCES usuarios(id),
+    calculado_em        TEXT NOT NULL
 );
-CREATE INDEX prazos_vencimento ON prazos (data_fim);
+CREATE INDEX prazos_vencimento ON prazos (vencimento);
+CREATE INDEX prazos_caso ON prazos (caso_id);
 
 CREATE TABLE calculos (
-    id                      TEXT PRIMARY KEY,
-    caso_id                 TEXT NOT NULL REFERENCES casos(id),
-    tipo                    TEXT NOT NULL CHECK (tipo IN ('correcao_ipca', 'correcao_inpc', 'selic', 'juros_simples')),
-    valor_original_centavos INTEGER NOT NULL,
-    data_inicial            TEXT NOT NULL,
-    data_final              TEXT NOT NULL,
-    serie_sgs               INTEGER,               -- IPCA 433, INPC 188, Selic acumulada no mês 4390
-    valor_final_centavos    INTEGER NOT NULL,
-    memoria_calculo         TEXT NOT NULL,
-    calculado_em            TEXT NOT NULL
+    id                  TEXT PRIMARY KEY,
+    caso_id             TEXT NOT NULL REFERENCES casos(id),
+    regime              TEXT NOT NULL CHECK (regime IN ('civel', 'trabalhista', 'fazenda', 'tributario')),
+    resultado_cifrado   TEXT NOT NULL,             -- valores, datas, memória mês a mês e alertas (cofre)
+    calculado_por       TEXT NOT NULL REFERENCES usuarios(id),
+    calculado_em        TEXT NOT NULL
 );
+CREATE INDEX calculos_caso ON calculos (caso_id);
 
 CREATE TABLE tarefas (
     id              TEXT PRIMARY KEY,
@@ -400,6 +395,29 @@ CREATE TABLE tarefas (
     vence_em        TEXT,
     criada_em       TEXT NOT NULL,
     concluida_em    TEXT
+);
+
+-- Fontes públicas guardadas (o pedido só leva o ano ou o código da série — autorização do usuário, 08/12/2026)
+CREATE TABLE feriados (
+    data        TEXT PRIMARY KEY,                  -- AAAA-MM-DD
+    nome        TEXT NOT NULL,
+    ano         INTEGER NOT NULL
+);
+CREATE TABLE feriados_anos (
+    ano         INTEGER PRIMARY KEY,
+    fonte       TEXT NOT NULL,
+    obtido_em   TEXT NOT NULL
+);
+CREATE TABLE indices_mensais (
+    serie       INTEGER NOT NULL,                  -- código do SGS do Banco Central
+    mes         TEXT NOT NULL,                     -- AAAA-MM
+    valor       TEXT NOT NULL,                     -- variação do mês em %, como o Banco Central publica
+    obtido_em   TEXT NOT NULL,
+    PRIMARY KEY (serie, mes)
+);
+CREATE TABLE indices_consultas (
+    serie           INTEGER PRIMARY KEY,
+    consultado_em   TEXT NOT NULL
 );
 
 CREATE TABLE honorarios (

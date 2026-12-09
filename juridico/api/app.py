@@ -24,7 +24,9 @@ from fastapi.staticfiles import StaticFiles
 from .. import config, locais
 from ..casos_de_uso import areas as uc_areas
 from ..casos_de_uso.analise import Analise
+from ..casos_de_uso.calculos import Calculos
 from ..infra.fila import Fila
+from ..infra.fontes_publicas import FontesPublicas
 from ..casos_de_uso.casos import Casos, CasoNaoEncontrado
 from ..casos_de_uso.coleta import Coleta
 from ..casos_de_uso.exemplos import Exemplos
@@ -33,7 +35,7 @@ from ..casos_de_uso.privacidade import Privacidade
 from ..casos_de_uso.revisao import Revisao
 from ..casos_de_uso.triagem import Triagem
 from ..dominio.fluxo import ErroFluxo
-from ..infra import chaves, ia, mensagens
+from ..infra import chaves, ia, leis, mensagens
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco
 from . import politica, rotas
@@ -68,6 +70,7 @@ class Servicos:
     analise: Analise
     revisao: Revisao
     fila: Fila
+    calculos: Calculos
 
 
 def _banco_novo(banco: Banco) -> bool:
@@ -76,9 +79,10 @@ def _banco_novo(banco: Banco) -> bool:
         return not any(c.execute(select(func.count()).select_from(banco.t(t))).scalar() for t in ("usuarios", "auditoria"))
 
 
-def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher") -> Servicos:
+def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher", mcp_leis="escolher") -> Servicos:
     """`modelo_ia`: "escolher" (pela chave/ambiente: `infra/ia.escolher`), None (desligada) ou um modelo pronto
-    (a demonstração passa as respostas gravadas; os testes, um falso)."""
+    (a demonstração passa as respostas gravadas; os testes, um falso). `mcp_leis` (sessão 14): "escolher"
+    (`JURIDICO_LEIS` e o `uvx`: `infra/leis.Leis.do_ambiente`), None (desligado) ou um adaptador pronto."""
     local = (local or locais.padrao()).criar()
     url = config.banco_url()
     banco = Banco(url) if url else Banco.em_arquivo(local.banco)
@@ -96,10 +100,12 @@ def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher") -> 
     exemplos = Exemplos(banco, auditoria, contas, casos, triagem, coleta, local)
     modelo = ia.escolher(local.raiz) if modelo_ia == "escolher" else modelo_ia
     fila = Fila(banco)     # sessão 13: a chamada da IA roda em segundo plano (o servidor liga o trabalhador)
-    analise = Analise(banco, auditoria, casos, privacidade, modelo, fila)
+    conferencia_leis = leis.Leis.do_ambiente() if mcp_leis == "escolher" else mcp_leis
+    analise = Analise(banco, auditoria, casos, privacidade, modelo, fila, conferencia_leis)
     revisao = Revisao(banco, auditoria, casos, contas, triagem.catalogo, analise.schema, analise.fontes)
+    calculos = Calculos(banco, auditoria, casos, FontesPublicas(banco))   # sessão 13: módulo 5 (prazos e cálculos)
     return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos, analise, revisao,
-                    fila)
+                    fila, calculos)
 
 
 # telemetria do FastAPI DESLIGADA de forma explícita (hoje não exportaria nada — só o opentelemetry-api está instalado —,

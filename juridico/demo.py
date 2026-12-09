@@ -10,7 +10,7 @@ r"""Demonstração com dados FICTÍCIOS: os 12 advogados-agentes por área e os 
   no aplicativo autenticador serve para todas); sem celular, `python -m juridico codigo-demo` mostra o código de agora.
   O cliente fictício (`cliente@demo.invalid`) vem SEM o fator, para ver o cadastro com o QR code no 1º login.
 - Cada caso passa pelo fluxo de verdade (as mesmas regras e transições do sistema): triagem → documentos → análise →
-  pendente (as fontes ainda não foram conferidas no MCP "leis") → revisão. A análise é a resposta do advogado-agente da
+  pendente (as respostas gravadas entram sem passar pelo MCP "leis") → revisão. A análise é a resposta do advogado-agente da
   área (`casos_ficticios/respostas/<área>.json`), conferida contra o `docs/modelo_resposta.json`.
 """
 from __future__ import annotations
@@ -214,7 +214,7 @@ def carregar(local: locais.Local | None = None) -> dict:
             else:
                 s.casos.mudar_status(Ator.sistema(), cid, "pendente")
                 s.casos.mudar_status(Ator.de_usuario(adv), cid, "em_revisao",
-                                     "o advogado confere as fontes na revisão (demonstração: o MCP 'leis' ainda não roda)",
+                                     "o advogado confere as fontes na revisão (demonstração: a resposta gravada entra sem a conferência no MCP 'leis')",
                                      usuario=adv)
                 etapa = "em_revisao"
             if recusa and valido:

@@ -2,6 +2,8 @@
 Rotas `def` (não `async`): o FastAPI as roda numa linha de execução separada, e o banco não trava o servidor."""
 from __future__ import annotations
 
+from datetime import date
+from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
@@ -504,6 +506,56 @@ def andamento_analise(request: Request, cid: str = Path(..., pattern=ID),
                       u: Usuario = Depends(exige("admin", "advogado", "assistente"))):
     """Sessão 13: só a situação do pedido (a tela consulta enquanto a tarefa roda), sem o conteúdo do caso."""
     return _servicos(request).analise.andamento(u, cid)
+
+
+# ------------------------------------------------------------------ prazos e cálculos (sessão 13, módulo 5)
+class PedidoPrazo(BaseModel):
+    rito: Literal["cpc", "juizado", "clt", "cpp"]
+    evento: Literal["diario", "portal", "ato"]
+    data_evento: date
+    dias: int = Field(..., ge=1, le=365)
+    data_ciencia: date | None = None
+    em_dobro: bool = False
+    excecao_cpp: Literal["reu_preso", "maria_da_penha", "urgente"] | None = None
+    descricao: str | None = Field(None, max_length=200)
+
+
+class PedidoCorrecao(BaseModel):
+    valor: Decimal = Field(..., gt=0, le=Decimal("1000000000000"), max_digits=15, decimal_places=2)
+    data_inicial: date
+    data_final: date
+    regime: Literal["civel", "trabalhista", "fazenda", "tributario"] | None = None
+    data_juros: date | None = None
+    data_ajuizamento: date | None = None
+    descricao: str | None = Field(None, max_length=200)
+
+
+EQUIPE = ("admin", "advogado", "assistente")
+
+
+@api.get("/casos/{cid}/calculos")
+def listar_calculos(request: Request, cid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    """Os prazos (com a situação de hoje: no prazo, urgente, vencido) e as correções guardados no caso."""
+    return _servicos(request).calculos.listar(u, cid)
+
+
+@api.get("/casos/{cid}/calculos/opcoes")
+def opcoes_calculos(request: Request, cid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).calculos.opcoes(u, cid)
+
+
+@api.post("/casos/{cid}/calculos/prazo")
+def calcular_prazo(p: PedidoPrazo, request: Request, cid: str = Path(..., pattern=ID),
+                   u: Usuario = Depends(exige(*EQUIPE))):
+    """A data-limite com a memória dia a dia (consulta a BrasilAPI só com o ano, se o ano ainda não estiver guardado)."""
+    return _servicos(request).calculos.prazo(u, cid, **p.model_dump())
+
+
+@api.post("/casos/{cid}/calculos/correcao")
+def calcular_correcao(p: PedidoCorrecao, request: Request, cid: str = Path(..., pattern=ID),
+                      u: Usuario = Depends(exige(*EQUIPE))):
+    """Valor corrigido e juros com a memória mês a mês (consulta o Banco Central só com o código da série)."""
+    return _servicos(request).calculos.correcao(u, cid, **p.model_dump())
 
 
 # ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)

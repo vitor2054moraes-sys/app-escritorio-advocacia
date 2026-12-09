@@ -111,11 +111,20 @@ class Rascunhos(unittest.TestCase):
         cls.ids_fontes = [f["id"] for f in cls.fontes["fontes"]]
 
     # ---------------------------------------------------------------- catálogos
-    def test_fontes_sem_repeticao_e_todas_pendentes(self):
+    def test_fontes_sem_repeticao_e_verificadas_so_com_prova(self):
+        """Toda fonte nasce pendente. Sessão 14: a lei só vira "verificada" pelo `tools/conferir_fontes.py` (MCP "leis"),
+        que grava a data e o commit do acervo conferido."""
         self.assertEqual(len(self.ids_fontes), len(set(self.ids_fontes)))
         for f in self.fontes["fontes"]:
             self.assertIn(f["tipo"], self.fontes["tipos"], f["id"])
-            self.assertEqual(f["verificacao"]["status"], "pendente", f"{f['id']}: rascunho não pode nascer verificado")
+            v = f["verificacao"]
+            self.assertIn(v["status"], ("pendente", "verificada"), f["id"])
+            if v["status"] == "verificada":
+                self.assertEqual((f["tipo"], v["como"]), ("lei", "mcp_leis"), f"{f['id']}: só lei conferida no MCP 'leis'")
+                self.assertRegex(v.get("verificado_em") or "", r"^\d{4}-\d{2}-\d{2}$", f["id"])
+                self.assertRegex(v.get("acervo") or "", r"^[0-9a-f]{12}$", f"{f['id']}: falta o commit do acervo")
+            else:
+                self.assertIsNone(v.get("verificado_em"), f"{f['id']}: pendente não tem data de verificação")
             if f["tipo"] == "lei" and f["urn_lexml"]:
                 self.assertRegex(f["urn_lexml"], r"^urn:lex:br:federal:[a-z.]+:\d{4}-\d{2}-\d{2};\d+$", f["id"])
         for m in self.fontes["modulos"].values():

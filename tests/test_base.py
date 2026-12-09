@@ -26,7 +26,7 @@ def test_migracoes_dao_o_mesmo_banco_que_o_schema(servicos):
     direto.executescript((RAIZ / "db" / "schema.sql").read_text(encoding="utf-8"))
     migrado = sqlite3.connect(servicos.local.banco)
     assert _colunas(migrado) == _colunas(direto)
-    assert migrado.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0010"
+    assert migrado.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0011"
     assert migrado.execute("SELECT COUNT(*) FROM transicoes_status").fetchone()[0] == \
         direto.execute("SELECT COUNT(*) FROM transicoes_status").fetchone()[0]
 

@@ -94,7 +94,7 @@ def test_rascunho_vai_para_pendente_e_a_ia_so_ve_o_pseudonimizado(servicos, com_
     cid, _ = _caso_pronto(servicos)
     adv = _usuario(servicos, "advogado", ["consumidor"])
     visto = _analisar(servicos, adv, cid)
-    assert visto["status"] == "pendente"                                   # fontes do catálogo ainda não conferidas
+    assert visto["status"] == "pendente"                    # MCP "leis" desligado nos testes: nada conferido por ferramenta
     a = visto["analise"]
     assert a["versao"] == 1 and a["modelo"] == "modelo-falso" and a["schema_valido"] and a["tokens_saida"] == 800
     assert a["afirmacoes"] and all(x["verificacao"] == "pendente" and x["motivo_pendencia"] for x in a["afirmacoes"])
