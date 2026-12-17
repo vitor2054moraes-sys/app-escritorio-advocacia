@@ -44,6 +44,16 @@ def _git(*args: str) -> str:
     return r.stdout
 
 
+def _pasta_git() -> Path:
+    """A pasta do repositório git. Com o .git fora da pasta do projeto (um arquivo `gitdir:`, como quando o
+    repositório sai do OneDrive), `RAIZ / ".git"` é um arquivo: quem diz onde fica é o próprio git."""
+    d = _git("rev-parse", "--git-common-dir").strip()
+    if not d:
+        return RAIZ / ".git"
+    p = Path(d)
+    return p if p.is_absolute() else RAIZ / p
+
+
 def termos_privados() -> list[str]:
     """Valores sensíveis lidos NA HORA (nunca gravados no repositório)."""
     termos: set[str] = set()
@@ -61,7 +71,7 @@ def termos_privados() -> list[str]:
                 if len(valor) >= 6 and valor.lower() not in ("seu nome seu@email.com",):
                     termos.add(valor)
                     termos.update(m.group(0) for m in EMAIL.finditer(valor))
-    extra = RAIZ / ".git" / "info" / "termos-privados"
+    extra = _pasta_git() / "info" / "termos-privados"
     if extra.exists():
         termos.update(t.strip() for t in extra.read_text(encoding="utf-8").splitlines() if len(t.strip()) >= 4)
     return sorted(termos, key=len, reverse=True)

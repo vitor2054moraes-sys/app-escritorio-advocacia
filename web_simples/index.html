@@ -18,10 +18,17 @@
       <a href="#/lgpd" id="menu-lgpd" hidden>Pedidos LGPD</a>
       <a href="#/conta" id="menu-conta" hidden>Minha conta</a>
       <span id="quem"></span>
+      <button type="button" id="b-guia" class="fantasma">Guia</button>
       <button type="button" id="sair">Sair</button>
     </nav>
   </header>
   <main id="tela" aria-live="polite"></main>
+  <div class="guia" id="guia" role="dialog" aria-modal="false" aria-labelledby="guia-titulo" aria-describedby="guia-texto" tabindex="-1" hidden>
+    <p class="guia-contagem" id="guia-contagem"></p>
+    <h2 id="guia-titulo"></h2>
+    <p id="guia-texto"></p>
+    <div class="guia-botoes"><button type="button" class="fantasma" id="guia-voltar">Voltar</button><button type="button" id="guia-proximo">Próximo</button><button type="button" class="fantasma" id="guia-pular">Pular o guia</button></div>
+  </div>
   <noscript>Esta tela precisa de JavaScript.</noscript>
 </body>
 </html>

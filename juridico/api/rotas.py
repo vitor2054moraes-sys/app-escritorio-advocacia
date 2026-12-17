@@ -28,7 +28,7 @@ def _servicos(request: Request):
 
 def _usuario_publico(u: Usuario) -> dict:
     return {"id": u.id, "nome": u.nome, "papel": u.papel, "trocar_senha": u.trocar_senha, "areas": sorted(u.areas),
-            "cadastrar_segundo_fator": u.cadastrar_segundo_fator}
+            "cadastrar_segundo_fator": u.cadastrar_segundo_fator, "guia_visto": u.guia_visto}
 
 
 def _url_base(request: Request) -> str:
@@ -175,6 +175,13 @@ class PedidoRedefinir(BaseModel):
 def redefinir(p: PedidoRedefinir, request: Request):
     _servicos(request).contas.redefinir_senha(p.token, p.nova)
     return {"mensagem": "Senha nova gravada. Entre com ela (o código do aplicativo continua valendo)."}
+
+
+@api.post("/auth/guia-visto")
+def guia_visto(request: Request, u: Usuario = Depends(exige())):
+    """O guia de primeiro acesso foi concluído ou pulado: marca NA CONTA (sessão 17; antes, no navegador)."""
+    _servicos(request).contas.marcar_guia(u)
+    return {"ok": True}
 
 
 @api.post("/auth/sair")

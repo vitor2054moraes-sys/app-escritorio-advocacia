@@ -574,3 +574,13 @@ INSERT INTO transicoes_status (de, para, quem, exige_motivo, descricao) VALUES
     ('em_execucao',           'monitoramento',         'advogado',         0, 'Acompanhamento de certidões, lei e processos.'),
     ('em_execucao',           'encerrado',             'advogado',         1, 'Trabalho concluído.'),
     ('monitoramento',         'encerrado',             'advogado',         1, 'Fim do acompanhamento.');
+
+-- sessão 17 (migração 0013): o guia de primeiro acesso marcado NA CONTA (antes ficava no navegador).
+-- Só o tipo, o id e a data: nenhum dado pessoal. Sem chave estrangeira porque o titular é usuário OU cliente (como
+-- em segundos_fatores); "apagar exemplos" já limpa as tabelas com titular_tipo + titular_id.
+CREATE TABLE guias_vistos (
+    titular_tipo    TEXT NOT NULL CHECK (titular_tipo IN ('usuario', 'cliente')),
+    titular_id      TEXT NOT NULL,
+    visto_em        TEXT NOT NULL,
+    PRIMARY KEY (titular_tipo, titular_id)
+);

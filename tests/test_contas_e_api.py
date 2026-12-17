@@ -267,3 +267,44 @@ def test_linha_de_comando_auditoria(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(locais, "padrao", lambda: locais.Local(tmp_path / "cli"))
     assert cli.main(["auditoria"]) == 0
     assert '"ok": true' in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------ guia de primeiro acesso (sessão 17)
+def test_guia_marcado_na_conta_e_nao_no_navegador(app, cliente, servicos):
+    criar_admin(cliente, servicos)
+    estado = lambda c: c.get("/api/auth/estado").json()["usuario"]["guia_visto"]
+    assert estado(cliente) is False
+    assert cliente.post("/api/auth/guia-visto").status_code == 200
+    assert estado(cliente) is True
+    outro = TestClient(app, headers=APP)                       # outro navegador, mesma conta: já viu
+    entrar(outro, "admin@example.com", SENHA_ADMIN)
+    assert estado(outro) is True
+    g = servicos.banco.t("guias_vistos")
+    with servicos.banco.leitura() as c:
+        antes = c.execute(select(g)).all()
+    assert outro.post("/api/auth/guia-visto").status_code == 200   # repetir não muda a data nem duplica
+    with servicos.banco.leitura() as c:
+        assert c.execute(select(g)).all() == antes and len(antes) == 1
+    assert antes[0].titular_tipo == "usuario" and set(antes[0]._mapping) == {"titular_tipo", "titular_id", "visto_em"}
+    _, email, prov = criar_usuario(cliente)                    # outra conta continua sem
+    c2 = entrar_com_senha_trocada(app, email, prov)
+    assert estado(c2) is False
+    _, email3, prov3 = criar_usuario(cliente, papel="assistente")   # com pendência (senha provisória) não marca
+    c3 = TestClient(app, headers=APP)
+    entrar(c3, email3, prov3)
+    assert c3.post("/api/auth/guia-visto").status_code == 403
+    sem_chave = TestClient(app, headers=APP)                   # sem sessão: 401
+    assert sem_chave.post("/api/auth/guia-visto").status_code == 401
+
+
+def test_guia_do_usuario_nao_vale_para_cliente_com_o_mesmo_id(servicos):
+    from juridico.casos_de_uso.contas import Usuario
+    u = Usuario("mesmo-id", "x", "admin", False, frozenset(), False)
+    cli = Usuario("mesmo-id", "x", "cliente", False, frozenset(), False)
+    servicos.contas.marcar_guia(u)
+    with servicos.banco.leitura() as c:
+        assert servicos.contas._guia_visto(c, "usuario", "mesmo-id") is True
+        assert servicos.contas._guia_visto(c, "cliente", "mesmo-id") is False
+    servicos.contas.marcar_guia(cli)
+    with servicos.banco.leitura() as c:
+        assert servicos.contas._guia_visto(c, "cliente", "mesmo-id") is True

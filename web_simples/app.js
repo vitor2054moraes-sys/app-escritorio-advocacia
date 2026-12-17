@@ -404,13 +404,13 @@ async function telaCasos() {
     el("p", { classe: "apagado pequeno" }, `${dados.casos.length} caso(s) que você pode ver. Clique para abrir — a abertura fica registrada.`),
     EU.papel === "admin" ? blocoCopias() : null,
     EU.papel === "admin" ? blocoExemplos() : null,
-    el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Número"), el("th", {}, "Área"), el("th", {}, "Status"),
+    el("table", { id: "guia-lista-casos" }, el("thead", {}, el("tr", {}, el("th", {}, "Número"), el("th", {}, "Área"), el("th", {}, "Status"),
       el("th", {}, "Urgência"), el("th", {}, "Atualizado"))), el("tbody", {}, linhas)));
 }
 
 function blocoCopias() {
   // sessão 08: o site real passou a ter cópia de segurança (ao subir e a cada 24 h); o administrador vê e pode fazer agora
-  const caixa = el("p", { classe: "pequeno apagado" }, "Cópia de segurança…");
+  const caixa = el("p", { classe: "pequeno apagado", id: "guia-copias" }, "Cópia de segurança…");
   const desenhar = (e) => {
     const botao = el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
       botao.disabled = true;
@@ -1078,7 +1078,7 @@ async function telaCliente() {
     el("p", { classe: "apagado pequeno" }, "Escolha o assunto: o caso já chega na equipe certa, com a lista de documentos dela."),
     cartoesServicos(f.servicos || []),
     el("p", {}, "Não achou o seu assunto? ", el("a", { href: "#/novo" }, "Conte o caso com as suas palavras →")),
-    el("h2", {}, "Meus casos"),
+    el("h2", { id: "guia-meus-casos" }, "Meus casos"),
     d.casos.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Número"), el("th", {}, "Área"), el("th", {}, "Situação"),
       el("th", {}, "Documentos"), el("th", {}, "Enviado em"))), el("tbody", {}, linhas))
       : el("p", { classe: "apagado" }, "Você ainda não contou nenhum caso."),
@@ -1377,6 +1377,8 @@ function atualizarMenu() {
   document.getElementById("menu-conta").hidden = !pronto;
   document.getElementById("menu-usuarios").hidden = !pronto || EU.papel !== "admin";
   document.getElementById("menu-lgpd").hidden = !pronto || EU.papel !== "admin";
+  document.getElementById("b-guia").hidden = !pronto;
+  if (!pronto) document.getElementById("guia").hidden = true;
 }
 
 async function iniciar() {
@@ -1397,8 +1399,108 @@ async function iniciar() {
     try { AREAS_CLIENTE = Object.fromEntries((await api("GET", "/api/triagem/formulario")).areas.map((a) => [a.codigo, a.nome])); }
     catch { AREAS_CLIENTE = {}; }
   }
-  return rotear();
+  await rotear();
+  guiaNoPrimeiroAcesso();
 }
+
+// ------------------------------------------------------------------ guia de primeiro acesso (sessão 16)
+// Pedido do usuário (15/12/2026): "avisos de primeiro acesso para que um iniciante entenda o que é cada botão".
+// Aparece sozinho na primeira vez de cada CONTA (sessão 17: a marca fica no servidor, `POST /api/auth/guia-visto`, e
+// vale em qualquer navegador); o botão "Guia" reabre. O navegador não guarda nada do guia.
+const PASSOS_CASO = "Dentro do caso, de cima para baixo: Triagem (área sugerida e urgência), Documentos (validar, recusar ou dispensar cada item), " +
+  "Relato (com os nomes trocados), Mudar status, Análise (pedir e conferir as fontes), Prazos e cálculos, Processos (DataJud) e Histórico. " +
+  "O caso passa pelas etapas na ordem, sem pular.";
+const GUIAS = {
+  cliente: [
+    { titulo: "Bem-vindo", alvo: null, texto: "Aqui você conta o seu caso ao escritório, manda os documentos pedidos e acompanha a situação. Este guia mostra cada parte da tela; dá para pular e rever no botão “Guia”, no topo." },
+    { titulo: "Do que você precisa?", alvo: ".servicos", texto: "Escolha o assunto. O caso já chega na equipe certa, com a lista de documentos daquele assunto." },
+    { titulo: "Contar com as suas palavras", alvo: 'a[href="#/novo"]', texto: "Não achou o seu assunto? Conte o caso com as suas palavras: a equipe lê e define a área." },
+    { titulo: "Meus casos", alvo: "#guia-meus-casos", texto: "A situação de cada caso e quantos documentos obrigatórios ainda faltam. Clique no caso para enviar foto ou arquivo de cada documento." },
+    { titulo: "Minha conta", alvo: "#menu-conta", texto: "Os códigos de recuperação da verificação em duas etapas e a sua privacidade (LGPD): o que guardamos, consentimentos e pedidos sobre os seus dados." },
+    { titulo: "Sair", alvo: "#sair", texto: "Encerra a sua sessão neste navegador. Use sempre em computador que outras pessoas usam." },
+    { titulo: "Pronto", alvo: "#b-guia", texto: "Este botão abre o guia de novo quando quiser." },
+  ],
+  equipe: [
+    { titulo: "Bem-vindo", alvo: null, texto: "Este é o site do escritório. Este guia mostra cada parte da tela; dá para pular e rever no botão “Guia”, no topo." },
+    { titulo: "Casos", alvo: "#menu-casos", texto: "A lista dos casos que você pode ver (o advogado vê os da área dele). Abrir um caso fica registrado." },
+    { titulo: "A lista", alvo: "#guia-lista-casos", texto: "Cada linha mostra o número, a área, a etapa e a urgência. 🔔 quer dizer andamento novo num processo do caso. Clique na linha para abrir." },
+    { titulo: "Dentro do caso", alvo: null, texto: PASSOS_CASO },
+    { titulo: "Minha conta", alvo: "#menu-conta", texto: "Gere códigos novos de recuperação da verificação em duas etapas, se gastou ou perdeu os antigos." },
+    { titulo: "Sair", alvo: "#sair", texto: "Encerra a sua sessão neste navegador." },
+    { titulo: "Pronto", alvo: "#b-guia", texto: "Este botão abre o guia de novo quando quiser." },
+  ],
+  admin: [
+    { titulo: "Bem-vindo", alvo: null, texto: "Você é o administrador do escritório. Este guia mostra cada parte da tela; dá para pular e rever no botão “Guia”, no topo." },
+    { titulo: "Casos", alvo: "#menu-casos", texto: "Todos os casos do escritório. Abrir um caso fica registrado na auditoria." },
+    { titulo: "Cópia de segurança", alvo: "#guia-copias", texto: "O site faz uma cópia ao abrir e a cada 24 horas. Aqui aparece a última; “Fazer agora” faz outra na hora." },
+    { titulo: "Exemplos de demonstração", alvo: ".exemplos", texto: "Carrega casos fictícios, em todas as etapas, com contas de exemplo, para conhecer o site. O mesmo botão apaga tudo depois." },
+    { titulo: "A lista", alvo: "#guia-lista-casos", texto: "Cada linha mostra o número, a área, a etapa e a urgência. 🔔 quer dizer andamento novo num processo do caso. Clique na linha para abrir." },
+    { titulo: "Dentro do caso", alvo: null, texto: PASSOS_CASO },
+    { titulo: "Usuários", alvo: "#menu-usuarios", texto: "Crie as contas da equipe e escolha o papel de cada pessoa (advogado, assistente, contador, cartório)." },
+    { titulo: "Pedidos LGPD", alvo: "#menu-lgpd", texto: "Os pedidos dos clientes sobre os próprios dados que ainda estão em aberto." },
+    { titulo: "Minha conta", alvo: "#menu-conta", texto: "Gere códigos novos de recuperação da verificação em duas etapas, se gastou ou perdeu os antigos." },
+    { titulo: "Sair", alvo: "#sair", texto: "Encerra a sua sessão neste navegador." },
+    { titulo: "Pronto", alvo: "#b-guia", texto: "Este botão abre o guia de novo quando quiser." },
+  ],
+};
+const grupoDoGuia = () => (!EU ? null : EU.papel === "cliente" ? "cliente" : EU.papel === "admin" ? "admin" : "equipe");
+let guiaPasso = 0;
+
+function guiaLimpar() { for (const x of document.querySelectorAll(".guia-alvo")) x.classList.remove("guia-alvo"); }
+
+function guiaDesenhar() {
+  const passos = GUIAS[grupoDoGuia()];
+  const p = passos[guiaPasso];
+  document.getElementById("guia-contagem").textContent = `Passo ${guiaPasso + 1} de ${passos.length}`;
+  document.getElementById("guia-titulo").textContent = p.titulo;
+  document.getElementById("guia-texto").textContent = p.texto;
+  document.getElementById("guia-voltar").disabled = guiaPasso === 0;
+  document.getElementById("guia-proximo").textContent = guiaPasso === passos.length - 1 ? "Concluir" : "Próximo";
+  guiaLimpar();
+  const alvo = p.alvo && document.querySelector(p.alvo);
+  if (alvo && alvo.offsetParent !== null) {
+    alvo.classList.add("guia-alvo");
+    alvo.scrollIntoView({ block: "center" });
+  }
+  document.getElementById("guia").focus({ preventScroll: true });
+}
+
+function abrirGuia() {
+  if (!GUIAS[grupoDoGuia()]) return;
+  guiaPasso = 0;
+  const principal = EU.papel === "cliente" ? "#/" : "#/casos";
+  const mostrarGuia = () => { document.getElementById("guia").hidden = false; guiaDesenhar(); };
+  if (location.hash !== principal && !(principal === "#/" && location.hash === "")) {
+    // o guia fala da tela principal: vai até ela e espera a lista chegar
+    location.hash = principal;
+    setTimeout(mostrarGuia, 600);
+  } else mostrarGuia();
+}
+
+function fecharGuia() {
+  document.getElementById("guia").hidden = true;
+  guiaLimpar();
+  if (EU && !EU.guia_visto) {
+    EU.guia_visto = true;   // não reabre nesta visita, mesmo se o pedido falhar (na próxima entrada tenta de novo)
+    api("POST", "/api/auth/guia-visto").catch(() => { /* sem rede: aparece de novo na próxima entrada */ });
+  }
+}
+
+function guiaNoPrimeiroAcesso() {
+  const pronto = EU && !EU.trocar_senha && !EU.cadastrar_segundo_fator;
+  try { for (const g of ["cliente", "equipe", "admin"]) localStorage.removeItem(`juridico.guia.${g}.v1`); } catch { /* sem armazenamento */ }   // marca antiga (sessão 16)
+  if (pronto && !EU.guia_visto) abrirGuia();
+}
+
+document.getElementById("b-guia").addEventListener("click", abrirGuia);
+document.getElementById("guia-voltar").addEventListener("click", () => { guiaPasso = Math.max(0, guiaPasso - 1); guiaDesenhar(); });
+document.getElementById("guia-proximo").addEventListener("click", () => {
+  if (guiaPasso === GUIAS[grupoDoGuia()].length - 1) return fecharGuia();
+  guiaPasso += 1;
+  guiaDesenhar();
+});
+document.getElementById("guia-pular").addEventListener("click", fecharGuia);
+document.getElementById("guia").addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharGuia(); });
 
 window.addEventListener("hashchange", rotear);
 document.getElementById("sair").addEventListener("click", async () => {
@@ -1406,6 +1508,8 @@ document.getElementById("sair").addEventListener("click", async () => {
   sessionStorage.removeItem("chave");
   EU = null;
   document.getElementById("menu").hidden = true;
+  document.getElementById("guia").hidden = true;
+  guiaLimpar();
   history.replaceState(null, "", "#/");
   telaEntrar();
 });

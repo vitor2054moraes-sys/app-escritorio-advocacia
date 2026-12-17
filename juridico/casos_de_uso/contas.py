@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from sqlalchemy import and_, delete, func, insert, or_, select, update
+from sqlalchemy.exc import IntegrityError
 
 from .. import config
 from ..dominio import documentos
@@ -86,6 +87,7 @@ class Usuario:
     trocar_senha: bool
     areas: frozenset
     cadastrar_segundo_fator: bool      # sem default de propósito: quem cria o Usuario tem de dizer (falha fechada)
+    guia_visto: bool = False           # o guia de primeiro acesso já foi visto NESTA conta (sessão 17)
 
     @property
     def titular_tipo(self) -> str:
@@ -361,7 +363,8 @@ class Contas:
                 raise ErroConta("usuário não encontrado")
             areas = frozenset(x.area_codigo for x in c.execute(select(ua.c.area_codigo).where(ua.c.usuario_id == uid)))
             sem_fator = not self.fator.confirmado(c, "usuario", uid)
-        return Usuario(r.id, r.nome, r.papel, bool(r.trocar_senha), areas, sem_fator)
+            visto = self._guia_visto(c, "usuario", uid)
+        return Usuario(r.id, r.nome, r.papel, bool(r.trocar_senha), areas, sem_fator, visto)
 
     # ---------------------------------------------------------------- entrar, sessão, sair
     def _chave_email(self, email: str) -> str:
@@ -650,9 +653,26 @@ class Contas:
         with self.banco.leitura() as c:
             r = c.execute(select(cl).where(cl.c.id == cid)).first()
             sem_fator = not self.fator.confirmado(c, "cliente", cid)
+            visto = self._guia_visto(c, "cliente", cid)
         if r is None or r.anonimizado_em:
             raise ErroConta("cliente não encontrado")
-        return Usuario(r.id, cofre.abrir_texto(r.nome_cifrado), "cliente", False, frozenset(), sem_fator)
+        return Usuario(r.id, cofre.abrir_texto(r.nome_cifrado), "cliente", False, frozenset(), sem_fator, visto)
+
+    # ---------------------------------------------------------------- guia de primeiro acesso (sessão 17)
+    def _guia_visto(self, c, tipo: str, tid: str) -> bool:
+        g = self.banco.t("guias_vistos")
+        return c.execute(select(g.c.visto_em).where(and_(g.c.titular_tipo == tipo, g.c.titular_id == tid))).first() is not None
+
+    def marcar_guia(self, u: Usuario) -> None:
+        """Marca o guia como visto nesta conta (vale em qualquer navegador). Repetir não muda a data."""
+        g = self.banco.t("guias_vistos")
+        try:
+            with self.banco.transacao() as c:
+                if self._guia_visto(c, u.titular_tipo, u.id):
+                    return
+                c.execute(insert(g).values(titular_tipo=u.titular_tipo, titular_id=u.id, visto_em=relogio.iso(relogio.agora())))
+        except IntegrityError:
+            pass   # dois pedidos ao mesmo tempo: o outro já marcou
 
     def validar_sessao(self, token: str | None, chave_pedido: str | None) -> Usuario | None:
         if not token or not chave_pedido:

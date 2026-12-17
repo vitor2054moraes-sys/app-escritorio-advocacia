@@ -180,3 +180,19 @@ def test_tela_tem_os_servicos_e_o_envio_de_documentos(cliente):
                                  "blocoColeta", "/checklist/", "/area/confirmar", "readAsDataURL"))
     assert not re.search(r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write", js)
     assert ".servicos" in cliente.get("/estilo.css").text
+
+def test_tela_tem_o_guia_de_primeiro_acesso(cliente):
+    """Sessão 16 (pedido do usuário: "avisos de primeiro acesso para que um iniciante entenda o que é cada botão"): um
+    guia por grupo de papel, que abre sozinho só na primeira vez e reabre pelo botão "Guia". Sessão 17: a marca "já
+    viu" fica NA CONTA (servidor); o navegador só apaga a marca antiga."""
+    html, js = cliente.get("/").text, cliente.get("/app.js").text
+    assert 'id="b-guia"' in html and 'id="guia" role="dialog"' in html
+    for grupo in ("cliente", "equipe", "admin"):
+        assert f"  {grupo}: [" in js, grupo
+    assert not re.search(r"localStorage\.(?:setItem|getItem)", js)       # nada do guia (nem outra coisa) no navegador
+    assert 'api("POST", "/api/auth/guia-visto")' in js and "if (pronto && !EU.guia_visto) abrirGuia();" in js
+    ids = set(re.findall(r'id="([^"]+)"', html)) | set(re.findall(r'id: "([^"]+)"', js))
+    for alvo in re.findall(r'alvo: "#([A-Za-z][\w-]*)"', js):            # todo passo aponta para algo que existe
+        assert alvo in ids, alvo
+    assert ".guia-alvo" in cliente.get("/estilo.css").text
+    assert not re.search(r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write", js)
