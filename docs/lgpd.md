@@ -30,6 +30,8 @@ Password, Session Management, Password Storage, User Privacy Protection) e o Che
 | Correção | art. 18, III | pedido "correcao" (o texto vai cifrado) |
 | Anonimização / eliminação | art. 18, IV e VI; art. 16 | pedido "exclusao": o escritório ATENDE (a conta é anonimizada) ou NEGA COM MOTIVO (ex.: guarda obrigatória) |
 | Portabilidade | art. 18, V | pedido "portabilidade" + o JSON exportado |
+| Bloqueio | art. 18, IV | pedido "bloqueio" (sessão 18): sem efeito automático; o escritório decide o que suspender e responde |
+| Com quem compartilhamos | art. 18, VII | pedido "compartilhamento" (sessão 18): atender exige a resposta, que vai para o titular |
 | Revogar o consentimento | art. 8º, § 5º; art. 18, IX | botão "Retirar o consentimento da análise por IA" (vale dali em diante) |
 
 O consentimento do **atendimento jurídico** não se retira por botão: a base legal não é só o consentimento e encerrar o
@@ -75,8 +77,8 @@ o link de "esqueci a senha" leva o token no `#` da URL (o `#` não vai ao servid
   administrador só se zera pela linha de comando, no computador do app.
 - **Caixa de saída local** (sem SMTP): as mensagens ficam em texto claro por até 7 dias (é para ler e clicar).
 - **Modelo do consentimento:** o aceite do atendimento jurídico está gravado como "consentimento", mas a base legal
-  do atendimento é contrato/exercício de direitos (art. 7º, V e VI); faltam os pedidos do art. 18, IV (bloqueio) e VII
-  (com quem compartilhamos) — exigem mudar a tabela numa migração.
+  do atendimento é contrato/exercício de direitos (art. 7º, V e VI). Os pedidos do art. 18, IV (bloqueio) e VII
+  (com quem compartilhamos) entraram na sessão 18 (migração 0014).
 - **Termo em rascunho:** o cadastro avisa que o termo ainda é rascunho; não usar com clientes reais antes da aprovação.
 
 ## 4. Incidente de segurança (art. 48)

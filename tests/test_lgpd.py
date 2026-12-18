@@ -89,3 +89,24 @@ def test_exclusao_atendida_anonimiza_a_conta(app, cliente, servicos):
     assert cadastrar(anon, email=EMAIL, documento=doc).status_code == 202                 # pode voltar a ser cliente
     with servicos.banco.leitura() as cx:
         assert len(cx.execute(select(cl).where(cl.c.anonimizado_em.is_(None))).all()) == 1
+
+
+def test_bloqueio_e_compartilhamento_sao_pedidos_do_titular(app, cliente, servicos):
+    """Sessão 18: LGPD art. 18, IV (bloqueio) e VII (com quem os dados foram compartilhados), que o termo já promete.
+    O escritório decide e responde como nos outros pedidos; na resposta sobre compartilhamento, dizer com quem é
+    obrigatório, e o texto vai para o titular."""
+    c = cliente_logado(app)
+    b = c.post("/api/eu/pedidos", json={"tipo": "bloqueio", "detalhe": "suspender o uso do meu telefone"})
+    s = c.post("/api/eu/pedidos", json={"tipo": "compartilhamento"})
+    assert b.status_code == 201 and s.status_code == 201
+    assert {p["tipo"] for p in c.get("/api/eu/dados").json()["pedidos"]} == {"bloqueio", "compartilhamento"}
+    criar_admin(cliente, servicos)
+    url = f"/api/lgpd/pedidos/{s.json()['id']}/concluir"
+    assert cliente.post(url, json={"status": "atendido"}).status_code == 422             # atender = dizer com quem
+    resposta = "Só com o cartório do 1º ofício, para o registro do imóvel"
+    assert cliente.post(url, json={"status": "atendido", "motivo": resposta}).status_code == 200
+    assert any(resposta in m for m in caixa(servicos))
+    r = cliente.post(f"/api/lgpd/pedidos/{b.json()['id']}/concluir", json={"status": "atendido"})
+    assert r.status_code == 200 and r.json()["anonimizado"] is False                      # bloqueio não anonimiza
+    pedidos = {p["tipo"]: p for p in c.get("/api/eu/dados").json()["pedidos"]}
+    assert pedidos["compartilhamento"]["motivo"] == resposta and pedidos["bloqueio"]["status"] == "atendido"

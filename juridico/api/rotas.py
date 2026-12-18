@@ -473,7 +473,7 @@ def consentir(p: PedidoConsentimento, request: Request, u: Usuario = Depends(exi
 
 
 class PedidoDoTitular(BaseModel):
-    tipo: Literal["acesso", "correcao", "exclusao", "portabilidade", "revogacao"]
+    tipo: Literal["acesso", "correcao", "exclusao", "portabilidade", "revogacao", "bloqueio", "compartilhamento"]
     detalhe: str | None = Field(None, max_length=2000)
 
 

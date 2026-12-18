@@ -146,11 +146,13 @@ CREATE TABLE consentimentos (
     revogado_em     TEXT
 );
 
--- LGPD: pedidos do titular (art. 18) — acesso, correção, exclusão, portabilidade, revogação
+-- LGPD: pedidos do titular (art. 18) — acesso, correção, exclusão, portabilidade, revogação, bloqueio e
+-- compartilhamento (os dois últimos na migração 0014)
 CREATE TABLE pedidos_titular (
     id              TEXT PRIMARY KEY,
     cliente_id      TEXT NOT NULL REFERENCES clientes(id),
-    tipo            TEXT NOT NULL CHECK (tipo IN ('acesso', 'correcao', 'exclusao', 'portabilidade', 'revogacao')),
+    tipo            TEXT NOT NULL CHECK (tipo IN ('acesso', 'correcao', 'exclusao', 'portabilidade', 'revogacao',
+                                                  'bloqueio', 'compartilhamento')),
     recebido_em     TEXT NOT NULL,
     responder_ate   TEXT NOT NULL,
     status          TEXT NOT NULL DEFAULT 'aberto' CHECK (status IN ('aberto', 'atendido', 'negado_com_motivo')),

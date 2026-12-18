@@ -188,7 +188,9 @@ def test_chave_sumida_com_banco_cheio_o_app_nao_sobe(tmp_path, cliente, servicos
 # ------------------------------------------------------------------ banco
 def _esquema(conn):
     # por símbolos: o ALTER TABLE do SQLite reescreve o CREATE com outro espaçamento em volta de vírgulas e parênteses
-    normal = lambda s: re.sub(r"\s*([,()])\s*", r"\1", re.sub(r"\s+", " ", re.sub(r"--[^\n]*", "", s or ""))).strip()   # noqa: E731
+    # e o RENAME (migração 0014) grava o nome da tabela entre aspas: CREATE TABLE "x" = CREATE TABLE x
+    normal = lambda s: re.sub(r'^CREATE TABLE "(\w+)"', r"CREATE TABLE \1", re.sub(r"\s*([,()])\s*", r"\1", re.sub(   # noqa: E731
+        r"\s+", " ", re.sub(r"--[^\n]*", "", s or ""))).strip())
     objetos = sorted((r[0], r[1], normal(r[2])) for r in conn.execute(
         "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name <> 'alembic_version'"))
     dados = {t: conn.execute(f"SELECT * FROM {t} ORDER BY 1, 2").fetchall() for t in ("status_caso", "transicoes_status")}

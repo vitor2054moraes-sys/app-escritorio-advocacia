@@ -3,6 +3,8 @@
 Textos conferidos na base local da Lei 13.709/2018 (`repos/juridico/.../lei_lgpd.json`):
 - art. 9º — acesso facilitado às informações do tratamento → `meus_dados` (formato simplificado, na hora: art. 19, I);
 - art. 18 — confirmação, acesso, correção, anonimização/eliminação, portabilidade, revogação → `pedir`;
+- art. 18, IV (bloqueio) e VII (com quem os dados foram compartilhados) → `pedir` (sessão 18). O bloqueio não tem
+  efeito automático: o escritório decide o que suspender e responde, como na correção;
 - art. 19, II — declaração completa em até 15 dias → `responder_ate` = recebido + PRAZO_DIAS;
 - art. 19, § 3º — cópia eletrônica integral quando a base é consentimento ou contrato → `exportar`;
 - art. 8º, § 5º — revogar o consentimento a qualquer momento, por procedimento gratuito e facilitado → `consentir`;
@@ -24,7 +26,7 @@ from .contas import VERSAO_TERMO, ErroConta, Proibido, Usuario
 
 PRAZO_DIAS = 15
 FINALIDADES_OPCIONAIS = ("analise_por_ia", "comunicacao")      # o atendimento jurídico não é consentimento revogável
-TIPOS_PEDIDO = ("acesso", "correcao", "exclusao", "portabilidade", "revogacao")
+TIPOS_PEDIDO = ("acesso", "correcao", "exclusao", "portabilidade", "revogacao", "bloqueio", "compartilhamento")
 ANONIMO = "[anonimizado]"
 
 
@@ -192,6 +194,8 @@ class Privacidade:
             p = c.execute(select(t).where(t.c.id == pid)).first()
         if p is None or p.status != "aberto":
             raise ErroConta("pedido não encontrado ou já concluído")
+        if p.tipo == "compartilhamento" and status == "atendido" and not motivo:
+            raise ErroConta("atender exige a resposta: com quem os dados foram compartilhados (ela vai para o titular)")
         email = self.contas.email_do_titular("cliente", p.cliente_id)
         anonimizar = p.tipo == "exclusao" and status == "atendido"
         with self.banco.transacao() as c:
@@ -204,7 +208,8 @@ class Privacidade:
             self.auditoria.registrar(c, ator_tipo="usuario", ator_id=ator.id, acao="lgpd.pedido_concluido",
                                      detalhe={"pedido_id": pid, "tipo": p.tipo, "status": status,
                                               "anonimizado": anonimizar})
-        texto = {"atendido": "foi atendido", "negado_com_motivo": f"não pôde ser atendido. Motivo: {motivo}"}[status]
+        texto = {"atendido": "foi atendido" + (f". Resposta do escritório: {motivo}" if motivo else ""),
+                 "negado_com_motivo": f"não pôde ser atendido. Motivo: {motivo}"}[status]
         if anonimizar:
             texto += (". Nome, documento, e-mail, telefone e senha da sua conta foram trocados por marcas. O que está "
                       "nos casos do atendimento segue o prazo de guarda do escritório (LGPD, art. 16)")

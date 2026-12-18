@@ -26,7 +26,7 @@ def test_migracoes_dao_o_mesmo_banco_que_o_schema(servicos):
     direto.executescript((RAIZ / "db" / "schema.sql").read_text(encoding="utf-8"))
     migrado = sqlite3.connect(servicos.local.banco)
     assert _colunas(migrado) == _colunas(direto)
-    assert migrado.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0013"
+    assert migrado.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0014"
     assert migrado.execute("SELECT COUNT(*) FROM transicoes_status").fetchone()[0] == \
         direto.execute("SELECT COUNT(*) FROM transicoes_status").fetchone()[0]
 
@@ -146,3 +146,33 @@ def test_banco_em_memoria_tambem_migra():
     b = Banco("sqlite:///:memory:")
     b.migrar()
     assert "casos" in b.meta.tables
+
+
+def test_migracao_0014_guarda_os_pedidos_que_ja_existiam(tmp_path):
+    """A 0014 refaz a tabela pedidos_titular (CHECK novo): o pedido gravado antes dela continua lá, igual."""
+    from alembic import command
+    from alembic.config import Config
+    from juridico.infra.banco import MIGRACOES
+    b = Banco(f"sqlite:///{(tmp_path / 'antes.db').as_posix()}")
+    cfg = Config()
+    cfg.set_main_option("script_location", str(MIGRACOES))
+    with b.engine.begin() as conn:
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0013")
+    with b.engine.begin() as conn:
+        conn.exec_driver_sql("INSERT INTO clientes (id, tipo, nome_cifrado, documento_hmac, documento_cifrado, "
+                             "documento_final, criado_em) VALUES ('c1', 'pf', 'x', 'h1', 'x', '12', '2026-12-01T00:00:00Z')")
+        conn.exec_driver_sql("INSERT INTO pedidos_titular (id, cliente_id, tipo, recebido_em, responder_ate, status, "
+                             "motivo, concluido_em, detalhe_cifrado) VALUES ('p1', 'c1', 'portabilidade', "
+                             "'2026-12-01T00:00:00Z', '2026-12-16T00:00:00Z', 'negado_com_motivo', 'm', "
+                             "'2026-12-02T00:00:00Z', 'd')")
+    b.migrar()
+    with b.leitura() as c:
+        linhas = [tuple(r) for r in c.execute(select(b.t("pedidos_titular")))]
+        assert c.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0014"
+    assert linhas == [("p1", "c1", "portabilidade", "2026-12-01T00:00:00Z", "2026-12-16T00:00:00Z",
+                       "negado_com_motivo", "m", "2026-12-02T00:00:00Z", "d")]
+    with b.transacao() as c:                                        # e o tipo novo passa no CHECK refeito
+        c.execute(insert(b.t("pedidos_titular")).values(id="p2", cliente_id="c1", tipo="bloqueio",
+                  recebido_em="2026-12-18T00:00:00Z", responder_ate="2027-01-02T00:00:00Z"))
+    b.fechar()

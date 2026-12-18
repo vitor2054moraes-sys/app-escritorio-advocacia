@@ -1261,7 +1261,8 @@ async function telaMeuCaso(id, recado) {
 const FINALIDADE = { atendimento_juridico: "Atendimento jurídico", analise_por_ia: "Análise por IA (relato sem identificação)",
                      comunicacao: "Comunicações do escritório" };
 const PEDIDO = { acesso: "Acesso completo aos dados", correcao: "Correção", exclusao: "Exclusão / anonimização",
-                 portabilidade: "Portabilidade (cópia para outro fornecedor)", revogacao: "Revogação de consentimento" };
+                 portabilidade: "Portabilidade (cópia para outro fornecedor)", revogacao: "Revogação de consentimento",
+                 bloqueio: "Bloqueio (suspender o uso de algum dado)", compartilhamento: "Com quem meus dados foram compartilhados" };
 const PEDIDO_STATUS = { aberto: "em aberto", atendido: "atendido", negado_com_motivo: "negado (com motivo)" };
 const data = (iso) => (iso ? iso.replace("T", " ").replace("Z", " UTC") : "—");
 
@@ -1312,7 +1313,8 @@ async function telaPedidosLgpd(msg, eErro) {
   let d;
   try { d = await api("GET", "/api/lgpd/pedidos"); } catch (e) { return mostrar(erro(e)); }
   const acoes = (p) => {
-    const motivo = el("input", { maxlength: "1000", placeholder: "motivo (obrigatório para negar)", "aria-label": "motivo" });
+    const motivo = el("input", { maxlength: "1000", "aria-label": "resposta ou motivo",
+      placeholder: p.tipo === "compartilhamento" ? "com quem foi compartilhado (obrigatório)" : "resposta ou motivo (obrigatório para negar)" });
     const concluir = async (status) => {
       const aviso_ = p.tipo === "exclusao" && status === "atendido"
         ? "Atender a EXCLUSÃO anonimiza a conta do cliente (não tem volta). Confirma?" : `Marcar como ${PEDIDO_STATUS[status]}?`;
@@ -1326,7 +1328,9 @@ async function telaPedidosLgpd(msg, eErro) {
   };
   mostrar(el("h1", {}, "Pedidos LGPD em aberto"), aviso(msg, eErro ? undefined : "ok"),
     el("p", { classe: "apagado pequeno" }, "Prazo da declaração completa: 15 dias (LGPD, art. 19, II). Negar exige o motivo, ",
-      "que vai para o titular (ex.: guarda obrigatória por lei ou para defesa em processo — art. 16)."),
+      "que vai para o titular (ex.: guarda obrigatória por lei ou para defesa em processo — art. 16). ",
+      "No pedido de compartilhamento, atender exige dizer com quem (art. 18, VII). O bloqueio não muda nada sozinho: ",
+      "suspenda o que for decidido e responda."),
     d.pedidos.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Tipo"), el("th", {}, "Recebido"),
       el("th", {}, "Responder até"), el("th", {}, "Detalhe"), el("th", {}, ""))),
       el("tbody", {}, d.pedidos.map((p) => el("tr", {}, el("td", {}, PEDIDO[p.tipo] || p.tipo), el("td", {}, data(p.recebido_em)),
