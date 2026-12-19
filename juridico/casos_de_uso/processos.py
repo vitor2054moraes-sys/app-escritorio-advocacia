@@ -97,7 +97,9 @@ class Processos:
             linhas = c.execute(select(m, u.c.nome.label("por")).join(u, u.c.id == m.c.criado_por)
                                .where(and_(m.c.caso_id == caso_id, m.c.tipo == "processo"))
                                .order_by(m.c.criado_em)).all()
-            alertas = c.execute(select(a).where(and_(a.c.caso_id == caso_id, a.c.visto_em.is_(None)))
+            # sessão 19: só os de andamento (os de certidão e de lei têm a seção deles na página do caso)
+            alertas = c.execute(select(a).where(and_(a.c.caso_id == caso_id, a.c.visto_em.is_(None),
+                                                     a.c.tipo == "processo_andamento"))
                                 .order_by(a.c.criado_em.desc())).all()
         por_origem: dict[str, int] = {}
         for x in alertas:

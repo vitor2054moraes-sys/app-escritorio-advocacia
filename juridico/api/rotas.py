@@ -615,6 +615,58 @@ def remover_processo(request: Request, cid: str = Path(..., pattern=ID), mid: st
     return _servicos(request).processos.remover(u, cid, mid)
 
 
+# ------------------------------------------------------------------ certidões e leis citadas (sessão 19, módulo 7)
+DATA = r"^\d{4}-\d{2}-\d{2}$"
+
+
+class PedidoCertidao(BaseModel):
+    fonte_id: str = Field(..., pattern=r"^[a-z0-9_]{1,60}$")
+    resultado: Literal["negativa", "positiva", "positiva_com_efeito_de_negativa"]
+    emitida_em: str = Field(..., pattern=DATA)
+    valida_ate: str = Field(..., pattern=DATA)
+    sobre: str | None = Field(None, max_length=120)
+    substitui: str | None = Field(None, pattern=ID)
+
+
+@api.get("/casos/{cid}/certidoes")
+def listar_certidoes(request: Request, cid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    """As certidões do caso e os alertas de vencimento não vistos. O cliente não vê (resposta 2 de 18/12/2026)."""
+    return _servicos(request).certidoes.listar(u, cid)
+
+
+@api.post("/casos/{cid}/certidoes", status_code=201)
+def registrar_certidao(p: PedidoCertidao, request: Request, cid: str = Path(..., pattern=ID),
+                       u: Usuario = Depends(exige(*EQUIPE))):
+    """A validade é a que a equipe digita (a que vem na certidão); o alerta sai 15 dias antes."""
+    return _servicos(request).certidoes.registrar(u, cid, **p.model_dump())
+
+
+@api.post("/casos/{cid}/certidoes/{xid}/desativar")
+def desativar_certidao(request: Request, cid: str = Path(..., pattern=ID), xid: str = Path(..., pattern=ID),
+                       u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).certidoes.desativar(u, cid, xid)
+
+
+@api.delete("/casos/{cid}/certidoes/{xid}")
+def remover_certidao(request: Request, cid: str = Path(..., pattern=ID), xid: str = Path(..., pattern=ID),
+                     u: Usuario = Depends(exige(*EQUIPE))):
+    """Cadastro por engano: apaga a certidão e os alertas dela."""
+    return _servicos(request).certidoes.remover(u, cid, xid)
+
+
+@api.get("/casos/{cid}/leis")
+def listar_leis(request: Request, cid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    """Os artigos de lei citados na análise mais recente do caso e o que a leitura semanal achou."""
+    return _servicos(request).leis_vigiadas.listar(u, cid)
+
+
+@api.post("/casos/{cid}/alertas/{aid}/visto")
+def alerta_visto(request: Request, cid: str = Path(..., pattern=ID), aid: str = Path(..., pattern=ID),
+                 u: Usuario = Depends(exige(*EQUIPE))):
+    """Marca um alerta de certidão ou de lei como visto (fica quem viu e quando)."""
+    return _servicos(request).certidoes.equipe.marcar_visto(u, cid, aid)
+
+
 # ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)
 CODIGO_AFIRMACAO = r"^[A-Za-z0-9_-]{1,40}$"
 

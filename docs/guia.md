@@ -7,7 +7,7 @@ os documentos certos, pesquisa fontes verificadas e entrega ao advogado uma resp
 revisa e aprova antes de qualquer envio ao cliente.
 
 **Estado:** módulos 0 a 5 prontos (base, triagem, coleta por foto, análise da IA em versão mínima, revisão pelo
-advogado, prazos e cálculos) e a parte 1 do módulo 7 (processos do caso no DataJud), com a tela em `web_simples/`. O resumo e os destaques estão no [README](../README.md).
+advogado, prazos e cálculos) e o módulo 7 (processos do caso no DataJud, certidões e leis citadas), com a tela em `web_simples/`. O resumo e os destaques estão no [README](../README.md).
 **Atalho:** `.\criar_atalho.ps1` põe "App de Advocacia" na Área de Trabalho e no Menu Iniciar (abre o site sem janela).
 
 O plano está em [plano.md](plano.md); o que foi feito em cada módulo fica em [modulos/](modulos/).
@@ -97,6 +97,14 @@ e do git.
 | Número do processo | caso → "Processos (DataJud)", `dominio/processos.py` | Dígitos do CNJ conferidos aqui; tribunal tirado do número (TJs, TRFs, TRTs, STJ, TST). Número errado não sai do computador. |
 | Consulta | `infra/datajud.py`, fila em segundo plano | Uma ao cadastrar e uma por dia. Vai só o número. Chave pública do CNJ em `DATAJUD_API_KEY` no `.env` local; `JURIDICO_DATAJUD=gravado` usa dados fictícios. |
 | Resultado e alerta | `casos_de_uso/processos.py` | Resultado cifrado no caso. Andamento novo vira selo na lista e aviso no caso, só para a equipe. Parar de acompanhar guarda os dados; remover apaga tudo. |
+
+## Módulo 7 (parte 2) — certidões e leis citadas ([detalhes](modulos/07-certidoes-e-leis.md))
+
+| Peça | Onde | O que garante |
+|---|---|---|
+| Certidões | caso → "Certidões", `casos_de_uso/monitoramento.py` | A validade é a que a equipe digita. Alerta 15 dias antes, no caso, na lista e por e-mail para a equipe. Renovar troca a velha pela nova; "de quem é" fica cifrado. |
+| Leis citadas | caso → "Leis citadas", `infra/leis.py` | Cada artigo citado num caso aberto é lido toda semana no MCP "leis". Revogado, vetado ou sumido: alerta alto. Redação nova: alerta médio. A primeira leitura é a referência. |
+| Alertas | `POST /api/casos/{id}/alertas/{aid}/visto` | Só a equipe vê. "Marcar como visto" registra quem viu. O e-mail não leva o nome do cliente. |
 
 ## Contas, segundo fator e LGPD ([detalhes](lgpd.md))
 

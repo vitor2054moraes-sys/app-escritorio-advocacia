@@ -1,9 +1,11 @@
 """MCP "leis" (`leis-mcp`, versão fixa no `.mcp.json`) pela linha de comando `read`. Sessão 14.
 
-Serve a duas coisas:
+Serve a três coisas:
 - `tools/conferir_fontes.py`: confere as leis do catálogo (`docs/fontes.json`);
 - a análise da IA (módulo 3): confere o trecho que a IA citou no texto da lei (regra 4: "o trecho citado é o que a
-  ferramenta devolveu").
+  ferramenta devolveu");
+- a vigilância das leis citadas (módulo 7, sessão 19): lê de novo, toda semana, cada artigo citado num caso aberto e
+  compara com a leitura anterior (`impressao`, `atualizar_indice`).
 
 Por que a linha de comando e não o protocolo MCP: a conferência é uma pergunta fechada (esta norma, este artigo). O
 `read` devolve o mesmo JSON da ferramenta `ler_artigo` do servidor, sem cliente MCP (dependência nova) e sem servidor
@@ -20,6 +22,7 @@ dá como revogado e que o trecho está no texto, e guarda de quando é a captura
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -218,6 +221,12 @@ def _normalizar(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip().casefold()
 
 
+def impressao(texto: str) -> str:
+    """sha256 do texto normalizado (sessão 19): a mesma redação com outro espaço, negrito ou aspas dá a mesma impressão;
+    outra redação, outra impressão. É o que a vigilância das leis citadas compara de uma semana para a outra."""
+    return hashlib.sha256(_normalizar(texto).encode("utf-8")).hexdigest()
+
+
 _RETICENCIAS = re.compile(r"\s*(?:\[\s*(?:\.\.\.|…)\s*\]|\(\s*(?:\.\.\.|…)\s*\)|\.\.\.|…)\s*")
 
 
@@ -296,6 +305,22 @@ class Leis:
             raise LeisIndisponivel("o leis-mcp devolveu uma resposta que não é JSON") from e
         self._guardar(chave, dados)
         return dados
+
+    def atualizar_indice(self) -> bool:
+        """`leis-mcp update` (sessão 19, vigilância das leis citadas): baixa o índice mais novo do acervo, se mudou. O
+        texto de um artigo vem do índice instalado; sem isto, uma redação nova nunca apareceria. Devolve se rodou bem.
+        Falha não para a vigilância: a leitura segue com o índice que já está aqui (e a vigência online continua)."""
+        comando = [*self.comando[:-1], "update"] if self.comando and self.comando[-1] == "read" else None
+        if comando is None:
+            return False
+        ambiente = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+        try:
+            r = self._executar(comando, capture_output=True, timeout=self.tempo_s * 4, env=ambiente, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+        if r.returncode == 0:
+            self._memoria.clear()                      # o texto pode ter mudado: nada da memória vale mais
+        return r.returncode == 0
 
     def _guardar(self, chave: tuple, dados: dict | None) -> None:
         if len(self._memoria) >= 256:          # servidor ligado por meses: a vigência pode mudar; o leis-mcp tem cache

@@ -24,6 +24,7 @@ import secrets
 import shutil
 import sys
 import uuid
+from datetime import timedelta
 from pathlib import Path
 
 from sqlalchemy import insert, select, update
@@ -31,6 +32,7 @@ from sqlalchemy import insert, select, update
 from . import config, locais
 from .api.app import Servicos, montar_servicos
 from .infra.ia import IaGravada
+from .casos_de_uso import monitoramento
 from .casos_de_uso.casos import Ator
 from .dominio import triagem as tr
 from .casos_de_uso.contas import Usuario
@@ -247,6 +249,15 @@ def carregar(local: locais.Local | None = None) -> dict:
                       .values(proxima_em=relogio.iso(relogio.agora())))
         s.processos.agendar_vencidos()
         s.fila.rodar_pendentes()
+        # sessão 19 (módulo 7 parte 2): duas certidões fictícias, uma perto de vencer (já com o alerta) e uma válida
+        hoje = monitoramento.hoje()
+        adv = advogados[AREA_PROCESSOS]
+        s.certidoes.registrar(adv, caso_com_processos, "cert_protesto", "negativa", str(hoje - timedelta(days=20)),
+                              str(hoje + timedelta(days=10)), sobre="empresa fornecedora (fictícia)")
+        s.certidoes.registrar(adv, caso_com_processos, "cert_cndt", "negativa", str(hoje - timedelta(days=5)),
+                              str(hoje + timedelta(days=175)))
+        s.certidoes.alertar_vencendo()
+        s.contas.aguardar_mensagens()
     linhas = ["Demonstração do App de Advocacia — dados FICTÍCIOS", f"Abra: http://{config.HOST}:{PORTA_DEMO}", "",
               "Segundo fator das contas da EQUIPE (só na demonstração todas usam a mesma chave):",
               f"  chave do aplicativo: {segredo}",

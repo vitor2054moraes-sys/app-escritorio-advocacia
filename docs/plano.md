@@ -134,8 +134,8 @@ segurança do ECC) → demonstração. Ao fim de cada um: README atualizado e bi
    - tarefas para advogado, contador e cartório;
    - NFS-e dos honorários (depende do município; ver a seção 7).
 7. **Monitoramento:**
-   - renovação de certidões;
-   - mudança de lei, pela vigência do MCP "leis";
+   - renovação de certidões (feito na sessão 19; ver `docs/modulos/07-certidoes-e-leis.md`);
+   - mudança de lei, pela vigência do MCP "leis" (feito na sessão 19, no mesmo documento);
    - processos do caso pelo DataJud (feito na sessão 15; ver `docs/modulos/07-processos.md`).
 
 **Regras de negócio no domínio, todas com teste:**

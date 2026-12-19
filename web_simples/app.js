@@ -392,7 +392,7 @@ async function telaCasos() {
   try { dados = await api("GET", "/api/casos"); } catch (e) { return mostrar(erro(e)); }
   const linhas = dados.casos.map((c) => {
     const tr = el("tr", { classe: "clicavel", tabindex: "0" },
-      el("td", {}, c.numero, c.alertas ? [" ", el("span", { classe: "selo novo", title: "andamento novo em processo do caso" }, `🔔 ${c.alertas}`)] : null),
+      el("td", {}, c.numero, c.alertas ? [" ", el("span", { classe: "selo novo", title: "alerta novo no caso (processo, certidão ou lei citada)" }, `🔔 ${c.alertas}`)] : null),
       el("td", {}, AREAS[c.area] || c.area || "sem área"), el("td", {}, STATUS[c.status] || c.status),
       el("td", {}, seloUrgencia(c.urgencia)), el("td", { classe: "apagado pequeno" }, c.atualizado_em.replace("T", " ").replace("Z", " UTC")));
     const abrir = () => { location.hash = `#/caso/${c.id}`; };
@@ -991,6 +991,118 @@ function blocoProcessos(c) {
   return caixa;
 }
 
+// ------------------------------------------------------------------ certidões e leis citadas (sessão 19, módulo 7 parte 2)
+const SELO_CERTIDAO = { valida: ["verificada", "válida"], vence_em_breve: ["atencao", "vence em breve"],
+                        vencida: ["urgente", "vencida"], trocada: ["", "trocada / sem uso"] };
+const SELO_LEI = { aguardando: ["", "aguardando"], confere: ["verificada", "confere"], problema: ["urgente", "problema"],
+                   nao_conferivel: ["pendente", "conferir à mão"], falhou: ["falhou", "falhou"] };
+
+function botaoAcao(rotulo, fazer, redesenhar) {
+  return el("button", { type: "button", classe: "fantasma", ao_clicar: async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try { if (await fazer() !== false) await redesenhar(); else b.disabled = false; }
+    catch (e) { b.disabled = false; b.after(erro(e)); }
+  } }, rotulo);
+}
+
+function avisosNaoVistos(alertas, cid, redesenhar) {
+  return alertas.map((a) => el("p", { classe: "aviso-area", role: "status" }, "🔔 ", a.mensagem,
+    el("span", { classe: "apagado pequeno" }, ` · ${data(a.criado_em)} `),
+    botaoAcao("Marcar como visto", () => api("POST", `/api/casos/${encodeURIComponent(cid)}/alertas/${encodeURIComponent(a.id)}/visto`),
+              redesenhar)));
+}
+
+function formCertidao(d, base, desenhar, substitui) {
+  const tipo = escolha("fonte_id", d.tipos.map((t) => ({ codigo: t.id, nome: t.nome })),
+                       substitui ? substitui.tipo : null, substitui ? null : "escolha o tipo");
+  tipo.required = true;
+  const resultado = escolha("resultado", [{ codigo: "negativa", nome: "negativa" }, { codigo: "positiva", nome: "positiva" },
+    { codigo: "positiva_com_efeito_de_negativa", nome: "positiva com efeito de negativa" }], "negativa");
+  const emitida = el("input", { type: "date", name: "emitida_em", required: true });
+  const valida = el("input", { type: "date", name: "valida_ate", required: true });
+  const sobre = el("input", { type: "text", name: "sobre", maxlength: "120", autocomplete: "off",
+                              value: substitui && substitui.sobre ? substitui.sobre : null, placeholder: "ex.: vendedor do imóvel" });
+  const f = el("form", { classe: "linha" },
+    campo("Tipo", tipo), campo("Resultado", resultado), campo("Emitida em", emitida),
+    campo("Válida até", valida, "a data que vem impressa na certidão"),
+    campo("De quem é (opcional)", sobre, "fica cifrado; não vai no alerta nem no e-mail"),
+    el("button", { type: "submit" }, substitui ? "Registrar a nova no lugar desta" : "Acompanhar esta certidão"));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try {
+      await api("POST", base, { fonte_id: tipo.value, resultado: resultado.value, emitida_em: emitida.value,
+                                valida_ate: valida.value, sobre: sobre.value || null, substitui: substitui ? substitui.id : null });
+      await desenhar();
+    } catch (e) { f.append(erro(e)); }
+  });
+  return f;
+}
+
+function cartaoCertidao(x, d, base, desenhar) {
+  const url = `${base}/${encodeURIComponent(x.id)}`;
+  const [classe, rotulo] = SELO_CERTIDAO[x.estado] || ["", x.estado];
+  const prazo = x.estado === "vencida" ? ` · venceu há ${-x.dias_para_vencer} dia(s)`
+    : x.ativa ? ` · faltam ${x.dias_para_vencer} dia(s)` : "";
+  const trocar = el("details", {}, el("summary", {}, "Renovar (registrar a nova no lugar desta)"), formCertidao(d, base, desenhar, x));
+  return el("div", { classe: "cartao" },
+    el("p", {}, el("strong", {}, x.nome), " ", el("span", { classe: `selo ${classe}` }, rotulo)),
+    el("p", { classe: "pequeno" }, `Resultado: ${x.resultado_texto} · emitida em ${dataBr(x.emitida_em)} · válida até ${dataBr(x.valida_ate)}${prazo}`,
+      x.sobre ? ` · de: ${x.sobre}` : ""),
+    el("p", { classe: "apagado pequeno" }, x.por ? `Registrada por ${x.por}` : "", x.alertada_em ? ` · alerta de vencimento em ${data(x.alertada_em)}` : ""),
+    x.ativa ? trocar : null,
+    el("p", {},
+      x.ativa ? botaoAcao("Não acompanhar mais", () => api("POST", `${url}/desativar`), desenhar) : null, " ",
+      botaoAcao("Remover", () => (confirm("Remover esta certidão do caso? Ela e os alertas dela são apagados (use para cadastro por engano).")
+        ? api("DELETE", url) : false), desenhar)));
+}
+
+function blocoCertidoes(c) {
+  const caixa = el("div", {}, el("p", { classe: "apagado pequeno" }, "Carregando as certidões…"));
+  const base = `/api/casos/${encodeURIComponent(c.id)}/certidoes`;
+  const desenhar = async () => {
+    let d;
+    try { d = await api("GET", base); } catch (e) { return caixa.replaceChildren(erro(e)); }
+    caixa.replaceChildren(...[
+      el("p", { classe: "apagado pequeno" }, `Só a equipe vê esta parte. ${d.alerta_dias} dias antes da validade, o caso ganha um ` +
+        "alerta e a equipe recebe um e-mail. A validade é a que vem impressa na certidão: o sistema não calcula."),
+      avisosNaoVistos(d.alertas, c.id, desenhar),
+      formCertidao(d, base, desenhar, null),
+      d.certidoes.length ? d.certidoes.map((x) => cartaoCertidao(x, d, base, desenhar))
+        : el("p", { classe: "apagado" }, "Nenhuma certidão cadastrada."),
+    ].flat());
+  };
+  desenhar();
+  return caixa;
+}
+
+function blocoLeis(c) {
+  const caixa = el("div", {}, el("p", { classe: "apagado pequeno" }, "Carregando as leis citadas…"));
+  const desenhar = async () => {
+    let d;
+    try { d = await api("GET", `/api/casos/${encodeURIComponent(c.id)}/leis`); } catch (e) { return caixa.replaceChildren(erro(e)); }
+    caixa.replaceChildren(...[
+      el("p", { classe: d.ligado ? "apagado pequeno" : "aviso-area pequeno" }, d.explicacao),
+      el("p", { classe: "apagado pequeno" }, "Artigo que deixa de conferir (revogado, vetado, sumiu) ou que muda de redação vira " +
+        "alerta aqui, na lista de casos e por e-mail para a equipe. A primeira leitura é a referência."),
+      avisosNaoVistos(d.alertas, c.id, desenhar),
+      d.leis.length ? el("table", { classe: "memoria" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Artigo"), el("th", {}, "Afirmações"), el("th", {}, "Situação"), el("th", {}, "Última leitura"))),
+        el("tbody", {}, d.leis.map((x) => {
+          const [classe, rotulo] = SELO_LEI[x.situacao] || ["", x.situacao];
+          return el("tr", {},
+            el("td", {}, `${x.artigo} · ${x.nome}`), el("td", {}, x.afirmacoes.join(", ")),
+            el("td", {}, el("span", { classe: `selo ${classe}`, title: x.situacao_texto }, rotulo),
+              x.motivo || x.erro ? el("span", { classe: "apagado pequeno" }, ` ${x.motivo || x.erro}`) : null),
+            el("td", { classe: "pequeno" }, data(x.ultima_em)));
+        })))
+        : el("p", { classe: "apagado" }, "A análise deste caso não cita artigo de lei conferível (ou o caso ainda não tem análise)."),
+    ].flat());
+  };
+  desenhar();
+  return caixa;
+}
+
 async function telaCaso(id) {
   let c;
   try { c = await api("GET", `/api/casos/${encodeURIComponent(id)}`); } catch (e) { return mostrar(erro(e)); }
@@ -1005,6 +1117,8 @@ async function telaCaso(id) {
     el("h2", {}, "Análise"), blocoPedirAnalise(c), blocoRevisao(c), blocoAnalise(c.analise, c),
     el("h2", {}, "Prazos e cálculos"), blocoCalculos(c),
     el("h2", {}, "Processos (DataJud)"), blocoProcessos(c),
+    el("h2", {}, "Certidões"), blocoCertidoes(c),
+    el("h2", {}, "Leis citadas"), blocoLeis(c),
     el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
 }
 
@@ -1412,7 +1526,7 @@ async function iniciar() {
 // Aparece sozinho na primeira vez de cada CONTA (sessão 17: a marca fica no servidor, `POST /api/auth/guia-visto`, e
 // vale em qualquer navegador); o botão "Guia" reabre. O navegador não guarda nada do guia.
 const PASSOS_CASO = "Dentro do caso, de cima para baixo: Triagem (área sugerida e urgência), Documentos (validar, recusar ou dispensar cada item), " +
-  "Relato (com os nomes trocados), Mudar status, Análise (pedir e conferir as fontes), Prazos e cálculos, Processos (DataJud) e Histórico. " +
+  "Relato (com os nomes trocados), Mudar status, Análise (pedir e conferir as fontes), Prazos e cálculos, Processos (DataJud), Certidões, Leis citadas e Histórico. " +
   "O caso passa pelas etapas na ordem, sem pular.";
 const GUIAS = {
   cliente: [

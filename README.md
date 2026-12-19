@@ -39,7 +39,7 @@ afirmação jurídica vale sem fonte conferida**. O advogado confere, edita e ap
 | 4. Revisão | pronto | O advogado confere cada fonte, edita guardando o original, aprova, pede correção à IA ou recusa, e envia ao cliente uma mensagem dele |
 | 5. Prazos e cálculos | pronto | Prazo em dias úteis ou corridos (CPC, Juizados, CLT, CPP) com a suspensão de 20/12 a 20/01 e a memória dia a dia; correção e juros por série do Banco Central, com o regime de cada área |
 | 6. Execução | planejado | Tarefas e NFS-e dos honorários |
-| 7. Monitoramento | **parte 1** | Processos do caso pelo DataJud: número CNJ conferido pelos dígitos, consulta automática uma vez por dia, resultado cifrado no caso e alerta de andamento novo só para a equipe. Certidões e mudança de lei: planejado |
+| 7. Monitoramento | **pronto** | Processos do caso pelo DataJud (consulta diária, resultado cifrado, alerta de andamento novo). Certidões com a validade digitada e alerta 15 dias antes. Leis citadas nas análises lidas toda semana: artigo revogado ou redação nova vira alerta. Alertas só para a equipe, no app e por e-mail |
 
 O plano completo está em [docs/plano.md](docs/plano.md), cada módulo em [docs/modulos/](docs/modulos/), e **cada
 decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
@@ -99,6 +99,16 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
   guarda nada. Para a API vai só o número.
 - **Alerta só para a equipe:** andamento novo vira um selo na lista de casos e um aviso no caso, sem o número nem o
   texto do andamento. "Marcar como visto" registra quem viu. O cliente não vê esta parte.
+
+### Certidões e leis citadas (módulo 7, parte 2)
+- **Certidão com a validade da própria certidão:** a equipe digita a data que vem impressa, e o sistema não calcula
+  nada. 15 dias antes, o caso ganha um alerta e a equipe recebe um e-mail. Renovar registra a nova no lugar da velha.
+  "De quem é" fica cifrado e não vai no alerta nem no e-mail.
+- **Lei citada vigiada:** cada artigo citado na análise de um caso aberto é lido de novo toda semana no MCP "leis",
+  com o índice atualizado uma vez por dia. Artigo que passa a aparecer revogado, vetado ou sumido vira alerta alto;
+  redação nova vira alerta médio. A comparação ignora espaço, negrito e aspas. A primeira leitura é a referência.
+- **Uma leitura por artigo, não por caso:** o mesmo artigo citado em dez casos é lido uma vez, e o alerta vai para os
+  dez. Para o leis-mcp vai só a referência da norma e o artigo.
 
 ### Roda no Windows, no Linux e na nuvem
 | Peça | No Windows (padrão) | Fora do Windows |

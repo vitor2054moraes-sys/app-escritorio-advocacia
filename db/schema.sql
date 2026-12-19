@@ -435,15 +435,44 @@ CREATE TABLE honorarios (
 );
 
 -- ------------------------------------------------------------------ monitoramento
+-- sessão 19 (migração 0015): a certidão do caso (validade digitada pela equipe; "de quem é" cifrado)
 CREATE TABLE certidoes (
     id              TEXT PRIMARY KEY,
     caso_id         TEXT NOT NULL REFERENCES casos(id),
-    fonte_id        TEXT NOT NULL,                 -- id de docs/fontes.json (tipo 'certidao')
+    fonte_id        TEXT NOT NULL,                 -- id de docs/fontes.json do tipo "certidao" (conferido no código)
     resultado       TEXT NOT NULL CHECK (resultado IN ('negativa', 'positiva', 'positiva_com_efeito_de_negativa')),
-    emitida_em      TEXT NOT NULL,
-    valida_ate      TEXT,
-    documento_id    TEXT REFERENCES documentos(id)
+    emitida_em      TEXT NOT NULL,                 -- AAAA-MM-DD, digitada pela equipe
+    valida_ate      TEXT NOT NULL,                 -- AAAA-MM-DD, digitada pela equipe (a que vem na certidão)
+    sobre_cifrado   TEXT,                          -- de quem é (ex.: "vendedor do imóvel"), opcional (cofre)
+    alertada_em     TEXT,                          -- quando saiu o alerta de vencimento (NULL = ainda não saiu)
+    ativa           INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0, 1)),   -- 0 = trocada por outra ou sem uso
+    criado_por      TEXT NOT NULL REFERENCES usuarios(id),
+    criado_em       TEXT NOT NULL
 );
+CREATE INDEX certidoes_caso ON certidoes (caso_id);
+CREATE INDEX certidoes_vencendo ON certidoes (ativa, alertada_em, valida_ate);
+
+-- sessão 19 (migração 0015) — leis_vigiadas: cada artigo de lei citado na análise de algum caso aberto, lido de
+-- novo toda semana no MCP "leis".
+-- Uma linha por (fonte, artigo), não por caso: o mesmo artigo citado em dez casos é lido uma vez. Lei é dado público.
+CREATE TABLE leis_vigiadas (
+    id                  TEXT PRIMARY KEY,
+    fonte_id            TEXT NOT NULL,             -- id de docs/fontes.json
+    artigo              TEXT NOT NULL,             -- como a análise citou ("art. 26, I")
+    situacao            TEXT NOT NULL DEFAULT 'aguardando'
+                        CHECK (situacao IN ('aguardando', 'confere', 'problema', 'nao_conferivel', 'falhou')),
+    motivo              TEXT,                      -- o problema que a conferência achou (revogado, vetado, não existe)
+    impressao           TEXT,                      -- sha256 do texto lido (a redação mudou = a impressão mudou)
+    acervo              TEXT,                      -- commit do acervo do leis-mcp na última leitura
+    capturada_em        TEXT,                      -- data da captura do texto, segundo o leis-mcp
+    proxima_em          TEXT NOT NULL,
+    consulta_pedida_em  TEXT,                      -- na fila desde (NULL = nenhuma leitura pendente)
+    ultima_em           TEXT,
+    erro                TEXT,
+    criado_em           TEXT NOT NULL,
+    UNIQUE (fonte_id, artigo)
+);
+CREATE INDEX leis_vigiadas_proxima ON leis_vigiadas (proxima_em);
 
 -- sessão 15 (migração 0012): o número e o resultado CIFRADOS; em claro só o tribunal, a situação e as datas
 CREATE TABLE monitoramentos (
@@ -477,7 +506,9 @@ CREATE TABLE alertas (
     gravidade       TEXT NOT NULL CHECK (gravidade IN ('baixa', 'media', 'alta')),
     criado_em       TEXT NOT NULL,
     visto_em        TEXT,
-    visto_por       TEXT REFERENCES usuarios(id)
+    visto_por       TEXT REFERENCES usuarios(id),
+    certidao_id     TEXT REFERENCES certidoes(id),       -- (migração 0015) a certidão que vence
+    lei_id          TEXT REFERENCES leis_vigiadas(id)    -- (migração 0015) o artigo de lei que mudou
 );
 CREATE INDEX alertas_caso ON alertas (caso_id, visto_em);
 

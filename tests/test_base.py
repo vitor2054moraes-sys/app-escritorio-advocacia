@@ -26,7 +26,7 @@ def test_migracoes_dao_o_mesmo_banco_que_o_schema(servicos):
     direto.executescript((RAIZ / "db" / "schema.sql").read_text(encoding="utf-8"))
     migrado = sqlite3.connect(servicos.local.banco)
     assert _colunas(migrado) == _colunas(direto)
-    assert migrado.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0014"
+    assert migrado.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0015"
     assert migrado.execute("SELECT COUNT(*) FROM transicoes_status").fetchone()[0] == \
         direto.execute("SELECT COUNT(*) FROM transicoes_status").fetchone()[0]
 
@@ -169,7 +169,7 @@ def test_migracao_0014_guarda_os_pedidos_que_ja_existiam(tmp_path):
     b.migrar()
     with b.leitura() as c:
         linhas = [tuple(r) for r in c.execute(select(b.t("pedidos_titular")))]
-        assert c.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0014"
+        assert c.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0015"
     assert linhas == [("p1", "c1", "portabilidade", "2026-12-01T00:00:00Z", "2026-12-16T00:00:00Z",
                        "negado_com_motivo", "m", "2026-12-02T00:00:00Z", "d")]
     with b.transacao() as c:                                        # e o tipo novo passa no CHECK refeito

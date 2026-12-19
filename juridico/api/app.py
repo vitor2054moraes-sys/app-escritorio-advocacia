@@ -33,6 +33,7 @@ from ..casos_de_uso.exemplos import Exemplos
 from ..casos_de_uso.contas import Contas, ErroConta
 from ..casos_de_uso.privacidade import Privacidade
 from ..casos_de_uso.processos import Processos
+from ..casos_de_uso.monitoramento import Certidoes, LeisVigiadas
 from ..casos_de_uso.revisao import Revisao
 from ..casos_de_uso.triagem import Triagem
 from ..dominio.fluxo import ErroFluxo
@@ -73,6 +74,8 @@ class Servicos:
     fila: Fila
     calculos: Calculos
     processos: Processos
+    certidoes: Certidoes
+    leis_vigiadas: LeisVigiadas
 
 
 def _banco_novo(banco: Banco) -> bool:
@@ -111,8 +114,11 @@ def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher", mcp
     calculos = Calculos(banco, auditoria, casos, FontesPublicas(banco))   # sessão 13: módulo 5 (prazos e cálculos)
     dj = datajud.escolher(local.raiz) if consulta_datajud == "escolher" else consulta_datajud
     processos = Processos(banco, auditoria, casos, fila, dj)              # sessão 15: módulo 7 (DataJud)
+    # sessão 19: módulo 7 parte 2 (certidões e as leis citadas vigiadas)
+    certidoes = Certidoes(banco, auditoria, casos, contas, fila, analise.fontes)
+    leis_vigiadas = LeisVigiadas(banco, auditoria, casos, contas, fila, analise.fontes, conferencia_leis)
     return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos, analise, revisao,
-                    fila, calculos, processos)
+                    fila, calculos, processos, certidoes, leis_vigiadas)
 
 
 # telemetria do FastAPI DESLIGADA de forma explícita (hoje não exportaria nada — só o opentelemetry-api está instalado —,

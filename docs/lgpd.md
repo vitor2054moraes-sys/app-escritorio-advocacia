@@ -16,6 +16,7 @@ Password, Session Management, Password Storage, User Privacy Protection) e o Che
 | Cadastro e acesso do cliente | nome, CPF/CNPJ, e-mail, telefone, senha (resumo) | atendimento jurídico | art. 7º, V e VI | `clientes` — cifrados (DPAPI); busca por HMAC | [prazo do escritório] |
 | Relato e documentos do caso | texto e arquivos, pode haver dado sensível | atendimento jurídico | art. 7º, VI; art. 11, II, "d" | cifrados, pasta local fora do OneDrive | [prazo do escritório] |
 | Análise por IA | relato PSEUDONIMIZADO | rascunho para o advogado | consentimento (art. 7º, I; art. 8º) | `consentimentos` (finalidade `analise_por_ia`) | enquanto o caso durar |
+| Monitoramento do caso (módulo 7) | número do processo e andamentos; certidões (tipo, resultado, datas e "de quem é"); artigos de lei citados (dado público) | atendimento jurídico | art. 7º, VI | `monitoramentos` e `certidoes` (número, andamentos e "de quem é" cifrados), `leis_vigiadas`, `alertas` (sem dado pessoal); o e-mail do alerta vai só à equipe, sem o nome do cliente | [prazo do escritório] |
 | Contas da equipe | nome, e-mail, OAB | controle de acesso e sigilo | art. 7º, II e V | `usuarios` | enquanto a pessoa trabalhar no escritório |
 | Auditoria e acessos | ids, ações, datas — sem dado pessoal em claro | segurança (art. 46) e prova | art. 7º, II e VI | `auditoria` (encadeada por HMAC), `acessos` | [prazo do escritório] |
 
