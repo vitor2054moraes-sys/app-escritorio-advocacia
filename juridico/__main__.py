@@ -6,6 +6,8 @@
     python -m juridico codigo-demo        # o código do segundo fator de agora, para as contas da equipe da demonstração
     python -m juridico zerar-segundo-fator --email X   # perdeu o celular e os códigos (só neste computador)
     python -m juridico chave-mestra       # gera uma chave para o cofre AES-GCM (Linux/nuvem: JURIDICO_CHAVE_MESTRA)
+    python -m juridico piloto [--demo] [--exemplos incluir|excluir|so] [--desde AAAA-MM-DD] [--area X]
+                              [--preco-entrada US$ --preco-saida US$] [--saida arquivo.md]   # medidas do piloto
 """
 from __future__ import annotations
 
@@ -63,6 +65,39 @@ def _ja_no_ar(porta: int) -> bool | None:
             return None if s.connect_ex((config.HOST, porta)) == 0 else False
 
 
+def _piloto(args) -> int:
+    """Só LÊ o banco (sessão 25): não migra, não cria pasta, chave nem código de primeiro acesso."""
+    from .casos_de_uso.piloto import Piloto, relatorio
+    from .infra.banco import Banco
+    if (args.preco_entrada is None) != (args.preco_saida is None):
+        print("Informe os dois preços (--preco-entrada e --preco-saida) ou nenhum.", file=sys.stderr)
+        return 2
+    if args.demo:
+        from . import demo
+        local = demo.pasta_demo()
+    else:
+        local = locais.padrao()
+    url = config.banco_url()
+    if not url and not local.banco.exists():
+        print(f"Não há banco em {local.banco}: abra o site (ou a demonstração) uma vez antes.", file=sys.stderr)
+        return 1
+    banco = Banco(url or f"sqlite:///{local.banco.as_posix()}")
+    try:
+        banco.meta.reflect(bind=banco.engine)
+        medidas = Piloto(banco).medir(args.exemplos, args.desde, args.area, args.preco_entrada, args.preco_saida)
+    except ValueError as e:
+        print(f"Filtro inválido: {e}", file=sys.stderr)
+        return 2
+    finally:
+        banco.fechar()
+    texto = relatorio(medidas)
+    if args.saida:
+        from pathlib import Path
+        Path(args.saida).write_text(texto, encoding="utf-8")
+    print(texto, end="")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="juridico")
     sub = p.add_subparsers(dest="comando", required=True)
@@ -81,6 +116,16 @@ def main(argv: list[str] | None = None) -> int:
     z = sub.add_parser("zerar-segundo-fator", help="zera o segundo fator de uma conta (perdeu o celular e os códigos)")
     z.add_argument("--email", required=True)
     sub.add_parser("chave-mestra", help="gera uma chave mestra para o cofre AES-GCM (Linux/nuvem)")
+    pl = sub.add_parser("piloto", help="medidas do piloto: tempo por etapa, afirmações, revisões e tokens (sem dado "
+                                       "pessoal; docs/piloto.md)")
+    pl.add_argument("--demo", action="store_true", help="mede a demonstração (a pasta -demo), não o site real")
+    pl.add_argument("--exemplos", choices=("incluir", "excluir", "so"), default="incluir",
+                    help="os exemplos apagáveis do site real: incluir (padrão), excluir ou só eles")
+    pl.add_argument("--desde", help="só os casos criados a partir de AAAA-MM-DD")
+    pl.add_argument("--area", help="só uma área (o código de docs/areas.json)")
+    pl.add_argument("--preco-entrada", type=float, help="US$ por milhão de tokens de entrada (sem os dois, sem custo)")
+    pl.add_argument("--preco-saida", type=float, help="US$ por milhão de tokens de saída")
+    pl.add_argument("--saida", help="grava o relatório neste arquivo (UTF-8) além de mostrar")
     args = p.parse_args(argv)
 
     if args.comando == "chave-mestra":
@@ -97,6 +142,9 @@ def main(argv: list[str] | None = None) -> int:
             print("A demonstração ainda não foi montada: rode .\\demo.ps1 (ou python -m juridico demo) primeiro.")
             return 1
         return 0
+
+    if args.comando == "piloto":
+        return _piloto(args)
 
     from .api.app import criar_app, montar_servicos
 

@@ -39,6 +39,9 @@ py -3.12 -m venv "$env:USERPROFILE\.venvs\app-advocacia"
 & "$env:USERPROFILE\.venvs\app-advocacia\Scripts\python.exe" -m juridico exemplos --apagar
 # cópia de segurança agora (o site também faz uma ao subir e a cada 24 h)
 & "$env:USERPROFILE\.venvs\app-advocacia\Scripts\python.exe" -m juridico copia
+# medidas do piloto (docs/piloto.md): tempo por etapa, afirmações, revisões e tokens, sem dado pessoal; só lê o banco
+& "$env:USERPROFILE\.venvs\app-advocacia\Scripts\python.exe" -m juridico piloto --demo
+& "$env:USERPROFILE\.venvs\app-advocacia\Scripts\python.exe" -m juridico piloto --exemplos excluir --desde 2027-01-01 --saida piloto.md
 ```
 
 **Exemplos no site real** (sessão 08): em **Casos**, o administrador carrega ou apaga os exemplos de demonstração.

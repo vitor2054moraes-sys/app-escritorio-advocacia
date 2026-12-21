@@ -203,7 +203,10 @@ python -m juridico demo
 - **Consulta ao DataJud:** ponha `DATAJUD_API_KEY` (a chave pública do CNJ, publicada na wiki do DataJud) no `.env` da
   pasta local. Sem ela, os processos ficam guardados e a consulta fica desligada. A chave nunca vai para o código: o
   CNJ a troca de tempos em tempos.
-- **Outros comandos** (cópia de segurança, auditoria, exemplos no site real, zerar o segundo fator): ver
+- **Piloto com um escritório:** o roteiro, a ficha de cada caso e as 18 regras para o advogado marcar estão em
+  [docs/piloto.md](docs/piloto.md). `python -m juridico piloto` mostra as medidas (tempo por etapa, afirmações
+  conferidas, revisões, tokens), só com números agregados.
+- **Outros comandos** (cópia de segurança, auditoria, exemplos no site real, zerar o segundo fator, piloto): ver
   [docs/guia.md](docs/guia.md).
 
 ## Estrutura

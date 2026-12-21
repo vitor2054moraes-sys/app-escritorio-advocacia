@@ -16,9 +16,8 @@ const AP_COMECO = Date.UTC(2026, 11, 10);
 function apresentar(seguir) {
   const raiz = document.getElementById("apresentacao");
   if (!raiz) { seguir(); return; }
-  const SAIDA = "cubic-bezier(0.16, 1, 0.3, 1)";
-  // a mesma mola do CSS (--ap-mola): passa 2% do alvo e assenta
-  const MOLA = getComputedStyle(raiz).getPropertyValue("--ap-mola").trim() || SAIDA;
+  // uma curva só, a mesma --ap-saida do CSS: desacelera e não passa do ponto (unslop, 21/12/2026: sem mola, sem blur)
+  const SAIDA = "cubic-bezier(0.22, 1, 0.36, 1)";
   const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const largo = matchMedia("(min-width: 1000px)");
   const observadores = [];
@@ -71,27 +70,15 @@ function apresentar(seguir) {
   const heroi = document.getElementById("ap-heroi");
   const titulo = document.getElementById("ap-titulo");
   const palavras = dividir(titulo, "ap-p");
-  const grifos = [...titulo.querySelectorAll(".ap-grifo .ap-p")];
   palavras.forEach((p, i) => animar(p,
-    [{ opacity: 0, transform: "translateY(0.42em)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
-    { duration: 1150, delay: 140 + i * 62, easing: SAIDA, fill: "backwards" }));
-  const depoisDoTitulo = 140 + palavras.length * 62;
+    [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+    { duration: 500, delay: 120 + i * 45, easing: SAIDA, fill: "backwards" }));
+  const depoisDoTitulo = 120 + palavras.length * 45;
   [heroi.querySelector(".ap-lide"), heroi.querySelector(".ap-acoes")].forEach((x, i) => animar(x,
-    [{ opacity: 0, transform: "translateY(14px)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
-    { duration: 900, delay: depoisDoTitulo + 60 + i * 120, easing: SAIDA, fill: "backwards" }));
-  animar(document.getElementById("ap-autos"), [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }],
-    { duration: 1200, delay: 420, easing: SAIDA, fill: "backwards" });
-  // o grifo em "fonte conferida": um traço só, que atravessa as duas palavras
-  if (reduzido) heroi.setAttribute("data-grifado", "");
-  else {
-    let atraso = depoisDoTitulo + 180;
-    grifos.forEach((g, i) => {
-      const dur = i === 0 ? 300 : 460;
-      animar(g, [{ backgroundSize: "0% 0.065em" }, { backgroundSize: "100% 0.065em" }],
-        { duration: dur, delay: atraso, easing: i === 0 ? "cubic-bezier(0.55, 0, 1, 0.7)" : "cubic-bezier(0, 0.35, 0.3, 1)", fill: "both" });
-      atraso += dur;
-    });
-  }
+    [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+    { duration: 450, delay: depoisDoTitulo + 50 + i * 50, easing: SAIDA, fill: "backwards" }));
+  animar(document.getElementById("ap-autos"), [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }],
+    { duration: 500, delay: 300, easing: SAIDA, fill: "backwards" });
 
   // as etapas do caso: o marcador anda uma etapa por vez, sem pular; pausa fora da tela e com a aba escondida
   const etapas = document.getElementById("ap-etapas");
@@ -147,10 +134,10 @@ function apresentar(seguir) {
       for (const d of dados) {
         if (saiu) return;
         await fim(d.animate([{ transform: "scaleX(0)", transformOrigin: "left center" }, { transform: "scaleX(1)", transformOrigin: "left center" }],
-          { duration: 300, easing: "cubic-bezier(0.55, 0, 0.8, 0.2)", pseudoElement: "::after", fill: "forwards" }));
+          { duration: 300, easing: SAIDA, pseudoElement: "::after", fill: "forwards" }));
         trocar(d);
         await fim(d.animate([{ transform: "scaleX(1)", transformOrigin: "right center" }, { transform: "scaleX(0)", transformOrigin: "right center" }],
-          { duration: 460, easing: SAIDA, pseudoElement: "::after", fill: "forwards" }));
+          { duration: 400, easing: SAIDA, pseudoElement: "::after", fill: "forwards" }));
         await esperar(240);
       }
     });
@@ -199,11 +186,8 @@ function apresentar(seguir) {
     folha.dataset.passo = String(p);
     passos.forEach((x) => x.toggleAttribute("data-ativo", Number(x.dataset.passo) === p));
     const verificada = p === 3;
-    if (verificada && chip.dataset.estado !== "verificada") {
-      animar(chip, [{ transform: "scale(0.9)" }, { transform: "scale(1)" }], { duration: 560, easing: MOLA });
-    }
     chip.dataset.estado = verificada ? "verificada" : "pendente";
-    chip.textContent = verificada ? "✓ verificada" : "◌ pendente";
+    chip.textContent = verificada ? "verificada" : "pendente";
     if (lendo) return;                           // a leitura em curso aplica o nível quando terminar
     if (p === 0) { lido = false; nivelPalavras(0); return; }
     if (lido || reduzido) { lido = true; nivelPalavras(p >= 2 ? 2 : 1); return; }
