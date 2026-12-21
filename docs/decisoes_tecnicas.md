@@ -190,6 +190,39 @@ rascunho de uma etapa.
 - **Limite:** escala pior que React para telas grandes. O plano previa Vite + React, que ficou para quando a tela
   crescer.
 
+### Por que a apresentação antes da entrada é HTML estático, e o motion vem sem biblioteca? (20/12/2026)
+- **O pedido:** uma apresentação com motion, aberta toda vez que o site abre, antes de entrar.
+- **Texto no `index.html`, movimento em `apresentacao.js`:**
+  - a página aparece antes do script;
+  - o script só divide o texto que já existe em `<span>`, por `textContent`, e nunca monta HTML;
+  - "Entrar" chama o mesmo `iniciar()` de sempre, e a apresentação sai da página.
+- **Motion com CSS e a Web Animations API do navegador:** nenhuma dependência, nada externo, e a CSP não mudou.
+  Com `prefers-reduced-motion`, tudo aparece parado, no estado final.
+- **Fonte (trocada em 21/12/2026, a pedido: "fontes mais profissionais"):**
+  - títulos e trechos de lei em **Literata**, uma serifa de leitura longa com tamanho óptico (o desenho muda entre o
+    título grande e o texto do artigo);
+  - texto corrido em **Hanken Grotesk**, uma sem serifa sóbria;
+  - as duas são OFL 1.1, vêm do Google Fonts sem alteração, só o recorte latino, e ficam em `web_simples/fontes/` com
+    a licença ao lado (110 kB e 35 kB). A CSP continua `font-src 'self'`: nada é baixado de fora;
+  - ficaram de fora as serifas que todo site usa (Playfair, Lora, Fraunces, Cormorant) e as do Rêmora (Source Serif 4
+    e Libre Franklin), para cada app ter a sua cara;
+  - o servidor registra `font/woff2` (`mimetypes.add_type` em `juridico/api/app.py`): com `nosniff`, o tipo certo
+    evita que algum navegador recuse o arquivo. Antes era a Sitka do Windows, que some em outro sistema.
+- **Mais fluido (21/12/2026):**
+  - a mesma curva de mola do Rêmora (`--ap-mola`, uma `linear()` amortecida) nas setas, no marcador das etapas, no
+    calendário e no selo "verificada";
+  - onde o navegador tem `animation-timeline: view()`, cada bloco surge preso à rolagem (sobe, ganha nitidez e
+    opacidade); sem isso, continua o `IntersectionObserver` de antes;
+  - a barra do topo escurece sobre as seções azuis (conferência e fecho) e volta clara no papel;
+  - o relato fictício perdeu a barra só de um lado e ganhou uma borda inteira com fundo tingido.
+- **Conteúdo só com fatos do projeto:**
+  - as etapas e quem faz cada uma vêm da tabela `transicoes_status`;
+  - o relato fictício passou pelo `pseudonimizar` de verdade;
+  - a afirmação A13 é a resposta gravada do caso fictício de Tributário;
+  - o texto do CTN, art. 174, é o do acervo do MCP "leis";
+  - o calendário é a memória que `prazos.calcular` devolveu: CPC, intimação em 10/12/2026, 15 dias, vencimento em
+    02/02/2027.
+
 ---
 
 ## Processo

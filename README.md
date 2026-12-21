@@ -156,7 +156,9 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
 - **Banco:** SQLAlchemy 2 Core com o esquema refletido e migrações Alembic com SQL congelado. Um teste confere que as
   migrações dão o mesmo banco que o [db/schema.sql](db/schema.sql).
 - **Fluxo do caso:** é uma tabela de transições que o próprio banco impõe; nenhuma mudança pula etapa.
-- **Tela:** JavaScript sem framework e sem dependências, só `textContent` (sem `innerHTML`).
+- **Tela:** JavaScript sem framework e sem dependências, só `textContent` (sem `innerHTML`). O site abre numa
+  apresentação com motion, feita só com CSS e a Web Animations API, que respeita o movimento reduzido. Todo exemplo
+  dela vem do próprio sistema ([decisão](docs/decisoes_tecnicas.md#por-que-a-apresentação-antes-da-entrada-é-html-estático-e-o-motion-vem-sem-biblioteca-20122026)).
 - **Testes:** 215, com cobertura mínima de 80% exigida na integração (hoje 92%). Entre eles, ataques comuns,
   isolamento entre clientes, OCR real e escritas concorrentes.
 
@@ -232,5 +234,6 @@ qualquer uso real. Todas as pessoas, casos e documentos de exemplo são fictíci
 
 ## Licença
 [MIT](LICENSE). A lista das senhas mais vazadas (`juridico/dados/senhas_comuns.txt`) vem do SecLists, também MIT (o aviso
-está no próprio arquivo). A licença cobre o código; os rascunhos jurídicos continuam precisando de revisão antes de uso
+está no próprio arquivo). As fontes da apresentação, Literata e Hanken Grotesk, são OFL 1.1 (as licenças estão em
+`web_simples/fontes/`). A licença cobre o código; os rascunhos jurídicos continuam precisando de revisão antes de uso
 real, como dito acima.

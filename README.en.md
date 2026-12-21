@@ -149,7 +149,9 @@ technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tec
 - **Database:** SQLAlchemy 2 Core with a reflected schema and Alembic migrations of frozen SQL. A test checks that the
   migrations build the same database as [db/schema.sql](db/schema.sql).
 - **Case workflow:** a transition table enforced by the database itself; no change can skip a step.
-- **Front end:** dependency-free JavaScript that renders only through `textContent`.
+- **Front end:** dependency-free JavaScript that renders only through `textContent`. The site opens on an animated
+  presentation built with CSS and the Web Animations API only. It respects reduced motion, and every example in it
+  comes from the system itself.
 - **Tests:** 215, with a CI-enforced 80% minimum coverage (currently 92%). They include common attacks, client
   isolation, real OCR and concurrent writes.
 
@@ -190,4 +192,5 @@ use. All people, cases and documents in the examples are fictitious.
 
 ## License
 [MIT](LICENSE). The leaked-password list (`juridico/dados/senhas_comuns.txt`) comes from SecLists, also MIT (the notice
-is in the file itself). The license covers the code; the legal drafts still need review before real use, as noted above.
+is in the file itself). The presentation fonts, Literata and Hanken Grotesk, are under the OFL 1.1 (the licenses are in
+`web_simples/fontes/`). The license covers the code; the legal drafts still need review before real use, as noted above.

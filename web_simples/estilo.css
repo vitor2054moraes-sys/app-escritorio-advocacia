@@ -78,6 +78,11 @@ fieldset.coluna { display: grid; gap: 8px; }
 /* sessão 11 (módulo 4): mensagem do advogado ao cliente, com as quebras de linha */
 .mensagem { white-space: pre-wrap; line-height: 1.55; }
 .cartao label { display: block; margin: 8px 0; }
+/* 20/12/2026: a regra de cima (sessão 11) punha o rótulo AO LADO do campo nos formulários de entrar, cadastro e
+   primeiro acesso (form.linha.cartao); neles o rótulo volta a ficar em cima do campo, como em form.linha */
+form.linha.cartao > label:not(.opcao):not(.marcar) { display: grid; gap: 4px; margin: 0; }
+form.linha.cartao > label.opcao { display: flex; margin: 0; }
+form.linha.cartao.largo { max-width: 560px; }   /* cadastro e primeiro acesso: "form.linha.largo" (sessão 13) é das contas */
 /* sessão 13 — prazos e cálculos (módulo 5) */
 select { font: inherit; padding: 7px 9px; border: 1px solid var(--borda); border-radius: 7px; background: var(--cartao); }
 h3 { font-size: 15px; margin: 14px 0 6px; }

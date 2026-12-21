@@ -196,3 +196,23 @@ def test_tela_tem_o_guia_de_primeiro_acesso(cliente):
         assert alvo in ids, alvo
     assert ".guia-alvo" in cliente.get("/estilo.css").text
     assert not re.search(r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write", js)
+
+
+def test_tela_abre_com_a_apresentacao(cliente):
+    """20/12/2026 (pedido do usuário): a apresentação abre toda vez que o site abre, antes da entrada; "Entrar" chama o
+    iniciar() de sempre. O script novo segue as regras da tela: só textContent e nada guardado no navegador."""
+    html = cliente.get("/").text
+    assert '<body class="apresentando">' in html and 'id="apresentacao"' in html and "data-entrar" in html
+    assert html.index("/apresentacao.js") < html.index("/app.js")          # define apresentar() antes do app.js usar
+    js = cliente.get("/apresentacao.js")
+    assert js.status_code == 200 and "function apresentar(seguir)" in js.text
+    assert not re.search(r"\.innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(", js.text)
+    assert not re.search(r"localStorage|sessionStorage|document\.cookie", js.text)
+    assert "prefers-reduced-motion" in js.text and "prefers-reduced-motion" in cliente.get("/apresentacao.css").text
+    assert 'apresentar(iniciar);' in cliente.get("/app.js").text
+    # 21/12/2026: as fontes saem do próprio site (a CSP só aceita font-src 'self'), com o tipo certo e a licença junto
+    for fonte in ("Literata", "HankenGrotesk"):
+        r = cliente.get(f"/fontes/{fonte}-latin.woff2")
+        assert r.status_code == 200 and r.headers["content-type"] == "font/woff2" and r.content[:4] == b"wOF2"
+        assert f'href="/fontes/{fonte}-latin.woff2"' in html
+        assert "SIL OPEN FONT LICENSE" in cliente.get(f"/fontes/OFL-{fonte}.txt").text

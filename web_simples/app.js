@@ -1631,4 +1631,6 @@ document.getElementById("sair").addEventListener("click", async () => {
   history.replaceState(null, "", "#/");
   telaEntrar();
 });
-iniciar();
+// 20/12/2026 (pedido do usuário): a apresentação (apresentacao.js) abre toda vez que o site abre; "Entrar" chama iniciar().
+if (typeof apresentar === "function" && document.body.classList.contains("apresentando")) apresentar(iniciar);
+else iniciar();

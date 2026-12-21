@@ -13,6 +13,7 @@ Segurança (app local, dados sob sigilo profissional):
 from __future__ import annotations
 
 import logging
+import mimetypes
 from dataclasses import dataclass
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -199,6 +200,9 @@ def criar_app(servicos: Servicos | None = None, hosts_extra: tuple[str, ...] = (
     # tela de conferência provisória (HTML + JS sem build; a tela de verdade é o módulo 1). Só arquivos estáticos:
     # todo dado vem da API, que exige sessão.
     tela = config.RAIZ / "web_simples"
+    # as fontes da apresentação (21/12/2026): o Python do Windows não conhece .woff2 e mandaria application/octet-stream,
+    # o que não combina com o nosniff do cabeçalho
+    mimetypes.add_type("font/woff2", ".woff2")
     if tela.exists():
         app.mount("/", StaticFiles(directory=tela, html=True), name="tela")
     return app

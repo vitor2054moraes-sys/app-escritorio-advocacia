@@ -4,10 +4,196 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>App de Advocacia — conferência</title>
+  <!-- as fontes da apresentação chegam junto com o CSS: sem isso o título troca de fonte no meio da abertura -->
+  <link rel="preload" href="/fontes/Literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fontes/HankenGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/apresentacao.css">
+  <script src="/apresentacao.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
-<body>
+<body class="apresentando">
+  <!-- Apresentação (20/12/2026, pedido do usuário): abre TODA VEZ que o site abre, antes da entrada. "Entrar" leva à
+       tela de sempre (entrar, primeiro acesso ou o painel). Só fatos do README, dos bilhetes e do próprio código; os
+       exemplos são dos casos fictícios ou calculados pelo domínio. Motion em apresentacao.js (CSS + Web Animations). -->
+  <div class="ap" id="apresentacao">
+    <header class="ap-barra" id="ap-barra">
+      <span class="ap-marca">App de Advocacia</span>
+      <span class="ap-selo">versão em teste</span>
+      <button type="button" class="ap-botao ap-botao-pequeno" data-entrar>Entrar</button>
+    </header>
+    <div class="ap-sentinela" id="ap-sentinela" aria-hidden="true"></div>
+
+    <main class="ap-conteudo">
+      <section class="ap-heroi" id="ap-heroi" aria-labelledby="ap-titulo">
+        <div class="ap-heroi-texto">
+          <h1 id="ap-titulo" class="ap-titulo"><b class="ap-art">Art. 1º</b> Nenhuma afirmação jurídica vale sem <span class="ap-junto"><span class="ap-grifo">fonte conferida</span>.</span></h1>
+          <p class="ap-lide">O cliente conta o caso e fotografa os documentos. O sistema lê cada um, sugere a área e a
+            urgência, e a IA rascunha a análise. O advogado confere as fontes, aprova e responde ao cliente com uma
+            mensagem dele.</p>
+          <div class="ap-acoes">
+            <button type="button" class="ap-botao" data-entrar autofocus>Entrar <span class="ap-seta" aria-hidden="true">→</span></button>
+            <button type="button" class="ap-botao ap-botao-fantasma" id="ap-como-funciona">Como funciona</button>
+          </div>
+        </div>
+
+        <figure class="ap-autos" id="ap-autos" aria-labelledby="ap-autos-titulo">
+          <figcaption class="ap-autos-cabeca">
+            <span id="ap-autos-titulo">O caminho de um caso</span>
+            <span class="ap-autos-nota">na ordem, sem pular</span>
+          </figcaption>
+          <ol class="ap-etapas" id="ap-etapas">
+            <li style="--i:0"><span class="ap-num">01</span><span class="ap-etapa">Rascunho</span><span class="ap-quem">cliente</span><span class="ap-desc"><span>O cliente conta o caso com as palavras dele.</span></span></li>
+            <li style="--i:1"><span class="ap-num">02</span><span class="ap-etapa">Em triagem</span><span class="ap-quem">cliente</span><span class="ap-desc"><span>Relato enviado.</span></span></li>
+            <li style="--i:2"><span class="ap-num">03</span><span class="ap-etapa">Aguardando documentos</span><span class="ap-quem">sistema</span><span class="ap-desc"><span>Área classificada e checklist gerado.</span></span></li>
+            <li style="--i:3"><span class="ap-num">04</span><span class="ap-etapa">Documentos completos</span><span class="ap-quem">sistema</span><span class="ap-desc"><span>Todos os documentos obrigatórios validados.</span></span></li>
+            <li style="--i:4"><span class="ap-num">05</span><span class="ap-etapa">Em análise</span><span class="ap-quem">sistema</span><span class="ap-desc"><span>Entrou na fila de análise.</span></span></li>
+            <li style="--i:5"><span class="ap-num">06</span><span class="ap-etapa">Análise concluída</span><span class="ap-quem">sistema</span><span class="ap-desc"><span>Toda afirmação com fonte verificada.</span></span></li>
+            <li style="--i:6"><span class="ap-num">07</span><span class="ap-etapa">Em revisão</span><span class="ap-quem">sistema</span><span class="ap-desc"><span>Entrou na fila do advogado da área.</span></span></li>
+            <li style="--i:7"><span class="ap-num">08</span><span class="ap-etapa">Aprovado</span><span class="ap-quem">advogado</span><span class="ap-desc"><span>Sem afirmação pendente: regra do domínio.</span></span></li>
+            <li style="--i:8"><span class="ap-num">09</span><span class="ap-etapa">Enviado ao cliente</span><span class="ap-quem">advogado</span><span class="ap-desc"><span>Resposta aprovada enviada ao cliente.</span></span></li>
+            <li style="--i:9"><span class="ap-num">10</span><span class="ap-etapa">Em execução</span><span class="ap-quem">advogado</span><span class="ap-desc"><span>Tarefas e prazos em andamento.</span></span></li>
+            <li style="--i:10"><span class="ap-num">11</span><span class="ap-etapa">Monitoramento</span><span class="ap-quem">advogado</span><span class="ap-desc"><span>Acompanhamento de certidões, lei e processos.</span></span></li>
+            <li style="--i:11"><span class="ap-num">12</span><span class="ap-etapa">Encerrado</span><span class="ap-quem">advogado</span><span class="ap-desc"><span>Fim do acompanhamento.</span></span></li>
+          </ol>
+          <p class="ap-autos-pe">Os desvios (pendente, correção solicitada, recusado) estão na mesma tabela de
+            transições. A mudança que pula etapa, o próprio banco recusa.</p>
+        </figure>
+      </section>
+
+      <section class="ap-secao ap-sigilo-ia" aria-labelledby="ap-t2">
+        <h2 id="ap-t2" class="ap-h2" data-revelar><b class="ap-art">Art. 2º</b> A IA lê o caso, não as pessoas.</h2>
+        <div class="ap-duas">
+          <div class="ap-coluna-texto" data-revelar>
+            <p>Antes de qualquer análise, nome, CPF, telefone, e-mail e endereço viram marcadores. A IA recebe só o texto
+              pseudonimizado, a área, a urgência e a lista de documentos. O texto lido das fotos não vai.</p>
+            <p class="ap-nota">E só com o consentimento do cliente para a análise por IA: uma finalidade separada e
+              opcional, como a LGPD pede.</p>
+          </div>
+          <figure class="ap-relato" id="ap-relato" data-revelar>
+            <p class="ap-relato-texto" id="ap-relato-texto">Meu vizinho, <span class="ap-dado" data-marcador="[PESSOA_1]">Carlos Mendes</span>, quebrou o muro de casa em 03/11/2026. Mandei mensagem para ele no <span class="ap-dado" data-marcador="[TELEFONE_1]">(11) 98765-4321</span> e ele não respondeu. Meu CPF é <span class="ap-dado" data-marcador="[CPF_1]">529.982.247-25</span>.</p>
+            <figcaption class="ap-legenda">Relato fictício, passado pelo pseudonimizador do próprio sistema. É assim
+              que ele chega à IA.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="ap-conferencia" id="ap-como" aria-labelledby="ap-t3">
+        <div class="ap-conf-grade">
+          <div class="ap-conf-passos">
+            <h2 id="ap-t3" class="ap-h2"><b class="ap-art">Art. 3º</b> Palavra por palavra.</h2>
+            <div class="ap-passo" data-passo="0"><p>A IA rascunha a análise num formato fechado. Cada afirmação traz a
+              fonte do catálogo, o artigo e o trecho que ela diz citar. Quando a própria IA escreve “verificada”, isso não
+              vale.</p></div>
+            <div class="ap-passo" data-passo="1"><p>O verificador lê o artigo no MCP “leis”, com 1,2 milhão de normas
+              numa versão fixa. Depois procura o trecho citado, palavra por palavra, no texto da lei.</p></div>
+            <div class="ap-passo" data-passo="2"><p>Uma palavra basta. A IA citou o CTN com “cinco anos”, e a fonte diz
+              “5 (cinco) anos”. A afirmação fica pendente, com o motivo. Nas respostas gravadas dos 12 casos fictícios,
+              235 de 262 afirmações de lei foram confirmadas. As outras 27 ficaram pendentes.</p></div>
+            <div class="ap-passo" data-passo="3"><p>O advogado da área lê o motivo, confere a fonte e decide entre
+              “Conferi” e “Diverge”. Com uma afirmação pendente, o caso não é aprovado. A regra está no código, não num
+              aviso.</p></div>
+          </div>
+
+          <div class="ap-conf-palco">
+            <figure class="ap-folha" id="ap-folha" data-passo="0" aria-labelledby="ap-folha-legenda">
+              <div class="ap-folha-cabeca">
+                <span class="ap-folha-id">Afirmação A13 · Tributário</span>
+                <span class="ap-chip" id="ap-chip" data-estado="pendente">◌ pendente</span>
+              </div>
+              <p class="ap-afirmacao">Depois da constituição definitiva do crédito, a cobrança prescreve em 5 anos.</p>
+              <p class="ap-fonte">CTN, art. 174, caput</p>
+              <div class="ap-linha" data-linha="ia">
+                <span class="ap-rotulo">Trecho citado pela IA</span>
+                <p class="ap-palavras" id="ap-trecho-ia">Art. 174. A ação para a cobrança do crédito tributário prescreve em cinco anos, contados da data da sua constituição definitiva.</p>
+              </div>
+              <div class="ap-linha" data-linha="lei">
+                <span class="ap-rotulo">Texto do artigo na fonte · MCP “leis”</span>
+                <p class="ap-palavras" id="ap-trecho-lei">Art. 174. A ação para a cobrança do crédito tributário prescreve em 5 (cinco) anos, contados da data da sua constituição definitiva.</p>
+              </div>
+              <p class="ap-motivo" id="ap-motivo" data-estado="neutro">artigo ainda não conferido por ferramenta</p>
+              <div class="ap-advogado" id="ap-advogado" aria-hidden="true">
+                <span class="ap-falso-botao" data-escolhido>✓ Conferi</span>
+                <span class="ap-falso-botao">✗ Diverge</span>
+                <span class="ap-quem-conferiu">conferida pelo advogado</span>
+              </div>
+              <figcaption id="ap-folha-legenda" class="ap-legenda">Resposta gravada do caso fictício de Tributário. O
+                texto da fonte é o do acervo do MCP “leis”.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="ap-secao ap-prazo" aria-labelledby="ap-t4">
+        <h2 id="ap-t4" class="ap-h2" data-revelar><b class="ap-art">Art. 4º</b> O prazo mostra a conta.</h2>
+        <div class="ap-duas">
+          <div class="ap-coluna-texto" data-revelar>
+            <p>Dias úteis no CPC, nos Juizados e na CLT, e corridos no CPP. A suspensão de 20/12 a 20/01 entra sempre e
+              não tem botão para desligar. Cada dia aparece com o motivo de contar ou não.</p>
+            <p>O que a conta não cobre vira alerta, como feriado estadual ou municipal. Correção e juros saem das séries
+              do Banco Central, com o regime de cada área, mês a mês.</p>
+          </div>
+          <figure class="ap-calendario" id="ap-calendario" data-revelar aria-labelledby="ap-cal-legenda">
+            <div class="ap-cal-grade" id="ap-cal-grade" aria-hidden="true"></div>
+            <ul class="ap-cal-chave" aria-hidden="true">
+              <li><i class="ap-k ap-k-conta"></i>dia contado</li>
+              <li><i class="ap-k ap-k-suspenso"></i>suspensão (CPC, art. 220)</li>
+              <li><i class="ap-k ap-k-fim"></i>sábado ou domingo</li>
+            </ul>
+            <figcaption id="ap-cal-legenda" class="ap-legenda">15 dias úteis no CPC a partir de uma intimação em
+              10/12/2026, calculados pelo próprio sistema. O dia 1 é 11/12, os dias de 20/12 a 20/01 não contam, e o
+              dia 15, o vencimento, é 02/02/2027.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="ap-secao ap-vigia" aria-labelledby="ap-t5">
+        <h2 id="ap-t5" class="ap-h2" data-revelar><b class="ap-art">Art. 5º</b> Depois da resposta, o sistema vigia.</h2>
+        <ol class="ap-vigias">
+          <li data-revelar><span class="ap-cadencia">1× ao dia</span><span class="ap-vigia-o-que">Processos no DataJud</span>
+            <span class="ap-vigia-como">O número é conferido pelos dígitos do CNJ antes de sair do computador. Um
+              andamento novo vira alerta para a equipe, sem o número nem o texto do andamento.</span></li>
+          <li data-revelar><span class="ap-cadencia">15 dias antes</span><span class="ap-vigia-o-que">Certidões</span>
+            <span class="ap-vigia-como">A validade é a que vem impressa na certidão. O alerta aparece no app e chega
+              por e-mail. Renovar registra a nova no lugar da velha.</span></li>
+          <li data-revelar><span class="ap-cadencia">1× por semana</span><span class="ap-vigia-o-que">Leis citadas</span>
+            <span class="ap-vigia-como">Artigo revogado, vetado ou sumido vira alerta alto, e redação nova vira alerta
+              médio. O mesmo artigo citado em dez casos é lido uma vez.</span></li>
+        </ol>
+      </section>
+
+      <section class="ap-secao ap-sigilo" aria-labelledby="ap-t6">
+        <h2 id="ap-t6" class="ap-h2" data-revelar><b class="ap-art">Art. 6º</b> Sigilo é o padrão, não uma opção.</h2>
+        <dl class="ap-garantias">
+          <div data-revelar><dt>Segundo fator obrigatório</dt><dd>Código do aplicativo autenticador e códigos de
+            recuperação. Senha entre as 5000 mais vazadas não entra.</dd></div>
+          <div data-revelar><dt>Cifrado no disco</dt><dd>Nome, documento, e-mail, telefone, relato e arquivos, com nome
+            opaco e fora de pastas sincronizadas.</dd></div>
+          <div data-revelar><dt>Cada um na sua área</dt><dd>O advogado só vê os casos da própria área, e abrir um caso
+            fica registrado.</dd></div>
+          <div data-revelar><dt>Auditoria que não se apaga</dt><dd>Só acrescenta, encadeada por HMAC, com uma âncora
+            fora do banco que pega até o apagamento do fim da cadeia.</dd></div>
+          <div data-revelar><dt>LGPD na conta do cliente</dt><dd>Ver e exportar os próprios dados, consentimento por
+            finalidade, pedidos com prazo e anonimização.</dd></div>
+        </dl>
+      </section>
+
+      <section class="ap-fecho" aria-labelledby="ap-t7">
+        <h2 id="ap-t7" class="ap-fecho-titulo" data-revelar><b class="ap-art">Parágrafo único.</b> O cliente recebe uma
+          mensagem do advogado. Nunca a análise da IA.</h2>
+        <div class="ap-acoes" data-revelar>
+          <button type="button" class="ap-botao ap-botao-claro" data-entrar>Entrar <span class="ap-seta" aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ap-rodape">
+      <p>App de Advocacia, versão em teste. Áreas, serviços, fontes e o termo de privacidade são rascunhos e precisam
+        de revisão jurídica antes de qualquer uso real. Pessoas, casos e documentos de exemplo são fictícios.
+        <a href="/termo.html">Termo de privacidade</a></p>
+    </footer>
+  </div>
+
   <header class="topo">
     <strong>App de Advocacia</strong>
     <span class="selo-rascunho">versão em teste</span>
