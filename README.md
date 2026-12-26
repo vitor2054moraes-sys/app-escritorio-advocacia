@@ -8,7 +8,7 @@ sigilo profissional e a LGPD.**
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.162-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL e SQLite](https://img.shields.io/badge/banco-PostgreSQL%20%7C%20SQLite-336791?logo=postgresql&logoColor=white)
-![Cobertura](https://img.shields.io/badge/cobertura-92%25-2E7D32)
+![Cobertura](https://img.shields.io/badge/cobertura-acima%20de%2090%25-2E7D32)
 
 🇺🇸 [Read in English](README.en.md)
 
@@ -171,7 +171,7 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
 - **Tela:** JavaScript sem framework e sem dependências, só `textContent` (sem `innerHTML`). O site abre numa
   apresentação com motion, feita só com CSS e a Web Animations API, que respeita o movimento reduzido. Todo exemplo
   dela vem do próprio sistema ([decisão](docs/decisoes_tecnicas.md#por-que-a-apresentação-antes-da-entrada-é-html-estático-e-o-motion-vem-sem-biblioteca-20122026)).
-- **Testes:** 215, com cobertura mínima de 80% exigida na integração (hoje 92%). Entre eles, ataques comuns,
+- **Testes:** mais de 500, com cobertura mínima de 80% exigida na integração (hoje, acima de 90%). Entre eles, ataques comuns,
   isolamento entre clientes, OCR real e escritas concorrentes.
 
 ## Telas
@@ -241,7 +241,7 @@ migracoes/          Alembic com SQL congelado (0001 a 0017)
 casos_ficticios/    12 casos de exemplo, um por área, com a resposta do agente
 docs/               plano, módulos, decisões técnicas, regras do agente, áreas, serviços, fontes, LGPD
 .github/workflows/  integração contínua (Windows, Linux, PostgreSQL)
-tests/              pytest (534 testes; 4 só no PostgreSQL)
+tests/              pytest (alguns só no PostgreSQL)
 ```
 
 ## Sobre o projeto

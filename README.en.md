@@ -8,7 +8,7 @@ confidentiality and the LGPD (Brazil's GDPR).**
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.162-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL and SQLite](https://img.shields.io/badge/database-PostgreSQL%20%7C%20SQLite-336791?logo=postgresql&logoColor=white)
-![Coverage](https://img.shields.io/badge/coverage-92%25-2E7D32)
+![Coverage](https://img.shields.io/badge/coverage-above%2090%25-2E7D32)
 
 🇧🇷 [Leia em português](README.md) · The user interface and the domain (Brazilian law) are in Portuguese.
 
@@ -153,7 +153,7 @@ technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tec
 - **Front end:** dependency-free JavaScript that renders only through `textContent`. The site opens on an animated
   presentation built with CSS and the Web Animations API only. It respects reduced motion, and every example in it
   comes from the system itself.
-- **Tests:** 215, with a CI-enforced 80% minimum coverage (currently 92%). They include common attacks, client
+- **Tests:** more than 500, with a CI-enforced 80% minimum coverage (currently above 90%). They include common attacks, client
   isolation, real OCR and concurrent writes.
 
 ## How to run
