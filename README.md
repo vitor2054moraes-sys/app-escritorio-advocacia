@@ -40,7 +40,8 @@ afirmação jurídica vale sem fonte conferida**. O advogado confere, edita e ap
 | 5. Prazos e cálculos | pronto | Prazo em dias úteis ou corridos (CPC, Juizados, CLT, CPP) com a suspensão de 20/12 a 20/01 e a memória dia a dia; correção e juros por série do Banco Central, com o regime de cada área |
 | 6. Execução | planejado | Tarefas e NFS-e dos honorários |
 | 7. Monitoramento | **pronto** | Processos do caso pelo DataJud (consulta diária, resultado cifrado, alerta de andamento novo). Certidões com a validade digitada e alerta 15 dias antes. Leis citadas nas análises lidas toda semana: artigo revogado ou redação nova vira alerta. Alertas só para a equipe, no app e por e-mail |
-| 8. Intimações e agenda | **pronto** | O advogado liga a própria OAB e recebe as publicações do DJEN (CNJ). O texto sugere o prazo, ele confirma, e a calculadora põe na agenda de todos os casos. O vencido não some, e a agenda vai para o Google Agenda ou o Outlook sem dado do cliente |
+| 8. Intimações e agenda | **pronto** | O advogado liga a própria OAB e recebe as publicações do DJEN (CNJ). O texto sugere o prazo, ele confirma, e a calculadora põe na agenda de todos os casos. O vencido não some, cada prazo tem quem responde por ele e pode ter uma data interna, e quem ligar recebe o resumo da manhã por e-mail. A agenda vai para o Google Agenda ou o Outlook sem dado do cliente |
+| 9. Painel, contato e cópia | **pronto** | O administrador vê o que atrasou, o que parou e quem está com cada prazo. A equipe fala com o cliente por uma mensagem pronta no WhatsApp, que a própria pessoa envia. Uma vez por mês, a cópia de segurança é restaurada à parte para provar que abre |
 
 O plano completo está em [docs/plano.md](docs/plano.md), cada módulo em [docs/modulos/](docs/modulos/), e **cada
 decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
@@ -95,6 +96,9 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
 - **O que sai do computador:** só o número da OAB, o estado e o período, e só depois que o próprio advogado liga o acompanhamento.
 - **Nenhum prazo nasce sozinho:** o texto sugere os dias, com o trecho; o advogado confirma o rito e a conta.
 - **"Nada novo" não esconde falha:** leitura incompleta, com erro ou atrasada vira aviso na tela.
+- **Prazo sem dono aparece:** sem escolha, responde o advogado do caso. Quem saiu do escritório ou mudou de área deixa de responder: o prazo
+  volta para o advogado do caso ou aparece como "sem responsável".
+- **Resumo da manhã:** de segunda a sexta, para quem ligar, com o número interno do caso, a área, as datas e quem responde. Nem cliente, nem processo.
 - **Não cobre** o Domicílio Judicial Eletrônico nem o tribunal que publica fora do DJEN. O detalhe está em
   [docs/modulos/08-intimacoes-e-agenda.md](docs/modulos/08-intimacoes-e-agenda.md).
 
@@ -214,6 +218,12 @@ python -m juridico demo
 - **Piloto com um escritório:** o roteiro, a ficha de cada caso e as 18 regras para o advogado marcar estão em
   [docs/piloto.md](docs/piloto.md). `python -m juridico piloto` mostra as medidas (tempo por etapa, afirmações
   conferidas, revisões, tokens), só com números agregados.
+- **E-mail do escritório:** sem ele, os avisos viram arquivos numa pasta deste computador, e o resumo da manhã não liga. Para configurar, ponha no `.env`
+  da pasta local `SMTP_HOST`, `SMTP_PORTA` (587), `SMTP_USUARIO`, `SMTP_SENHA` e `SMTP_REMETENTE`, e abra o site de novo. O provedor precisa aceitar
+  TLS (STARTTLS); sem isso, nada é enviado. No Gmail, a senha é uma "senha de app".
+- **Atualização do banco:** quando uma versão nova muda o banco, o site copia tudo antes de mudar. Se a cópia falhar, ele não abre e o banco fica como estava.
+- **Prova da cópia:** uma vez por mês, ou no botão "Provar agora" da tela de casos. O que ela confere está em
+  [docs/modulos/09-painel-contato-e-copia.md](docs/modulos/09-painel-contato-e-copia.md).
 - **Outros comandos** (cópia de segurança, auditoria, exemplos no site real, zerar o segundo fator, piloto): ver
   [docs/guia.md](docs/guia.md).
 
@@ -227,11 +237,11 @@ juridico/
 ├── infra/          banco, cofre (DPAPI/AES-GCM), OCR (Windows/Tesseract), IA (Claude/gravada), auditoria, TOTP…
 └── recursos/       script de OCR do Windows e ícone
 web_simples/        portal do cliente e painel da equipe (JavaScript puro)
-migracoes/          Alembic com SQL congelado (0001 a 0016)
+migracoes/          Alembic com SQL congelado (0001 a 0017)
 casos_ficticios/    12 casos de exemplo, um por área, com a resposta do agente
 docs/               plano, módulos, decisões técnicas, regras do agente, áreas, serviços, fontes, LGPD
 .github/workflows/  integração contínua (Windows, Linux, PostgreSQL)
-tests/              pytest (476 testes; 4 só no PostgreSQL)
+tests/              pytest (534 testes; 4 só no PostgreSQL)
 ```
 
 ## Sobre o projeto

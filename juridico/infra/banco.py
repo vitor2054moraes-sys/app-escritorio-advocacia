@@ -20,6 +20,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import MetaData, Table, create_engine, event
 from sqlalchemy.engine import Connection, Engine
 
@@ -49,6 +50,13 @@ def _sqlite(engine: Engine) -> None:
     @event.listens_for(engine, "begin")
     def _ao_comecar(conn):
         conn.exec_driver_sql("BEGIN" if conn.get_execution_options().get("leitura") else "BEGIN IMMEDIATE")
+
+
+def versoes_do_programa() -> list[str]:
+    """As migrações que este programa conhece, da mais nova para a mais antiga."""
+    cfg = Config()
+    cfg.set_main_option("script_location", str(MIGRACOES))
+    return [r.revision for r in ScriptDirectory.from_config(cfg).walk_revisions()]
 
 
 class Banco:

@@ -35,8 +35,9 @@ tr.clicavel:hover { background: #eef3fb; }
 .guia-alvo { outline: 3px solid var(--marca) !important; outline-offset: 4px; border-radius: 6px; }
 @media (max-width: 640px) { .guia { right: 10px; left: 10px; bottom: 10px; width: auto; } }
 blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--borda); color: var(--apagado); font-size: 13px; }
-form.linha { display: grid; gap: 10px; max-width: 380px; }
-label { display: grid; gap: 4px; font-size: 14px; }
+form.linha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 380px; }
+select { max-width: 100%; }   /* uma opção comprida alargava a tela do caso no celular (sessão 30) */
+label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 14px; }
 input, textarea { font: inherit; padding: 7px 9px; border: 1px solid var(--borda); border-radius: 7px; }
 button { font: inherit; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--marca); background: var(--marca); color: #fff; cursor: pointer; }
 button.fantasma { background: transparent; color: var(--marca); }
@@ -111,11 +112,37 @@ details > summary { cursor: pointer; color: var(--marca); margin: 6px 0; }
 .texto-diario { max-height: 420px; overflow: auto; margin: 10px 0; padding: 12px 14px; background: var(--fundo); border-radius: 8px; max-width: 75ch; overflow-wrap: anywhere; }
 table.agenda td:last-child { text-align: right; }
 table.agenda td:first-child, table.agenda button { white-space: nowrap; }
+/* sessão 29: responsável, data interna e o filtro */
+table.agenda td.quem button { padding: 2px 9px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+table.agenda tr.forma td { text-align: left; background: var(--fundo); padding: 12px 14px 16px; }
+.interna-passou { color: var(--alerta); font-weight: 600; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+.filtros button[aria-pressed="true"] { background: var(--marca); color: #fff; }
+/* sessão 30: painel do escritório, contato e a prova da cópia */
+.bloco { display: block; margin-top: 6px; }
+a.botao { display: inline-block; padding: 7px 14px; border-radius: 7px; background: var(--marca); color: #fff; text-decoration: none; }
+.contato { display: grid; gap: 10px; max-width: 62ch; }
+.contato label { display: grid; gap: 4px; margin: 0; }
+.contato select { justify-self: start; max-width: 100%; }
+.numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+.numero { display: grid; gap: 2px; align-content: start; background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; }
+.numero strong { font-size: 26px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.numero.alerta strong, table.painel td.forte { color: var(--perigo); }
+table.painel:not(.parados) :is(td, th):not(:first-child), table.parados :is(td, th):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.barras { list-style: none; padding: 12px 14px; margin: 0; background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; display: grid; gap: 8px; }
+.barras li { display: grid; grid-template-columns: minmax(120px, 30%) 1fr; column-gap: 12px; align-items: center; position: relative; padding-right: 40px; }
+.barras i { height: 12px; min-width: 2px; background: var(--marca); border-radius: 0 4px 4px 0; }
+.barras b { position: absolute; right: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 720px) {
   .topo nav { margin-left: 0; flex-wrap: wrap; row-gap: 8px; }
+  table.painel { font-size: 14px; }
+  table.painel :is(td, th) { padding: 7px 6px; overflow-wrap: break-word; }
   table.agenda thead { display: none; }
   table.agenda, table.agenda tbody, table.agenda tr, table.agenda td { display: block; }
   table.agenda tr { padding: 10px 0; border-bottom: 1px solid var(--borda); }
   table.agenda td { border: 0; padding: 3px 12px; }
   table.agenda td:last-child { text-align: left; }
+  table.agenda td.quem::before { content: "Responde: "; color: var(--apagado); font-size: 13px; }
+  table.agenda td.quem button { padding: 7px 14px; }          /* o dedo precisa de mais espaço que o mouse */
 }

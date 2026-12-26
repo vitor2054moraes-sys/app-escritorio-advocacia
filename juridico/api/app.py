@@ -34,13 +34,16 @@ from ..casos_de_uso.coleta import Coleta
 from ..casos_de_uso.exemplos import Exemplos
 from ..casos_de_uso.intimacoes import Intimacoes
 from ..casos_de_uso.contas import Contas, ErroConta
+from ..casos_de_uso.contato import Contato
+from ..casos_de_uso.painel import Painel
 from ..casos_de_uso.privacidade import Privacidade
 from ..casos_de_uso.processos import Processos
 from ..casos_de_uso.monitoramento import Certidoes, LeisVigiadas
+from ..casos_de_uso.resumo import Resumo
 from ..casos_de_uso.revisao import Revisao
 from ..casos_de_uso.triagem import Triagem
 from ..dominio.fluxo import ErroFluxo
-from ..infra import chaves, datajud, djen, ia, leis, mensagens
+from ..infra import chaves, copia_seguranca, datajud, djen, ia, leis, mensagens
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco
 from . import politica, rotas
@@ -81,6 +84,9 @@ class Servicos:
     leis_vigiadas: LeisVigiadas
     intimacoes: Intimacoes
     agenda: Agenda
+    resumo: Resumo
+    contato: Contato
+    painel: Painel
 
 
 def _banco_novo(banco: Banco) -> bool:
@@ -99,13 +105,15 @@ def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher", mcp
     (sessão 27): "escolher" (`JURIDICO_DJEN`: `infra/djen.escolher`), None (desligado) ou um adaptador pronto."""
     local = (local or locais.padrao()).criar()
     url = config.banco_url()
+    if not url:
+        copia_seguranca.antes_de_atualizar(local)      # sessão 29: a migração não tem volta sem uma cópia
     banco = Banco(url) if url else Banco.em_arquivo(local.banco)
     banco.migrar()
     uc_areas.sincronizar(banco)
     novo = _banco_novo(banco)      # chave nova só com banco novo (senão: "restaure a pasta de chaves")
     auditoria = Auditoria(banco, chaves.carregar(local.chaves, "auditoria", criar=novo), local.ancora_auditoria)
-    contas = Contas(banco, auditoria, local, chaves.carregar(local.chaves, "dados", criar=novo),
-                    mensagens.entregador(local.raiz))
+    entregador = mensagens.entregador(local.raiz)
+    contas = Contas(banco, auditoria, local, chaves.carregar(local.chaves, "dados", criar=novo), entregador)
     contas.garantir_codigo_primeiro_acesso()
     casos = Casos(banco, auditoria)
     privacidade = Privacidade(banco, auditoria, contas)
@@ -127,8 +135,10 @@ def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher", mcp
     intimacoes = Intimacoes(banco, auditoria, casos, contas, calculos, fila,
                             djen.escolher() if consulta_djen == "escolher" else consulta_djen)
     agenda = Agenda(banco, auditoria, casos, calculos)
+    resumo = Resumo(banco, auditoria, contas, agenda, intimacoes, entregador, fila)   # sessão 29: a manhã de quem ligar
     return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos, analise, revisao,
-                    fila, calculos, processos, certidoes, leis_vigiadas, intimacoes, agenda)
+                    fila, calculos, processos, certidoes, leis_vigiadas, intimacoes, agenda, resumo,
+                    Contato(banco, casos), Painel(banco, agenda))     # sessão 30
 
 
 # telemetria do FastAPI DESLIGADA de forma explícita (hoje não exportaria nada — só o opentelemetry-api está instalado —,

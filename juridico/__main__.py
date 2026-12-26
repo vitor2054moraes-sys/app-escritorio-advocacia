@@ -189,7 +189,8 @@ def main(argv: list[str] | None = None) -> int:
     if servicos.contas.primeiro_acesso_pendente():
         logging.getLogger("juridico").info("primeiro acesso pendente: o código está em %s", local.primeiro_acesso)
     from .infra import copia_seguranca
-    copia_seguranca.Agendador(local).iniciar()     # sessão 08: cópia ao subir e a cada 24 h (só o site real)
+    # sessão 08: cópia ao subir e a cada 24 h (só o site real); sessão 30: e uma prova por mês
+    copia_seguranca.Agendador(local, servicos.contas.prova_da_copia).iniciar()
     return _servir(criar_app(servicos, url_publica=f"http://{config.HOST}:{args.porta}"), args.porta,
                    args.sem_navegador)
 

@@ -388,10 +388,10 @@ def conferir_documento(p: PedidoConferencia, request: Request, cid: str = Path(.
 # ------------------------------------------------------------------ cópia de segurança (sessão 08, só o administrador)
 @api.get("/admin/copias")
 def copias_estado(request: Request, _u: Usuario = Depends(exige("admin"))):
-    from ..infra import copia_seguranca as cs
+    from ..infra import copia_seguranca as cs, prova_da_copia
     local = _servicos(request).local
     return {"ultima": cs.ultima(local), "quantas": len(cs.listar(local)), "guarda": cs.COPIAS_MAX,
-            "pasta": f"%LOCALAPPDATA%\\{local.raiz.name}\\copias", "aplica": cs.aplica()}
+            "pasta": f"%LOCALAPPDATA%\\{local.raiz.name}\\copias", "aplica": cs.aplica(), "prova": prova_da_copia.ultima(local)}
 
 
 @api.post("/admin/copias", status_code=201)
@@ -405,6 +405,25 @@ def copias_fazer(request: Request, u: Usuario = Depends(exige("admin"))):
     with s.banco.transacao() as c:
         s.auditoria.registrar(c, ator_tipo="usuario", ator_id=u.id, acao="copia.feita", detalhe={"pasta": feita.name})
     return copias_estado(request, u)
+
+
+@api.post("/admin/copias/prova")
+def copias_provar(request: Request, u: Usuario = Depends(exige("admin"))):
+    """Restaura a cópia mais nova numa pasta à parte, confere e apaga a pasta (sessão 30)."""
+    from ..infra import copia_seguranca as cs, prova_da_copia
+    s = _servicos(request)
+    try:
+        r = prova_da_copia.provar(s.local)
+    except (cs.CopiaNaoSeAplica, prova_da_copia.SemCopia) as e:
+        raise HTTPException(409, str(e)) from e
+    s.contas.prova_da_copia(r, u)
+    return copias_estado(request, u)
+
+
+@api.get("/admin/painel")
+def painel_do_escritorio(request: Request, u: Usuario = Depends(exige("admin"))):
+    """O que atrasou, o que parou e quem está com o quê: só números e o número interno dos casos parados (sessão 30)."""
+    return _servicos(request).painel.ver(u)
 
 
 # ------------------------------------------------------------------ exemplos de demonstração (sessão 08, só o administrador)
@@ -667,6 +686,12 @@ def alerta_visto(request: Request, cid: str = Path(..., pattern=ID), aid: str = 
     return _servicos(request).certidoes.equipe.marcar_visto(u, cid, aid)
 
 
+@api.post("/casos/{cid}/contato")
+def contato_do_cliente(request: Request, cid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    """O nome, o telefone e as mensagens prontas do cliente (sessão 30). POST porque cada pedido fica registrado."""
+    return _servicos(request).contato.abrir(u, cid)
+
+
 # ------------------------------------------------------------------ intimações do DJEN e agenda (sessão 27)
 class PedidoLigar(BaseModel):
     ligar: bool
@@ -761,6 +786,35 @@ def agenda_ics(request: Request, u: Usuario = Depends(exige(*EQUIPE))):
 def marcar_cumprido(p: PedidoCumprido, request: Request, pid: str = Path(..., pattern=ID),
                     u: Usuario = Depends(exige(*EQUIPE))):
     return _servicos(request).agenda.cumprir(u, pid, p.cumprido)
+
+
+# sessão 29: quem responde por cada prazo, a data interna e o resumo da manhã
+class PedidoResponsavel(BaseModel):
+    responsavel_id: str | None = Field(None, pattern=ID)
+    interno_em: date | None = None
+
+
+@api.get("/prazos/{pid}/responsavel")
+def ver_responsavel(request: Request, pid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    """Quem pode responder pelo prazo (a equipe que vê o caso) e o que está definido hoje."""
+    return _servicos(request).agenda.equipe_do_prazo(u, pid)
+
+
+@api.put("/prazos/{pid}/responsavel")
+def definir_responsavel(p: PedidoResponsavel, request: Request, pid: str = Path(..., pattern=ID),
+                        u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).agenda.definir(u, pid, p.responsavel_id, p.interno_em)
+
+
+@api.get("/agenda/resumo")
+def ver_resumo(request: Request, u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).resumo.situacao(u)
+
+
+@api.post("/agenda/resumo")
+def ligar_resumo(p: PedidoLigar, request: Request, u: Usuario = Depends(exige(*EQUIPE))):
+    """O resumo da manhã é de quem liga: ninguém liga para outra pessoa."""
+    return _servicos(request).resumo.ligar(u, p.ligar)
 
 
 # ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)

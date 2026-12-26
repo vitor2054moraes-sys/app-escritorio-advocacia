@@ -416,10 +416,21 @@ function blocoCopias() {
       botao.disabled = true;
       try { desenhar(await api("POST", "/api/admin/copias")); } catch (err) { botao.disabled = false; caixa.append(erro(err)); }
     } }, "Fazer agora");
-    const u = e.ultima;
-    caixa.replaceChildren(el("strong", {}, "Cópia de segurança: "),
-      u ? `a última em ${data(u.criada_em)} (${e.quantas} guardadas de ${e.guarda}; ${u.arquivos} arquivo(s); banco conferido: ${u.integridade}) em ${e.pasta}. `
-        : "ainda nenhuma. ", botao);
+    const u = e.ultima, p = e.prova;
+    const provar = el("button", { type: "button", classe: "fantasma pequeno", ao_clicar: async () => {
+      provar.disabled = true;
+      provar.textContent = "Provando…";
+      try { desenhar(await api("POST", "/api/admin/copias/prova")); }
+      catch (err) { provar.disabled = false; provar.textContent = "Provar agora"; caixa.append(erro(err)); }
+    } }, "Provar agora");
+    caixa.replaceChildren(...[el("strong", {}, "Cópia de segurança: "),
+      u ? `a última em ${horaDaqui(u.criada_em)} (${e.quantas} guardadas de ${e.guarda}; ${u.arquivos} arquivo(s); banco conferido: ${u.integridade}) em ${e.pasta}. `
+        : "ainda nenhuma. ", e.aplica ? botao : null,
+      // sessão 30: a cópia que nunca foi aberta não garante nada
+      u && e.aplica ? el("span", { classe: `bloco${p && !p.ok ? " erro" : ""}`, role: "status" }, el("strong", {}, "Prova da cópia: "),
+        !p ? "ainda não feita. Uma vez por mês, o sistema restaura a mais nova num lugar à parte e confere se tudo abre. "
+          : p.ok ? `a de ${horaDaqui(p.em)} abriu. ${plural(p.dados_cifrados, "dado cifrado", "dados cifrados")}, ${plural(p.documentos, "documento", "documentos")} e a auditoria conferem. `
+            : `a de ${horaDaqui(p.em)} NÃO passou: ${p.motivo}. Faça uma cópia nova e prove de novo. `, provar) : null].filter(Boolean));
   };
   api("GET", "/api/admin/copias").then(desenhar).catch((err) => caixa.replaceChildren(erro(err)));
   return caixa;
@@ -706,6 +717,35 @@ function blocoTriagem(c) {
     partes.push(trocar ? el("details", {}, el("summary", {}, "Trocar a área do caso"), f) : f);
   }
   return el("div", { classe: "cartao" }, partes);
+}
+
+// sessão 30: a mensagem sai pelo WhatsApp de quem está atendendo; o sistema só monta o texto e abre o link oficial (wa.me)
+function blocoContato(c) {
+  const caixa = el("div", { classe: "cartao" });
+  const inicio = () => caixa.replaceChildren(el("p", {}, "O nome e o telefone do cliente só aparecem quando você pede, e o pedido fica registrado."),
+    botaoAcao("Ver o contato do cliente", async () => { desenhar(await api("POST", `/api/casos/${encodeURIComponent(c.id)}/contato`)); return false; }, null));
+  const desenhar = (d) => {
+    const dados = el("p", {}, el("strong", {}, d.nome), d.telefone ? ` · ${d.telefone}` : " · sem telefone no cadastro");
+    if (!d.whatsapp) {
+      return caixa.replaceChildren(dados, el("p", { classe: "aviso-area" }, d.telefone
+        ? "Este telefone não serve para o link do WhatsApp: falta o DDD, ou há número a mais ou a menos."
+        : "Sem telefone no cadastro, não há como abrir o WhatsApp."));
+    }
+    const texto = el("textarea", { rows: "6", maxlength: "1000" });
+    const abrir = el("a", { classe: "botao", target: "_blank", rel: "noopener noreferrer" }, "Abrir no WhatsApp");
+    const ligar = () => { abrir.href = `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(texto.value)}`; };
+    const qual = el("select", {}, d.mensagens.map((m) => el("option", { value: m.codigo }, m.titulo)));
+    const usar = () => { texto.value = d.mensagens.find((m) => m.codigo === qual.value).texto; ligar(); };
+    qual.addEventListener("change", usar);
+    texto.addEventListener("input", ligar);
+    usar();
+    caixa.replaceChildren(dados, el("div", { classe: "contato" }, campo("Mensagem", qual), campo("Texto, para você conferir e mudar", texto,
+      "Não escreva detalhes do caso: a mensagem passa pelo WhatsApp e fica no celular do cliente."),
+      el("div", { classe: "botoes" }, abrir), el("p", { classe: "apagado pequeno" }, "O WhatsApp abre com o texto pronto, e nada é enviado sozinho. O sistema não guarda a conversa.")));
+    qual.focus();
+  };
+  inicio();
+  return caixa;
 }
 
 const CONFERE = { confere: "✓ CPF/CNPJ do cadastro", nao_confere: "⚠ número diferente do cadastro (pode ser de outra pessoa do caso)",
@@ -1112,6 +1152,7 @@ async function telaCaso(id) {
     el("h1", {}, `Caso ${c.numero}`),
     el("p", {}, AREAS[c.area] || c.area || "sem área", " · ", STATUS[c.status] || c.status, " · ", seloUrgencia(c.urgencia)),
     el("h2", {}, "Triagem"), blocoTriagem(c),
+    el("h2", {}, "Falar com o cliente"), blocoContato(c),
     el("h2", {}, "Documentos"), blocoColeta(c),
     el("h2", {}, "Relato (pseudonimizado)"), el("div", { classe: "cartao" }, c.relato || "—"),
     el("h2", {}, "Mudar status"), blocoProximas(c),
@@ -1121,6 +1162,44 @@ async function telaCaso(id) {
     el("h2", {}, "Certidões"), blocoCertidoes(c),
     el("h2", {}, "Leis citadas"), blocoLeis(c),
     el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
+}
+
+// ------------------------------------------------------------------ painel do escritório (sessão 30, só o administrador)
+function numeroDoPainel(valor, rotulo, detalhe, alerta) {
+  return el("div", { classe: `numero${alerta ? " alerta" : ""}` }, el("span", {}, rotulo), el("strong", {}, valor), el("span", { classe: "apagado pequeno" }, detalhe));
+}
+
+async function telaPainel() {
+  let d;
+  try { d = await api("GET", "/api/admin/painel"); } catch (e) { return mostrar(erro(e)); }
+  const p = d.prazos, marcados = p.em_dia + p.depois, maior = Math.max(1, ...d.areas.map((x) => x.casos));
+  const dias = (n) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "dia" : "dias"}`;
+  mostrar(el("h1", {}, "Painel do escritório"),
+    el("p", { classe: "apagado" }, `Casos e prazos de hoje, ${dataBr(d.hoje)}. O que é do período conta os últimos ${d.periodo_dias} dias.` +
+      (d.exemplos_fora ? ` Os ${d.exemplos_fora} casos de exemplo ficam de fora.` : "")),
+    el("div", { classe: "numeros" },
+      numeroDoPainel(p.vencidos, "Prazos vencidos em aberto", p.vencidos ? "ninguém marcou como cumprido" : "nenhum", p.vencidos > 0),
+      numeroDoPainel(p.sem_responsavel, "Prazos sem responsável", `de ${plural(p.abertos, "prazo em aberto", "prazos em aberto")}`, p.sem_responsavel > 0),
+      numeroDoPainel(marcados ? `${p.em_dia} de ${marcados}` : "—", "Cumpridos em dia", marcados ? "marcados até o dia do vencimento, no período" : "nenhum marcado no período"),
+      numeroDoPainel(d.parados.total, "Casos parados", `sem movimento há mais de ${d.parado_dias} dias`, d.parados.total > 0),
+      numeroDoPainel(d.casos.abertos, "Casos em aberto", `${plural(d.casos.novos, "novo", "novos")} no período`),
+      numeroDoPainel(d.resposta.casos ? dias(d.resposta.mediana_dias) : "—", "Até a primeira resposta",
+        d.resposta.casos ? `metade levou menos que isso; ${plural(d.resposta.casos, "caso respondido", "casos respondidos")} no período` : "nenhuma resposta enviada no período")),
+    p.ha_mais ? el("p", { classe: "aviso-area" }, "Há mais de mil prazos em aberto: a conta dos prazos usa só os mil primeiros a vencer.") : null,
+    d.pessoas.length ? el("section", {}, el("h2", {}, "Quem está com os prazos"),
+      el("table", { classe: "painel" }, el("thead", {}, el("tr", {}, ["Quem responde", "Vencidos", "Próximos 7 dias", "Em aberto"].map((x) => el("th", {}, x)))),
+        el("tbody", {}, d.pessoas.map((x) => el("tr", {}, el("td", {}, x.nome || el("span", { classe: "selo atencao" }, "sem responsável")),
+          el("td", { classe: x.vencidos ? "forte" : "" }, x.vencidos), el("td", {}, x.em_7_dias), el("td", {}, x.abertos)))))) : null,
+    d.parados.total ? el("section", {}, el("h2", {}, "Casos parados há mais tempo"),
+      el("table", { classe: "painel parados" }, el("thead", {}, el("tr", {}, ["Caso", "Área", "Etapa", "Sem movimento há"].map((x) => el("th", {}, x)))),
+        el("tbody", {}, d.parados.lista.map((x) => el("tr", {}, el("td", {}, el("a", { href: `#/caso/${x.id}` }, x.numero)), el("td", {}, AREAS[x.area] || x.area || "sem área"),
+          el("td", {}, STATUS[x.status] || x.status), el("td", {}, dias(x.dias)))))),
+      d.parados.total > d.parados.lista.length ? el("p", { classe: "apagado pequeno" }, `Mostrando ${d.parados.lista.length} de ${d.parados.total}.`) : null,
+      el("p", { classe: "apagado pequeno" }, "Movimento é mudança de etapa, documento, prazo, publicação tratada ou mensagem ao cliente. Abrir o caso não conta.")) : null,
+    d.areas.length ? el("section", {}, el("h2", {}, "Casos em aberto por área"),
+      el("ul", { classe: "barras" }, d.areas.map((x) => el("li", {}, el("span", {}, AREAS[x.area] || x.area || "sem área"),
+        el("i", { style: `width:${(100 * x.casos / maior).toFixed(1)}%`, "aria-hidden": "true" }), el("b", {}, x.casos))))) : null,
+    !d.casos.abertos ? el("p", { classe: "apagado" }, "Nenhum caso em aberto. O painel se enche conforme o escritório usa o sistema.") : null);
 }
 
 // ------------------------------------------------------------------ agenda e intimações (sessão 27)
@@ -1153,25 +1232,101 @@ async function contarIntimacoes() {
   } catch { /* o número é um extra: sem ele, o menu continua */ }
 }
 
+// sessão 29: quem responde pelo prazo e a data que o escritório se impõe, antes da fatal. O formulário abre na linha de baixo.
+function formResponsavel(p, redesenhar, fechar) {
+  const caixa = el("div", {}, el("p", { classe: "apagado pequeno" }, "Carregando a equipe…"));
+  const url = `/api/prazos/${encodeURIComponent(p.id)}/responsavel`;
+  api("GET", url).then((d) => {
+    const quem = escolha("responsavel_id", d.pessoas.map((x) => ({ codigo: x.id, nome: `${x.nome}${x.id === EU.id ? " (você)" : x.papel === "assistente" ? " (assistente)" : ""}` })), d.responsavel_id,
+      d.advogado_do_caso ? `Advogado do caso: ${d.advogado_do_caso}` : "Ninguém ainda");
+    const interna = el("input", { type: "date", name: "interno_em", max: d.vencimento, value: d.interno_em });
+    const f = el("form", { classe: "linha responsavel" }, campo("Responsável", quem),
+      p.situacao === "vencido" ? null : campo("Data interna (opcional)", interna, `até ${dataBr(d.vencimento)}, o dia em que o prazo vence`),
+      el("div", { classe: "botoes" }, el("button", { type: "submit" }, "Guardar"),
+        el("button", { type: "button", classe: "fantasma", ao_clicar: fechar }, "Cancelar")));
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      f.querySelector(".erro")?.remove();
+      const b = f.querySelector("button[type=submit]");
+      b.disabled = true;
+      try {
+        await api("PUT", url, { responsavel_id: quem.value || null, interno_em: interna.value || null });
+        await redesenhar();
+      } catch (e) { b.disabled = false; f.append(erro(e)); }
+    });
+    caixa.replaceChildren(f);
+    quem.focus();
+  }).catch((e) => caixa.replaceChildren(erro(e)));
+  return caixa;
+}
+
+function linhaPrazo(p, redesenhar) {
+  const forma = el("tr", { classe: "forma", hidden: true }, el("td", { colspan: "6" }));
+  const abrir = el("button", { type: "button", classe: "fantasma pequeno", "aria-expanded": "false" }, p.responsavel ? "Mudar" : "Definir",
+    el("span", { classe: "so-leitor" }, ` o responsável e a data interna do prazo do caso ${p.caso.numero}`));
+  const fechar = () => { forma.hidden = true; abrir.setAttribute("aria-expanded", "false"); abrir.focus(); };
+  abrir.addEventListener("click", () => {
+    if (!forma.hidden) return fechar();
+    forma.hidden = false;
+    abrir.setAttribute("aria-expanded", "true");
+    forma.firstChild.replaceChildren(formResponsavel(p, redesenhar, fechar));
+  });
+  return [el("tr", {},
+    el("td", {}, el("strong", {}, dataBr(p.vencimento)), el("span", { classe: "apagado pequeno" }, ` ${p.vencimento_dia_semana || diaDaSemana(p.vencimento)}`),
+      p.interno_em ? el("div", { classe: `pequeno ${p.interno_atrasado ? "interna-passou" : "apagado"}` },
+        `data interna: ${dataBr(p.interno_em)}${p.interno_atrasado ? " (já passou)" : ""}`) : null),
+    el("td", {}, p.descricao || plural(p.dias, "dia", "dias")),
+    el("td", {}, el("a", { href: `#/caso/${p.caso.id}` }, p.caso.numero),
+      el("span", { classe: "apagado pequeno" }, ` ${AREAS[p.area] || p.area || "sem área"}`)),
+    el("td", { classe: "quem" }, p.responsavel ? (p.responsavel.id === EU.id ? "Você" : p.responsavel.nome)
+      : el("span", { classe: "selo atencao" }, "sem responsável"), " ", abrir),
+    el("td", {}, el("span", { classe: `selo ${p.situacao}` }, SITUACAO_PRAZO[p.situacao] || p.situacao),
+      p.situacao === "vencido" ? null : el("span", { classe: "apagado pequeno" }, ` ${plural(p.dias_uteis_restantes, "dia útil", "dias úteis")}`)),
+    el("td", {}, botaoAcao("Marcar cumprido", () => api("POST", `/api/prazos/${p.id}/cumprido`, { cumprido: true }), redesenhar))), forma];
+}
+
 function grupoPrazos(titulo, itens, redesenhar) {
   if (!itens.length) return null;
   return el("section", {}, el("h2", {}, `${titulo} (${itens.length})`),
-    el("table", { classe: "agenda" }, el("thead", {}, el("tr", {}, ["Vence em", "Prazo", "Caso", "Situação", ""].map((x) => el("th", {}, x)))),
-      el("tbody", {}, itens.map((p) => el("tr", {},
-        el("td", {}, el("strong", {}, dataBr(p.vencimento)), el("span", { classe: "apagado pequeno" }, ` ${p.vencimento_dia_semana || diaDaSemana(p.vencimento)}`)),
-        el("td", {}, p.descricao || plural(p.dias, "dia", "dias")),
-        el("td", {}, el("a", { href: `#/caso/${p.caso.id}` }, p.caso.numero),
-          el("span", { classe: "apagado pequeno" }, ` ${AREAS[p.area] || p.area || "sem área"}${p.advogado ? ` · ${p.advogado}` : ""}`)),
-        el("td", {}, el("span", { classe: `selo ${p.situacao}` }, SITUACAO_PRAZO[p.situacao] || p.situacao),
-          p.situacao === "vencido" ? null : el("span", { classe: "apagado pequeno" }, ` ${plural(p.dias_uteis_restantes, "dia útil", "dias úteis")}`)),
-        el("td", {}, botaoAcao("Marcar cumprido", () => api("POST", `/api/prazos/${p.id}/cumprido`, { cumprido: true }), redesenhar)))))));
+    el("table", { classe: "agenda" }, el("thead", {}, el("tr", {}, ["Vence em", "Prazo", "Caso", "Quem responde", "Situação", ""].map((x) => el("th", {}, x)))),
+      el("tbody", {}, itens.flatMap((p) => linhaPrazo(p, redesenhar)))));
 }
+
+// o resumo da manhã: só com o e-mail do escritório configurado, senão não teria como sair
+function blocoResumo() {
+  const caixa = el("div", { classe: "cartao", hidden: true });
+  const desenhar = async () => {
+    let r;
+    try { r = await api("GET", "/api/agenda/resumo"); } catch (e) { caixa.hidden = false; return caixa.replaceChildren(erro(e)); }
+    const quais = EU.papel === "admin" ? "todos os prazos que pedem atenção" : "os seus prazos que pedem atenção, os que estão sem responsável";
+    caixa.replaceChildren(...[el("h2", {}, r.ligado ? "Resumo da manhã por e-mail: ligado" : "Resumo da manhã por e-mail"),
+      el("p", {}, `De segunda a sexta, a partir das 7h: ${quais} e quantas publicações esperam leitura. Dia sem nada não tem e-mail.`),
+      el("p", { classe: "apagado pequeno" }, "Ele leva só o número interno do caso, a área, as datas e quem responde: nem cliente, nem processo. " +
+        "Sai deste computador, com o site aberto."),
+      r.tem_email ? null : el("p", { classe: "aviso-area pequeno" }, r.ligado
+        ? "O e-mail do escritório não está configurado neste computador: enquanto isso, o resumo não sai."
+        : "Para ligar, primeiro configure o e-mail do escritório neste computador. O README explica, em “E-mail do escritório”."),
+      r.ligado || r.tem_email ? botaoAcao(r.ligado ? "Desligar" : "Receber o resumo", () => api("POST", "/api/agenda/resumo", { ligar: !r.ligado }), desenhar) : null,
+    ].filter(Boolean));
+    caixa.hidden = false;
+  };
+  desenhar();
+  return caixa;
+}
+
+let FILTRO_AGENDA = "todos";
+const FILTROS_AGENDA = { todos: ["Todos", () => true], meus: ["Os meus", (p) => p.responsavel?.id === EU.id],
+                         sem: ["Sem responsável", (p) => !p.responsavel] };
 
 async function telaAgenda() {
   let d;
   try { d = await api("GET", "/api/agenda"); } catch (e) { return mostrar(erro(e)); }
-  const de = (s) => d.prazos.filter((p) => p.situacao === s);
+  const passa = FILTROS_AGENDA[FILTRO_AGENDA][1];
+  const de = (s) => d.prazos.filter((p) => p.situacao === s && passa(p));
   const { vencido, urgente, no_prazo } = d.contagem;
+  const filtros = d.prazos.length ? el("div", { classe: "filtros", role: "group", "aria-label": "Quais prazos mostrar" },
+    Object.entries(FILTROS_AGENDA).map(([k, [nome, serve]]) => el("button", { type: "button", classe: "fantasma", "aria-pressed": String(k === FILTRO_AGENDA),
+      ao_clicar: () => { FILTRO_AGENDA = k; telaAgenda(); } }, `${nome} (${d.prazos.filter(serve).length})`))) : null;
   const baixar = el("button", { type: "button", classe: "fantasma", ao_clicar: async (ev) => {
     const b = ev.currentTarget;
     b.disabled = true;
@@ -1188,6 +1343,8 @@ async function telaAgenda() {
     el("p", {}, d.prazos.length
       ? `${plural(vencido, "vencido", "vencidos")}, ${plural(urgente, "urgente", "urgentes")} e ${no_prazo} no prazo, nos casos que você vê.`
       : "Nenhum prazo em aberto nos casos que você vê. Os prazos calculados nos casos e nas intimações aparecem aqui."),
+    filtros,
+    d.prazos.length && !d.prazos.some(passa) ? el("p", { classe: "apagado" }, "Nenhum prazo neste filtro.") : null,
     d.ha_mais ? el("p", { classe: "aviso-area" }, "A lista mostra os mil primeiros prazos. Marque os cumpridos para ver os seguintes.") : null,
     grupo("Vencidos", de("vencido")),
     grupo("Urgentes: menos de 5 dias úteis", de("urgente")),
@@ -1197,7 +1354,8 @@ async function telaAgenda() {
         x.dias < 0 ? `venceu em ${dataBr(x.valida_ate)}` : `vale até ${dataBr(x.valida_ate)}`])) : null,
     d.prazos.length ? el("p", {}, baixar) : null,
     d.prazos.length ? el("p", { classe: "apagado pequeno" }, "O arquivo leva só o número interno do caso e a área: nem cliente, nem processo. " +
-      "Ele é uma foto de agora; depois de um prazo novo, baixe de novo.") : null);
+      "Ele é uma foto de agora; depois de um prazo novo, baixe de novo.") : null,
+    blocoResumo());
 }
 
 // ---- intimações do DJEN
@@ -1681,6 +1839,7 @@ async function rotear() {
   }
   const m = h.match(/^#\/caso\/([0-9a-f-]+)$/);
   if (m) return telaCaso(m[1]);
+  if (h === "#/painel" && EU.papel === "admin") return telaPainel();
   if (h === "#/agenda" && daEquipe()) return telaAgenda();
   if (h === "#/intimacoes" && daEquipe()) return telaIntimacoes();
   if (h === "#/usuarios" && EU.papel === "admin") return telaUsuarios();
@@ -1699,8 +1858,7 @@ function atualizarMenu() {
   if (pronto) contarIntimacoes();
   document.getElementById("menu-meus").hidden = !pronto || EU.papel !== "cliente";
   document.getElementById("menu-conta").hidden = !pronto;
-  document.getElementById("menu-usuarios").hidden = !pronto || EU.papel !== "admin";
-  document.getElementById("menu-lgpd").hidden = !pronto || EU.papel !== "admin";
+  for (const x of ["menu-painel", "menu-usuarios", "menu-lgpd"]) document.getElementById(x).hidden = !pronto || EU.papel !== "admin";
   document.getElementById("b-guia").hidden = !pronto;
   if (!pronto) document.getElementById("guia").hidden = true;
 }
@@ -1731,11 +1889,11 @@ async function iniciar() {
 // Pedido do usuário (15/12/2026): "avisos de primeiro acesso para que um iniciante entenda o que é cada botão".
 // Aparece sozinho na primeira vez de cada CONTA (sessão 17: a marca fica no servidor, `POST /api/auth/guia-visto`, e
 // vale em qualquer navegador); o botão "Guia" reabre. O navegador não guarda nada do guia.
-const PASSOS_CASO = "Dentro do caso, de cima para baixo: Triagem (área sugerida e urgência), Documentos (validar, recusar ou dispensar cada item), " +
+const PASSOS_CASO = "Dentro do caso, de cima para baixo: Triagem (área sugerida e urgência), Falar com o cliente (mensagem pronta para o WhatsApp), Documentos (validar, recusar ou dispensar cada item), " +
   "Relato (com os nomes trocados), Mudar status, Análise (pedir e conferir as fontes), Prazos e cálculos, Processos (DataJud), Certidões, Leis citadas e Histórico. " +
   "O caso passa pelas etapas na ordem, sem pular.";
 const PASSO_AGENDA = "Os prazos de todos os casos que você vê, do vencido ao mais distante. O vencido fica no topo até alguém marcar como cumprido. " +
-  "Dá para baixar o arquivo para o Google Agenda ou o Outlook.";
+  "Cada prazo tem quem responde por ele e pode ter uma data interna, antes da fatal. Dá para baixar o arquivo para o Google Agenda ou o Outlook.";
 const PASSO_INTIMACOES = "O advogado liga a própria OAB, e o sistema lê o Diário de Justiça Eletrônico Nacional por ele. Cada publicação vira prazo na agenda ou é " +
   "marcada como sem prazo. Publicação feita fora desse Diário não aparece aqui.";
 const GUIAS = {
@@ -1762,12 +1920,13 @@ const GUIAS = {
   admin: [
     { titulo: "Bem-vindo", alvo: null, texto: "Você é o administrador do escritório. Este guia mostra cada parte da tela; dá para pular e rever no botão “Guia”, no topo." },
     { titulo: "Casos", alvo: "#menu-casos", texto: "Todos os casos do escritório. Abrir um caso fica registrado na auditoria." },
-    { titulo: "Cópia de segurança", alvo: "#guia-copias", texto: "O site faz uma cópia ao abrir e a cada 24 horas. Aqui aparece a última; “Fazer agora” faz outra na hora." },
+    { titulo: "Cópia de segurança", alvo: "#guia-copias", texto: "O site faz uma cópia ao abrir e a cada 24 horas; “Fazer agora” faz outra na hora. Uma vez por mês, ele restaura a mais nova num lugar à parte para provar que ela abre." },
     { titulo: "Exemplos de demonstração", alvo: ".exemplos", texto: "Carrega casos fictícios, em todas as etapas, com contas de exemplo, para conhecer o site. O mesmo botão apaga tudo depois." },
     { titulo: "A lista", alvo: "#guia-lista-casos", texto: "Cada linha mostra o número, a área, a etapa e a urgência. 🔔 quer dizer andamento novo num processo do caso. Clique na linha para abrir." },
     { titulo: "Dentro do caso", alvo: null, texto: PASSOS_CASO },
     { titulo: "Agenda", alvo: "#menu-agenda", texto: PASSO_AGENDA },
     { titulo: "Intimações", alvo: "#menu-intimacoes", texto: PASSO_INTIMACOES },
+    { titulo: "Painel", alvo: "#menu-painel", texto: "O que atrasou, os casos parados e quem está com cada prazo. Só o administrador vê." },
     { titulo: "Usuários", alvo: "#menu-usuarios", texto: "Crie as contas da equipe e escolha o papel de cada pessoa (advogado, assistente, contador, cartório)." },
     { titulo: "Pedidos LGPD", alvo: "#menu-lgpd", texto: "Os pedidos dos clientes sobre os próprios dados que ainda estão em aberto." },
     { titulo: "Minha conta", alvo: "#menu-conta", texto: "Gere códigos novos de recuperação da verificação em duas etapas, se gastou ou perdeu os antigos." },

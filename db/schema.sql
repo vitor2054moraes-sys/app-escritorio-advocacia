@@ -373,7 +373,9 @@ CREATE TABLE prazos (
     calculado_por       TEXT NOT NULL REFERENCES usuarios(id),
     calculado_em        TEXT NOT NULL,
     cumprido_em         TEXT,                      -- (migração 0016) sai da agenda
-    cumprido_por        TEXT REFERENCES usuarios(id)
+    cumprido_por        TEXT REFERENCES usuarios(id),
+    responsavel_id      TEXT REFERENCES usuarios(id),   -- (migração 0017) NULL = o advogado do caso
+    interno_em          TEXT                       -- (migração 0017) a data que o escritório se impõe, antes da fatal
 );
 CREATE INDEX prazos_vencimento ON prazos (vencimento);
 CREATE INDEX prazos_caso ON prazos (caso_id);
@@ -663,4 +665,11 @@ CREATE TABLE guias_vistos (
     titular_id      TEXT NOT NULL,
     visto_em        TEXT NOT NULL,
     PRIMARY KEY (titular_tipo, titular_id)
+);
+
+-- sessão 29 (migração 0017): o resumo da manhã por e-mail. É de quem liga; ultimo_dia = AAAA-MM-DD do último que saiu.
+CREATE TABLE resumos_diarios (
+    usuario_id          TEXT PRIMARY KEY REFERENCES usuarios(id),
+    ativo               INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+    ultimo_dia          TEXT
 );

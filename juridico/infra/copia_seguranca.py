@@ -7,7 +7,8 @@ O que vai numa cópia (pasta datada em `%LOCALAPPDATA%\AppAdvocacia\copias\AAAA-
   pelo cofre) e a âncora
   da auditoria;
 - um `copia.json` com a data, o tamanho, a versão do banco e o resultado da conferência.
-Guarda as COPIAS_MAX mais novas. Roda ao subir o site e a cada INTERVALO_H horas (linha de execução de fundo).
+Guarda as COPIAS_MAX mais novas. Roda ao subir o site e a cada INTERVALO_H horas (linha de execução de fundo), e ANTES de
+atualizar um banco de versão anterior (sessão 29): a migração não tem volta, e a cópia de depois já sai na versão nova.
 
 LIMITE (importante): as chaves e os dados cifrados usam o DPAPI do Windows — a cópia só abre NESTE computador, com ESTA
 conta do Windows. Ela protege contra arquivo corrompido, apagado por engano ou atualização que deu errado; não contra
@@ -30,6 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import config, locais
+from .banco import versoes_do_programa
 
 COPIAS_MAX = 14
 INTERVALO_H = 24
@@ -73,6 +75,12 @@ def fazer(local: locais.Local, agora: datetime | None = None) -> Path:
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir()
     try:
+        # as chaves e a âncora ANTES do banco (sessão 30): com o site em uso, um registro novo entre as duas cópias deixaria a âncora
+        # à frente do banco, e a auditoria da cópia restaurada diria "fim da cadeia faltando", como se alguém tivesse apagado
+        (tmp / "chaves").mkdir()
+        for a in local.chaves.glob("*"):
+            if a.is_file() and not a.name.endswith(".tmp"):
+                shutil.copy2(a, tmp / "chaves" / a.name)
         origem = sqlite3.connect(local.banco)
         destino = sqlite3.connect(tmp / "juridico.db")
         try:
@@ -90,10 +98,6 @@ def fazer(local: locais.Local, agora: datetime | None = None) -> Path:
             for a in [*local.arquivos.glob("*.cofre"), *local.arquivos.glob("*.dpapi")]:
                 shutil.copy2(a, tmp / "arquivos" / a.name)
                 arquivos += 1
-        (tmp / "chaves").mkdir()
-        for a in local.chaves.glob("*"):
-            if a.is_file() and not a.name.endswith(".tmp"):
-                shutil.copy2(a, tmp / "chaves" / a.name)
         (tmp / "copia.json").write_text(json.dumps({
             "criada_em": agora.isoformat(timespec="seconds"), "versao_banco": versao, "integridade": integridade,
             "banco_bytes": (tmp / "juridico.db").stat().st_size, "arquivos": arquivos}, ensure_ascii=False), encoding="utf-8")
@@ -109,6 +113,26 @@ def fazer(local: locais.Local, agora: datetime | None = None) -> Path:
     return final
 
 
+def antes_de_atualizar(local: locais.Local) -> Path | None:
+    """O programa novo vai mudar o banco? Copia antes. Se a cópia falhar, o erro sobe e o banco NÃO é mudado: sem ela,
+    uma migração que dá errado não tem conserto. Banco novo, já na versão certa ou de um programa mais novo que este
+    (a migração vai recusar): nada a fazer."""
+    if not aplica() or not local.banco.exists() or local.banco.stat().st_size == 0:
+        return None
+    con = sqlite3.connect(local.banco)
+    try:
+        tem = con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='alembic_version'").fetchone()
+        linha = con.execute("SELECT version_num FROM alembic_version").fetchone() if tem else None
+    finally:
+        con.close()
+    versoes = versoes_do_programa()
+    if linha is None or linha[0] not in versoes[1:]:
+        return None
+    feita = fazer(local)
+    log.info("o banco vai da versão %s para a %s; cópia de antes em %s", linha[0], versoes[0], feita.name)
+    return feita
+
+
 def precisa(local: locais.Local, agora: datetime | None = None) -> bool:
     u = ultima(local)
     if u is None:
@@ -118,10 +142,11 @@ def precisa(local: locais.Local, agora: datetime | None = None) -> bool:
 
 
 class Agendador:
-    """Linha de execução de fundo: confere a cada hora; faz a cópia quando a última tem mais de INTERVALO_H horas."""
+    """Linha de execução de fundo: confere a cada hora; faz a cópia quando a última tem mais de INTERVALO_H horas e prova a mais
+    nova uma vez por mês (`prova_da_copia`). `ao_provar` recebe o resultado de cada prova."""
 
-    def __init__(self, local: locais.Local):
-        self.local = local
+    def __init__(self, local: locais.Local, ao_provar=None):
+        self.local, self.ao_provar = local, ao_provar
         self.parar = threading.Event()
         self.thread: threading.Thread | None = None
 
@@ -132,6 +157,14 @@ class Agendador:
                     log.info("cópia de segurança feita em %s", fazer(self.local).name)
             except Exception:   # noqa: BLE001 — falhar a cópia não derruba o site; fica no registro
                 log.exception("a cópia de segurança falhou")
+            try:
+                from . import prova_da_copia
+                if prova_da_copia.precisa(self.local):
+                    resultado = prova_da_copia.provar(self.local)
+                    if self.ao_provar:
+                        self.ao_provar(resultado)
+            except Exception:   # noqa: BLE001
+                log.exception("a prova da cópia de segurança parou")
             self.parar.wait(3600)
 
     def iniciar(self) -> None:

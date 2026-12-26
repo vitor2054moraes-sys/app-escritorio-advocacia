@@ -366,6 +366,27 @@ class Contas:
             visto = self._guia_visto(c, "usuario", uid)
         return Usuario(r.id, r.nome, r.papel, bool(r.trocar_senha), areas, sem_fator, visto)
 
+    def prova_da_copia(self, r: dict, ator: Usuario | None = None) -> None:
+        """Registra a prova da cópia de segurança. Se a automática falhou, avisa os administradores por e-mail (sem dado de cliente)."""
+        u = self.banco.t("usuarios")
+        with self.banco.transacao() as c:
+            self.auditoria.registrar(c, ator_tipo="usuario" if ator else "sistema", ator_id=ator.id if ator else None, acao="copia.provada",
+                                     detalhe={"copia": r["copia"], "ok": r["ok"]})
+            emails = [x.email for x in c.execute(select(u.c.email).where(and_(u.c.papel == "admin", u.c.ativo == 1)))]
+        if not r["ok"] and ator is None:
+            for email in emails:
+                self.enviar(email, "A cópia de segurança não passou na prova",
+                            f"O sistema restaurou a cópia de segurança {r['copia']} num lugar à parte, e ela não passou: {r['motivo']}.\n\n"
+                            "O site continua funcionando. Entre como administrador, faça uma cópia nova em Casos e prove de novo. Se falhar outra vez, "
+                            "chame quem cuida do computador antes de precisar da cópia.")
+
+    def para_resumo(self, uid: str) -> tuple[Usuario, str] | None:
+        """A pessoa da equipe e o e-mail dela, para o resumo da manhã. None: conta desativada ou que não existe."""
+        u = self.banco.t("usuarios")
+        with self.banco.leitura() as c:
+            r = c.execute(select(u.c.email, u.c.ativo).where(u.c.id == uid)).first()
+        return (self.usuario(uid), r.email) if r is not None and r.ativo else None
+
     # ---------------------------------------------------------------- entrar, sessão, sair
     def _chave_email(self, email: str) -> str:
         return "login:" + chaves.hmac_hex(self._chave_dados, "login:" + (email or "").strip().lower())

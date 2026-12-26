@@ -53,7 +53,8 @@ py -3.12 -m venv "$env:USERPROFILE\.venvs\app-advocacia"
 
 **Cópia de segurança** (sessão 08): banco conferido, documentos cifrados e chaves em
 `%LOCALAPPDATA%\AppAdvocacia\copias`.
-- Guarda as 14 cópias mais novas; faz uma ao subir o site e outra a cada 24 h.
+- Guarda as 14 cópias mais novas; faz uma ao subir o site, outra a cada 24 h e uma antes de atualizar o banco para uma versão nova.
+- Uma vez por mês, a mais nova é restaurada numa pasta à parte e conferida ([detalhes](modulos/09-painel-contato-e-copia.md)).
 - Só abre neste computador e nesta conta do Windows (DPAPI).
 - Para restaurar, com o site fechado, copie os arquivos de volta (veja `juridico/infra/copia_seguranca.py`).
 
