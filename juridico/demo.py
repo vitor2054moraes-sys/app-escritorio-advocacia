@@ -40,12 +40,14 @@ from .dominio import documentos
 from .dominio import processos as dp
 from .infra import cofre, relogio, senhas, totp
 from .infra.datajud import DataJudGravado
+from .infra.djen import DjenGravado
 
 CASOS = config.RAIZ / "casos_ficticios"
 PORTA_DEMO = 8791
 # sessão 15: números FICTÍCIOS (só o DataJud gravado os vê; o sequencial com 9 = "não encontrado")
 PROCESSOS_DEMO = (dp.com_digitos(4321, 2026, 8, 16, 1), dp.com_digitos(9876543, 2026, 8, 16, 1))
 DATAJUD = DataJudGravado()   # o mesmo na montagem e no servidor da demonstração (os andamentos novos continuam)
+DJEN = DjenGravado(PROCESSOS_DEMO)      # sessão 27: publicações fictícias dos mesmos dois processos
 AREA_PROCESSOS = "consumidor"
 AREA_PRONTA_PARA_IA = "consumidor"     # sessão 10: o caso desta área espera o advogado pedir a análise da IA
 # sessão 11: os valores (FICTÍCIOS) por trás dos marcadores do caso pronto, para a mensagem ao cliente sair com nomes
@@ -115,7 +117,8 @@ def carregar(local: locais.Local | None = None) -> dict:
     if local.raiz.exists():
         shutil.rmtree(local.raiz)
     s = montar_servicos(local, modelo_ia=IaGravada(),   # demonstração: a análise usa as respostas gravadas
-                        consulta_datajud=DATAJUD)          # e o DataJud, andamentos fictícios
+                        consulta_datajud=DATAJUD,          # e o DataJud, andamentos fictícios
+                        consulta_djen=DJEN)
     acessos = []
     segredo = totp.novo_segredo()
     admin_id, senha_admin = _usuario(s, "Administrador (você)", "admin@demo.invalid", "admin")
@@ -257,6 +260,9 @@ def carregar(local: locais.Local | None = None) -> dict:
         s.certidoes.registrar(adv, caso_com_processos, "cert_cndt", "negativa", str(hoje - timedelta(days=5)),
                               str(hoje + timedelta(days=175)))
         s.certidoes.alertar_vencendo()
+        # sessão 27: a advogada acompanha a própria OAB (fictícia) e recebe três publicações; as do caso já chegam ligadas
+        s.intimacoes.acompanhar(adv, True)
+        s.fila.rodar_pendentes()
         s.contas.aguardar_mensagens()
     linhas = ["Demonstração do App de Advocacia — dados FICTÍCIOS", f"Abra: http://{config.HOST}:{PORTA_DEMO}", "",
               "Segundo fator das contas da EQUIPE (só na demonstração todas usam a mesma chave):",

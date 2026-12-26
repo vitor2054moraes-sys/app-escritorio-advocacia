@@ -24,6 +24,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import config, locais
 from ..casos_de_uso import areas as uc_areas
+from ..casos_de_uso.agenda import Agenda
 from ..casos_de_uso.analise import Analise
 from ..casos_de_uso.calculos import Calculos
 from ..infra.fila import Fila
@@ -31,6 +32,7 @@ from ..infra.fontes_publicas import FontesPublicas
 from ..casos_de_uso.casos import Casos, CasoNaoEncontrado
 from ..casos_de_uso.coleta import Coleta
 from ..casos_de_uso.exemplos import Exemplos
+from ..casos_de_uso.intimacoes import Intimacoes
 from ..casos_de_uso.contas import Contas, ErroConta
 from ..casos_de_uso.privacidade import Privacidade
 from ..casos_de_uso.processos import Processos
@@ -38,7 +40,7 @@ from ..casos_de_uso.monitoramento import Certidoes, LeisVigiadas
 from ..casos_de_uso.revisao import Revisao
 from ..casos_de_uso.triagem import Triagem
 from ..dominio.fluxo import ErroFluxo
-from ..infra import chaves, datajud, ia, leis, mensagens
+from ..infra import chaves, datajud, djen, ia, leis, mensagens
 from ..infra.auditoria import Auditoria
 from ..infra.banco import Banco
 from . import politica, rotas
@@ -77,6 +79,8 @@ class Servicos:
     processos: Processos
     certidoes: Certidoes
     leis_vigiadas: LeisVigiadas
+    intimacoes: Intimacoes
+    agenda: Agenda
 
 
 def _banco_novo(banco: Banco) -> bool:
@@ -86,12 +90,13 @@ def _banco_novo(banco: Banco) -> bool:
 
 
 def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher", mcp_leis="escolher",
-                    consulta_datajud="escolher") -> Servicos:
+                    consulta_datajud="escolher", consulta_djen="escolher") -> Servicos:
     """`modelo_ia`: "escolher" (pela chave/ambiente: `infra/ia.escolher`), None (desligada) ou um modelo pronto
     (a demonstração passa as respostas gravadas; os testes, um falso). `mcp_leis` (sessão 14): "escolher"
     (`JURIDICO_LEIS` e o `uvx`: `infra/leis.Leis.do_ambiente`), None (desligado) ou um adaptador pronto.
     `consulta_datajud` (sessão 15): "escolher" (`JURIDICO_DATAJUD` e a chave do `.env`: `infra/datajud.escolher`),
-    None (desligado) ou um adaptador pronto (a demonstração passa o gravado, com dados fictícios)."""
+    None (desligado) ou um adaptador pronto (a demonstração passa o gravado, com dados fictícios). `consulta_djen`
+    (sessão 27): "escolher" (`JURIDICO_DJEN`: `infra/djen.escolher`), None (desligado) ou um adaptador pronto."""
     local = (local or locais.padrao()).criar()
     url = config.banco_url()
     banco = Banco(url) if url else Banco.em_arquivo(local.banco)
@@ -118,8 +123,12 @@ def montar_servicos(local: locais.Local | None = None, modelo_ia="escolher", mcp
     # sessão 19: módulo 7 parte 2 (certidões e as leis citadas vigiadas)
     certidoes = Certidoes(banco, auditoria, casos, contas, fila, analise.fontes)
     leis_vigiadas = LeisVigiadas(banco, auditoria, casos, contas, fila, analise.fontes, conferencia_leis)
+    # sessão 27: as intimações do DJEN (só a OAB que o próprio advogado ligar) e a agenda de todos os prazos
+    intimacoes = Intimacoes(banco, auditoria, casos, contas, calculos, fila,
+                            djen.escolher() if consulta_djen == "escolher" else consulta_djen)
+    agenda = Agenda(banco, auditoria, casos, calculos)
     return Servicos(local, banco, auditoria, contas, casos, privacidade, triagem, coleta, exemplos, analise, revisao,
-                    fila, calculos, processos, certidoes, leis_vigiadas)
+                    fila, calculos, processos, certidoes, leis_vigiadas, intimacoes, agenda)
 
 
 # telemetria do FastAPI DESLIGADA de forma explícita (hoje não exportaria nada — só o opentelemetry-api está instalado —,

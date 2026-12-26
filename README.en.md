@@ -40,6 +40,7 @@ never the AI's analysis.
 | 5. Deadlines and calculations | done | Deadlines in business or calendar days (civil, small claims, labor and criminal procedure) with the 20 Dec–20 Jan suspension and a day-by-day log; monetary correction and interest from Central Bank series, with each area's regime |
 | 6. Execution | planned | Tasks and service invoices |
 | 7. Monitoring | **part 1** | The case's lawsuits via DataJud: CNJ number checked by its check digits, automatic daily lookup, encrypted result stored in the case, team-only alert on new court activity. Certificates and law changes: planned |
+| 8. Court notices and calendar | **done** | The lawyer turns on their own bar number and gets the notices published in DJEN (CNJ's national gazette). The text suggests the deadline, the lawyer confirms it, and it lands on one calendar for all cases, exportable to Google Calendar or Outlook with no client data |
 
 The full plan is in [docs/plano.md](docs/plano.md) and each module is in [docs/modulos/](docs/modulos/). Every
 technical decision is explained in [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md) (Portuguese).

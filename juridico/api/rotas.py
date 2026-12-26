@@ -667,6 +667,102 @@ def alerta_visto(request: Request, cid: str = Path(..., pattern=ID), aid: str = 
     return _servicos(request).certidoes.equipe.marcar_visto(u, cid, aid)
 
 
+# ------------------------------------------------------------------ intimações do DJEN e agenda (sessão 27)
+class PedidoLigar(BaseModel):
+    ligar: bool
+
+
+class PedidoLigarCaso(BaseModel):
+    caso_id: str = Field(..., pattern=ID)
+
+
+class PedidoPrazoIntimacao(BaseModel):
+    rito: Literal["cpc", "juizado", "clt", "cpp"]
+    dias: int = Field(..., ge=1, le=365)
+    em_dobro: bool = False
+    excecao_cpp: Literal["reu_preso", "maria_da_penha", "urgente"] | None = None
+    descricao: str | None = Field(None, max_length=200)
+
+
+class PedidoCumprido(BaseModel):
+    cumprido: bool
+
+
+@api.get("/intimacoes")
+def painel_intimacoes(request: Request, filtro: Literal["novas", "tratadas", "todas"] = "novas",
+                      u: Usuario = Depends(exige(*EQUIPE))):
+    """As publicações do DJEN que a pessoa pode ver e a situação do acompanhamento da OAB dela. O cliente não vê."""
+    return _servicos(request).intimacoes.painel(u, filtro)
+
+
+@api.get("/intimacoes/novas")
+def contar_intimacoes(request: Request, u: Usuario = Depends(exige(*EQUIPE))):
+    return {"novas": _servicos(request).intimacoes.novas(u)}
+
+
+@api.post("/intimacoes/acompanhar")
+def acompanhar_oab(p: PedidoLigar, request: Request, u: Usuario = Depends(exige("advogado", "admin"))):
+    """Só a OAB da própria conta: o corpo do pedido não aceita número."""
+    return _servicos(request).intimacoes.acompanhar(u, p.ligar)
+
+
+@api.post("/intimacoes/consultar")
+def consultar_djen(request: Request, u: Usuario = Depends(exige("advogado", "admin"))):
+    return _servicos(request).intimacoes.consultar_agora(u)
+
+
+@api.get("/intimacoes/{iid}")
+def ver_intimacao(request: Request, iid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    """O texto, os prazos que ele sugere e, se ainda não estiver ligada, os casos a escolher. A abertura fica registrada."""
+    return _servicos(request).intimacoes.ver(u, iid)
+
+
+@api.post("/intimacoes/{iid}/caso")
+def ligar_intimacao(p: PedidoLigarCaso, request: Request, iid: str = Path(..., pattern=ID),
+                    u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).intimacoes.ligar_caso(u, iid, p.caso_id)
+
+
+@api.post("/intimacoes/{iid}/prazo", status_code=201)
+def prazo_da_intimacao(p: PedidoPrazoIntimacao, request: Request, iid: str = Path(..., pattern=ID),
+                       u: Usuario = Depends(exige(*EQUIPE))):
+    """A mesma calculadora do caso, a partir do dia da disponibilização. Quem diz o rito e os dias é a pessoa."""
+    return _servicos(request).intimacoes.virar_prazo(u, iid, **p.model_dump())
+
+
+@api.post("/intimacoes/{iid}/sem-prazo")
+def intimacao_sem_prazo(request: Request, iid: str = Path(..., pattern=ID), u: Usuario = Depends(exige("advogado", "admin"))):
+    """Só advogado (ou o administrador) diz que uma publicação não tem prazo."""
+    return _servicos(request).intimacoes.sem_prazo(u, iid)
+
+
+@api.post("/intimacoes/{iid}/reabrir")
+def reabrir_intimacao(request: Request, iid: str = Path(..., pattern=ID), u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).intimacoes.reabrir(u, iid)
+
+
+@api.get("/agenda")
+def ver_agenda(request: Request, u: Usuario = Depends(exige(*EQUIPE))):
+    """Todos os prazos em aberto dos casos que a pessoa vê, e as certidões perto de vencer."""
+    s = _servicos(request)
+    return s.agenda.ver(u, {x["id"]: x["nome"] for x in s.certidoes.tipos()})
+
+
+@api.get("/agenda.ics")
+def agenda_ics(request: Request, u: Usuario = Depends(exige(*EQUIPE))):
+    """O arquivo para o Google Agenda ou o Outlook: só o número interno do caso e a área."""
+    s = _servicos(request)
+    texto = s.agenda.arquivo(u, {a["codigo"]: a["nome"] for a in uc_areas.listar(s.banco)})
+    return Response(texto, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="prazos.ics"'})
+
+
+@api.post("/prazos/{pid}/cumprido")
+def marcar_cumprido(p: PedidoCumprido, request: Request, pid: str = Path(..., pattern=ID),
+                    u: Usuario = Depends(exige(*EQUIPE))):
+    return _servicos(request).agenda.cumprir(u, pid, p.cumprido)
+
+
 # ------------------------------------------------------------------ revisão do advogado (sessão 11, módulo 4)
 CODIGO_AFIRMACAO = r"^[A-Za-z0-9_-]{1,40}$"
 

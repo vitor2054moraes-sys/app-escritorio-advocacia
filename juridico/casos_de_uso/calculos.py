@@ -157,14 +157,14 @@ class Calculos:
             c.execute(insert(self.banco.t("acessos")).values(      # ver os cálculos é ver o caso: fica registrado
                 id=str(uuid.uuid4()), usuario_tipo="usuario", usuario_id=usuario.id, caso_id=caso_id,
                 recurso="calculos", acao="ver", em=relogio.iso(relogio.agora())))
-            ps = c.execute(select(p.c.id, p.c.resultado_cifrado, p.c.calculado_em, u.c.nome)
+            ps = c.execute(select(p.c.id, p.c.resultado_cifrado, p.c.calculado_em, p.c.cumprido_em, u.c.nome)
                            .join(u, u.c.id == p.c.calculado_por).where(p.c.caso_id == caso_id)
                            .order_by(p.c.calculado_em.desc())).all()
             ks = c.execute(select(k.c.id, k.c.resultado_cifrado, k.c.calculado_em, u.c.nome)
                            .join(u, u.c.id == k.c.calculado_por).where(k.c.caso_id == caso_id)
                            .order_by(k.c.calculado_em.desc())).all()
         prazos_ = [self._com_situacao({"id": r.id, "tipo": "prazo", "calculado_em": r.calculado_em, "por": r.nome,
-                                       **json.loads(cofre.abrir_texto(r.resultado_cifrado))}) for r in ps]
+                                       "cumprido_em": r.cumprido_em, **json.loads(cofre.abrir_texto(r.resultado_cifrado))}) for r in ps]
         calculos_ = [{"id": r.id, "tipo": "correcao", "calculado_em": r.calculado_em, "por": r.nome,
                       **json.loads(cofre.abrir_texto(r.resultado_cifrado))} for r in ks]
         return {"prazos": prazos_, "correcoes": calculos_}

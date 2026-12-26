@@ -40,6 +40,7 @@ afirmação jurídica vale sem fonte conferida**. O advogado confere, edita e ap
 | 5. Prazos e cálculos | pronto | Prazo em dias úteis ou corridos (CPC, Juizados, CLT, CPP) com a suspensão de 20/12 a 20/01 e a memória dia a dia; correção e juros por série do Banco Central, com o regime de cada área |
 | 6. Execução | planejado | Tarefas e NFS-e dos honorários |
 | 7. Monitoramento | **pronto** | Processos do caso pelo DataJud (consulta diária, resultado cifrado, alerta de andamento novo). Certidões com a validade digitada e alerta 15 dias antes. Leis citadas nas análises lidas toda semana: artigo revogado ou redação nova vira alerta. Alertas só para a equipe, no app e por e-mail |
+| 8. Intimações e agenda | **pronto** | O advogado liga a própria OAB e recebe as publicações do DJEN (CNJ). O texto sugere o prazo, ele confirma, e a calculadora põe na agenda de todos os casos. O vencido não some, e a agenda vai para o Google Agenda ou o Outlook sem dado do cliente |
 
 O plano completo está em [docs/plano.md](docs/plano.md), cada módulo em [docs/modulos/](docs/modulos/), e **cada
 decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
@@ -89,6 +90,13 @@ decisão técnica explicada** em [docs/decisoes_tecnicas.md](docs/decisoes_tecni
   regra. O que a conta não cobre vira alerta (feriado estadual ou municipal, índice do contrato).
 - **Conferido:** o IPCA e o INPC de 2024 batem com os acumulados oficiais (4,83% e 4,77%). As fontes guardam o que
   buscaram, e o pedido leva só o ano ou o código da série.
+
+### Intimações do DJEN e agenda (módulo 8)
+- **O que sai do computador:** só o número da OAB, o estado e o período, e só depois que o próprio advogado liga o acompanhamento.
+- **Nenhum prazo nasce sozinho:** o texto sugere os dias, com o trecho; o advogado confirma o rito e a conta.
+- **"Nada novo" não esconde falha:** leitura incompleta, com erro ou atrasada vira aviso na tela.
+- **Não cobre** o Domicílio Judicial Eletrônico nem o tribunal que publica fora do DJEN. O detalhe está em
+  [docs/modulos/08-intimacoes-e-agenda.md](docs/modulos/08-intimacoes-e-agenda.md).
 
 ### Processos do caso no DataJud (módulo 7, parte 1)
 - **Número conferido aqui:** os dígitos verificadores do CNJ (módulo 97) são calculados antes de qualquer consulta, e
@@ -219,11 +227,11 @@ juridico/
 ├── infra/          banco, cofre (DPAPI/AES-GCM), OCR (Windows/Tesseract), IA (Claude/gravada), auditoria, TOTP…
 └── recursos/       script de OCR do Windows e ícone
 web_simples/        portal do cliente e painel da equipe (JavaScript puro)
-migracoes/          Alembic com SQL congelado (0001 a 0012)
+migracoes/          Alembic com SQL congelado (0001 a 0016)
 casos_ficticios/    12 casos de exemplo, um por área, com a resposta do agente
 docs/               plano, módulos, decisões técnicas, regras do agente, áreas, serviços, fontes, LGPD
 .github/workflows/  integração contínua (Windows, Linux, PostgreSQL)
-tests/              pytest (368 testes; 4 só no PostgreSQL)
+tests/              pytest (476 testes; 4 só no PostgreSQL)
 ```
 
 ## Sobre o projeto

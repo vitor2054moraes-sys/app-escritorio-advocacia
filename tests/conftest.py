@@ -57,6 +57,10 @@ def sem_rede(monkeypatch):
     from juridico.infra import datajud
     monkeypatch.setenv("JURIDICO_DATAJUD", "desligado")
     monkeypatch.setattr(datajud, "_abrir", _nao)
+    # sessão 27: nem ao DJEN
+    from juridico.infra import djen
+    monkeypatch.setenv("JURIDICO_DJEN", "desligado")
+    monkeypatch.setattr(djen, "_abrir", _nao)
 
 
 @pytest.fixture(autouse=True)

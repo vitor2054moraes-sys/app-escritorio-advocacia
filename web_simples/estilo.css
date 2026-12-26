@@ -104,3 +104,18 @@ table.memoria { margin: 6px 0; }
 table.memoria td, table.memoria th { font-size: 13px; padding: 4px 7px; }
 details > summary { cursor: pointer; color: var(--marca); margin: 6px 0; }
 [hidden] { display: none !important; }
+/* sessão 27: agenda e intimações */
+.hoje { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 14px; padding: 10px 14px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; }
+.hoje a { color: var(--marca); }
+.hoje a.forte { color: var(--perigo); font-weight: 600; }
+.texto-diario { max-height: 420px; overflow: auto; margin: 10px 0; padding: 12px 14px; background: var(--fundo); border-radius: 8px; max-width: 75ch; overflow-wrap: anywhere; }
+table.agenda td:last-child { text-align: right; }
+table.agenda td:first-child, table.agenda button { white-space: nowrap; }
+@media (max-width: 720px) {
+  .topo nav { margin-left: 0; flex-wrap: wrap; row-gap: 8px; }
+  table.agenda thead { display: none; }
+  table.agenda, table.agenda tbody, table.agenda tr, table.agenda td { display: block; }
+  table.agenda tr { padding: 10px 0; border-bottom: 1px solid var(--borda); }
+  table.agenda td { border: 0; padding: 3px 12px; }
+  table.agenda td:last-child { text-align: left; }
+}

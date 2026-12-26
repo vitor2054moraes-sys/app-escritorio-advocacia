@@ -400,7 +400,7 @@ async function telaCasos() {
     tr.addEventListener("keydown", (ev) => { if (ev.key === "Enter") abrir(); });
     return tr;
   });
-  mostrar(el("h1", {}, "Casos"),
+  mostrar(el("h1", {}, "Casos"), blocoHoje(),
     el("p", { classe: "apagado pequeno" }, `${dados.casos.length} caso(s) que você pode ver. Clique para abrir — a abertura fica registrada.`),
     EU.papel === "admin" ? blocoCopias() : null,
     EU.papel === "admin" ? blocoExemplos() : null,
@@ -813,6 +813,7 @@ function cartaoPrazo(p, aberto) {
       el("strong", {}, `${dataBr(p.vencimento)} (${p.vencimento_dia_semana})`), " ",
       el("span", { classe: `selo ${p.situacao}` }, SITUACAO_PRAZO[p.situacao] || p.situacao),
       p.situacao !== "vencido" ? el("span", { classe: "apagado pequeno" }, ` · ${p.dias_uteis_restantes} dia(s) útil(eis) até lá`) : null),
+    p.cumprido_em ? el("p", { classe: "ok pequeno" }, `Cumprido em ${horaDaqui(p.cumprido_em)}.`) : null,
     el("p", { classe: "apagado pequeno" }, `${p.rito_nome} · ${p.evento_nome} · ${p.dias_contados} dia(s) · começa a contar em ${dataBr(p.inicio)}`,
       p.por ? ` · calculado por ${p.por}` : "", ` em ${data(p.calculado_em)}`),
     (() => { const m = memoriaPrazo(p); if (aberto) m.open = true; return m; })());
@@ -1120,6 +1121,205 @@ async function telaCaso(id) {
     el("h2", {}, "Certidões"), blocoCertidoes(c),
     el("h2", {}, "Leis citadas"), blocoLeis(c),
     el("h2", {}, "Histórico"), lista(c.historico, (h) => `${h.em.replace("T", " ").replace("Z", " UTC")}: ${STATUS[h.de] || h.de} → ${STATUS[h.para] || h.para} (${h.por_tipo})${h.motivo ? ` — ${h.motivo}` : ""}`));
+}
+
+// ------------------------------------------------------------------ agenda e intimações (sessão 27)
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const horaDaqui = (iso) => new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const diaDaSemana = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long" });
+
+// a primeira coisa que a equipe vê ao entrar: o que vence e o que chegou, com o caminho para cada um
+function blocoHoje() {
+  const caixa = el("p", { classe: "hoje", id: "guia-hoje", hidden: true });
+  Promise.all([api("GET", "/api/agenda"), api("GET", "/api/intimacoes/novas")]).then(([a, i]) => {
+    const { vencido, urgente } = a.contagem;
+    const partes = [
+      vencido ? el("a", { href: "#/agenda", classe: "forte" }, plural(vencido, "prazo vencido", "prazos vencidos")) : null,
+      urgente ? el("a", { href: "#/agenda" }, plural(urgente, "prazo urgente", "prazos urgentes")) : null,
+      i.novas ? el("a", { href: "#/intimacoes" }, plural(i.novas, "publicação para ler", "publicações para ler")) : null,
+    ].filter(Boolean);
+    caixa.replaceChildren(...(partes.length ? partes : [document.createTextNode("Nenhum prazo urgente e nenhuma publicação nova.")]));
+    caixa.hidden = false;
+  }).catch(() => { /* a lista de casos não depende disto */ });
+  return caixa;
+}
+
+async function contarIntimacoes() {
+  const m = document.getElementById("menu-intimacoes");
+  if (m.hidden) return;
+  try {
+    const { novas } = await api("GET", "/api/intimacoes/novas");
+    m.textContent = novas ? `Intimações (${novas})` : "Intimações";
+  } catch { /* o número é um extra: sem ele, o menu continua */ }
+}
+
+function grupoPrazos(titulo, itens, redesenhar) {
+  if (!itens.length) return null;
+  return el("section", {}, el("h2", {}, `${titulo} (${itens.length})`),
+    el("table", { classe: "agenda" }, el("thead", {}, el("tr", {}, ["Vence em", "Prazo", "Caso", "Situação", ""].map((x) => el("th", {}, x)))),
+      el("tbody", {}, itens.map((p) => el("tr", {},
+        el("td", {}, el("strong", {}, dataBr(p.vencimento)), el("span", { classe: "apagado pequeno" }, ` ${p.vencimento_dia_semana || diaDaSemana(p.vencimento)}`)),
+        el("td", {}, p.descricao || plural(p.dias, "dia", "dias")),
+        el("td", {}, el("a", { href: `#/caso/${p.caso.id}` }, p.caso.numero),
+          el("span", { classe: "apagado pequeno" }, ` ${AREAS[p.area] || p.area || "sem área"}${p.advogado ? ` · ${p.advogado}` : ""}`)),
+        el("td", {}, el("span", { classe: `selo ${p.situacao}` }, SITUACAO_PRAZO[p.situacao] || p.situacao),
+          p.situacao === "vencido" ? null : el("span", { classe: "apagado pequeno" }, ` ${plural(p.dias_uteis_restantes, "dia útil", "dias úteis")}`)),
+        el("td", {}, botaoAcao("Marcar cumprido", () => api("POST", `/api/prazos/${p.id}/cumprido`, { cumprido: true }), redesenhar)))))));
+}
+
+async function telaAgenda() {
+  let d;
+  try { d = await api("GET", "/api/agenda"); } catch (e) { return mostrar(erro(e)); }
+  const de = (s) => d.prazos.filter((p) => p.situacao === s);
+  const { vencido, urgente, no_prazo } = d.contagem;
+  const baixar = el("button", { type: "button", classe: "fantasma", ao_clicar: async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try {
+      const url = URL.createObjectURL(await baixarBlob("/api/agenda.ics"));
+      const a = el("a", { href: url, download: "prazos.ics" });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (e) { b.after(erro(e)); }
+    b.disabled = false;
+  } }, "Baixar para o Google Agenda ou o Outlook");
+  const grupo = (titulo, itens) => grupoPrazos(titulo, itens, () => telaAgenda());
+  mostrar(el("h1", {}, "Agenda"),
+    el("p", {}, d.prazos.length
+      ? `${plural(vencido, "vencido", "vencidos")}, ${plural(urgente, "urgente", "urgentes")} e ${no_prazo} no prazo, nos casos que você vê.`
+      : "Nenhum prazo em aberto nos casos que você vê. Os prazos calculados nos casos e nas intimações aparecem aqui."),
+    d.ha_mais ? el("p", { classe: "aviso-area" }, "A lista mostra os mil primeiros prazos. Marque os cumpridos para ver os seguintes.") : null,
+    grupo("Vencidos", de("vencido")),
+    grupo("Urgentes: menos de 5 dias úteis", de("urgente")),
+    grupo("Depois", de("no_prazo")),
+    d.certidoes.length ? el("section", {}, el("h2", {}, `Certidões que vencem em até 30 dias (${d.certidoes.length})`),
+      lista(d.certidoes, (x) => [el("a", { href: `#/caso/${x.caso.id}` }, x.caso.numero), ` ${x.nome}: `,
+        x.dias < 0 ? `venceu em ${dataBr(x.valida_ate)}` : `vale até ${dataBr(x.valida_ate)}`])) : null,
+    d.prazos.length ? el("p", {}, baixar) : null,
+    d.prazos.length ? el("p", { classe: "apagado pequeno" }, "O arquivo leva só o número interno do caso e a área: nem cliente, nem processo. " +
+      "Ele é uma foto de agora; depois de um prazo novo, baixe de novo.") : null);
+}
+
+// ---- intimações do DJEN
+function cartaoMinhaOab(d, redesenhar) {
+  const o = d.minha_oab;
+  const explica = el("p", { classe: "apagado pequeno" }, d.djen.explicacao);
+  if (!d.pode_ligar) return el("div", { classe: "cartao" }, el("p", {}, "Esta conta não tem OAB. As publicações aparecem quando forem ligadas a um caso que você vê."), explica);
+  const alternar = (ligar) => async () => { await api("POST", "/api/intimacoes/acompanhar", { ligar }); };
+  if (!o.ligada) {
+    return el("div", { classe: "cartao", id: "guia-oab" }, el("h2", {}, "Receber as publicações da sua OAB"),
+      el("p", {}, "O sistema lê o Diário de Justiça Eletrônico Nacional por você. Cada publicação chega com o texto, e o prazo sai dela em poucos cliques."),
+      explica, d.djen.ligado ? el("p", {}, botaoAcao("Acompanhar a minha OAB", alternar(true), redesenhar)) : null);
+  }
+  const alerta = o.erro || o.incompleta || o.atrasada;
+  return el("div", { classe: "cartao" },
+    el("p", {}, el("strong", {}, `OAB ${o.oab}`), o.na_fila ? " · lendo o Diário agora" : ` · última leitura: ${o.ultima_em ? horaDaqui(o.ultima_em) : "ainda não terminou"}`,
+      o.proxima_em && !o.na_fila ? ` · próxima: ${horaDaqui(o.proxima_em)}` : ""),
+    alerta ? el("p", { classe: "erro", role: "alert" }, "Confira o Diário no site oficial: ",
+      o.erro ? `a última leitura falhou (${o.erro}).` : o.incompleta ? "a última leitura não trouxe tudo." : "faz mais de um dia que a leitura não termina.") : null,
+    explica,
+    el("p", { classe: "botoes" }, botaoAcao("Ler o Diário agora", () => api("POST", "/api/intimacoes/consultar"), redesenhar),
+      botaoAcao("Parar de acompanhar", async () => (confirm("Parar de ler o Diário para a sua OAB? As publicações que já chegaram continuam aqui.")
+        ? alternar(false)() : false), redesenhar)));
+}
+
+function formPrazoIntimacao(v, redesenhar) {
+  const s = v.sugestoes.find((x) => x.dias);
+  const rito = escolha("rito", [{ codigo: "cpc", nome: "Processo civil (CPC)" }, { codigo: "juizado", nome: "Juizado Especial Cível" },
+    { codigo: "clt", nome: "Processo do trabalho (CLT)" }, { codigo: "cpp", nome: "Processo penal (CPP)" }], v.rito_sugerido);
+  const excecao = campo("Exceção da lei (só processo penal)", escolha("excecao_cpp", [{ codigo: "reu_preso", nome: "réu preso" },
+    { codigo: "maria_da_penha", nome: "Lei Maria da Penha" }, { codigo: "urgente", nome: "medida urgente" }], "", "nenhuma: o prazo fica suspenso no recesso"));
+  const ajustar = () => { excecao.hidden = rito.value !== "cpp"; };
+  rito.addEventListener("change", ajustar); ajustar();
+  const f = el("form", { classe: "linha" },
+    campo("Rito", rito, "sugerido pela classe do processo: confira"),
+    campo("Prazo em dias", el("input", { type: "number", name: "dias", min: "1", max: "365", required: true, value: s ? s.dias : null }),
+      s ? `sugerido pelo texto: “${s.trecho}”` : "o texto não diz um prazo em dias"),
+    el("label", { classe: "marcar" }, el("input", { type: "checkbox", name: "em_dobro" }), " Prazo em dobro (Fazenda, MP, Defensoria…)"),
+    excecao,
+    campo("Descrição (opcional)", el("input", { type: "text", name: "descricao", maxlength: "200", placeholder: "ex.: réplica" })),
+    el("button", { type: "submit" }, "Calcular e pôr na agenda"));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const b = f.querySelector("button[type=submit]"), d = new FormData(f);
+    b.disabled = true;
+    const corpo = { rito: d.get("rito"), dias: Number(d.get("dias")), em_dobro: d.get("em_dobro") === "on", descricao: d.get("descricao") || null };
+    if (corpo.rito === "cpp" && d.get("excecao_cpp")) corpo.excecao_cpp = d.get("excecao_cpp");
+    try {
+      const p = await api("POST", `/api/intimacoes/${v.id}/prazo`, corpo);
+      f.replaceWith(el("div", {}, el("p", { classe: "ok", role: "status" }, "Prazo na agenda. Confira a memória de cálculo."), cartaoPrazo(p, true),
+        el("p", {}, el("a", { href: "#/agenda" }, "Ver a agenda")), botaoAcao("Continuar nas intimações", async () => {}, redesenhar)));
+      contarIntimacoes();
+    } catch (e) { b.disabled = false; f.append(erro(e)); }
+  });
+  return f;
+}
+
+function detalheIntimacao(v, redesenhar, recarregar) {
+  const decidiveis = v.situacao === "nova";
+  const casos = v.casos || [];
+  const escolherCaso = el("form", { classe: "linha" }, campo("Caso desta publicação", escolha("caso", casos.map((c) => (
+    { codigo: c.id, nome: `${c.numero} · ${AREAS[c.area] || c.area || "sem área"}` })), "", "escolha o caso"),
+    "cadastrando o processo no caso, as próximas publicações dele já chegam ligadas"), el("button", { type: "submit" }, "Ligar ao caso"));
+  escolherCaso.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const caso_id = new FormData(escolherCaso).get("caso");
+    if (!caso_id) return;
+    try { await api("POST", `/api/intimacoes/${v.id}/caso`, { caso_id }); await recarregar(); } catch (e) { escolherCaso.append(erro(e)); }
+  });
+  const fora = v.sugestoes.filter((x) => !x.dias);
+  return el("div", {},
+    v.cancelada ? el("p", { classe: "erro" }, "O tribunal cancelou esta publicação. Se ela já virou prazo, confira no processo antes de desistir dele.") : null,
+    el("div", { classe: "mensagem texto-diario" }, v.texto || "A publicação veio sem texto: abra no site do tribunal."),
+    v.cortado ? el("p", { classe: "aviso-area pequeno" }, "O texto é longo e foi cortado aqui: leia o final no site do tribunal.") : null,
+    v.link ? el("p", {}, el("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, "Abrir no site do tribunal")) : null,
+    fora.length ? el("p", { classe: "aviso-area pequeno" }, `O texto fala em ${fora.map((x) => x.texto).join(" e ")}: a calculadora conta só dias. Faça essa conta à mão.`) : null,
+    !decidiveis ? el("p", { classe: "apagado" }, v.situacao === "com_prazo" ? "Já virou prazo na agenda." : "Marcada como sem prazo.",
+      v.situacao === "sem_prazo" ? [" ", botaoAcao("Voltar para as novas", () => api("POST", `/api/intimacoes/${v.id}/reabrir`), redesenhar)] : null) : null,
+    decidiveis ? el("div", { classe: "duas-colunas" },
+      el("div", { classe: "cartao calc" }, el("h3", {}, "Tem prazo"), v.caso ? formPrazoIntimacao(v, redesenhar)
+        : v.ligada ? el("p", {}, "Esta publicação está ligada a um caso que você não vê.")
+          : casos.length ? escolherCaso : el("p", {}, "Você ainda não vê nenhum caso em aberto: o prazo precisa de um caso.")),
+      el("div", { classe: "cartao calc" }, el("h3", {}, "Não tem prazo"),
+        EU.papel === "assistente" ? el("p", {}, "Só o advogado pode dizer que uma publicação não tem prazo.")
+          : [el("p", {}, "Sai das novas e continua em “Tratadas”, com o seu nome e a hora."),
+            botaoAcao("Marcar como sem prazo", () => api("POST", `/api/intimacoes/${v.id}/sem-prazo`), redesenhar)])) : null);
+}
+
+function cartaoIntimacao(x, redesenhar) {
+  const dentro = el("div", { hidden: true });
+  const abrir = el("button", { type: "button", classe: "fantasma", "aria-expanded": "false" }, "Ler e decidir");
+  const carregar = async () => {
+    try { dentro.replaceChildren(detalheIntimacao(await api("GET", `/api/intimacoes/${x.id}`), redesenhar, carregar)); }
+    catch (e) { dentro.replaceChildren(erro(e)); }
+  };
+  abrir.addEventListener("click", async () => {
+    const vai = dentro.hidden;
+    abrir.setAttribute("aria-expanded", String(vai));
+    abrir.textContent = vai ? "Fechar" : "Ler e decidir";
+    dentro.hidden = !vai;
+    if (vai) await carregar();
+  });
+  return el("article", { classe: "cartao" },
+    el("p", {}, el("strong", {}, `${x.tribunal}, ${dataBr(x.disponibilizada_em)}`), ` ${diaDaSemana(x.disponibilizada_em)} · processo ${x.numero} `,
+      x.cancelada ? el("span", { classe: "selo urgente" }, "cancelada") : null),
+    el("p", { classe: "apagado pequeno" }, [x.tipo, x.classe, x.orgao].filter(Boolean).join(" · "),
+      x.caso ? [" · caso ", el("a", { href: `#/caso/${x.caso.id}` }, x.caso.numero)] : x.ligada ? "" : " · ainda sem caso"),
+    abrir, dentro);
+}
+
+async function telaIntimacoes(filtro) {
+  const f = ["novas", "tratadas", "todas"].includes(filtro) ? filtro : "novas";
+  let d;
+  try { d = await api("GET", `/api/intimacoes?filtro=${f}`); } catch (e) { return mostrar(erro(e)); }
+  const redesenhar = () => { contarIntimacoes(); return telaIntimacoes(f); };
+  const vazio = { novas: "Nenhuma publicação esperando você.", tratadas: "Nenhuma publicação tratada ainda.", todas: "Nenhuma publicação ainda." }[f];
+  mostrar(el("h1", {}, "Intimações"), cartaoMinhaOab(d, redesenhar),
+    el("div", { classe: "botoes", role: "group", "aria-label": "Mostrar" }, [["novas", "Novas"], ["tratadas", "Tratadas"], ["todas", "Todas"]].map(([k, n]) =>
+      el("button", { type: "button", classe: k === f ? "" : "fantasma", "aria-pressed": String(k === f), ao_clicar: () => telaIntimacoes(k) }, n))),
+    d.ha_mais ? el("p", { classe: "aviso-area" }, "Há mais publicações do que cabe aqui: trate as primeiras para ver as seguintes.") : null,
+    d.intimacoes.length ? d.intimacoes.map((x) => cartaoIntimacao(x, redesenhar)) : el("p", { classe: "apagado" }, vazio));
+  if (d.minha_oab.na_fila) setTimeout(() => { if (location.hash === "#/intimacoes" && !document.querySelector("article [aria-expanded=true]")) redesenhar(); }, 4000);
 }
 
 // ------------------------------------------------------------------ usuários (admin)
@@ -1481,16 +1681,22 @@ async function rotear() {
   }
   const m = h.match(/^#\/caso\/([0-9a-f-]+)$/);
   if (m) return telaCaso(m[1]);
+  if (h === "#/agenda" && daEquipe()) return telaAgenda();
+  if (h === "#/intimacoes" && daEquipe()) return telaIntimacoes();
   if (h === "#/usuarios" && EU.papel === "admin") return telaUsuarios();
   if (h === "#/lgpd" && EU.papel === "admin") return telaPedidosLgpd();
   return telaCasos();
 }
+
+const daEquipe = () => !!EU && ["admin", "advogado", "assistente"].includes(EU.papel);
 
 function atualizarMenu() {
   const pronto = EU && !EU.trocar_senha && !EU.cadastrar_segundo_fator;
   document.getElementById("menu").hidden = !EU;
   document.getElementById("quem").textContent = EU ? `${EU.nome} (${EU.papel})` : "";
   document.getElementById("menu-casos").hidden = !pronto || EU.papel === "cliente";
+  document.getElementById("menu-agenda").hidden = document.getElementById("menu-intimacoes").hidden = !pronto || !daEquipe();
+  if (pronto) contarIntimacoes();
   document.getElementById("menu-meus").hidden = !pronto || EU.papel !== "cliente";
   document.getElementById("menu-conta").hidden = !pronto;
   document.getElementById("menu-usuarios").hidden = !pronto || EU.papel !== "admin";
@@ -1528,6 +1734,10 @@ async function iniciar() {
 const PASSOS_CASO = "Dentro do caso, de cima para baixo: Triagem (área sugerida e urgência), Documentos (validar, recusar ou dispensar cada item), " +
   "Relato (com os nomes trocados), Mudar status, Análise (pedir e conferir as fontes), Prazos e cálculos, Processos (DataJud), Certidões, Leis citadas e Histórico. " +
   "O caso passa pelas etapas na ordem, sem pular.";
+const PASSO_AGENDA = "Os prazos de todos os casos que você vê, do vencido ao mais distante. O vencido fica no topo até alguém marcar como cumprido. " +
+  "Dá para baixar o arquivo para o Google Agenda ou o Outlook.";
+const PASSO_INTIMACOES = "O advogado liga a própria OAB, e o sistema lê o Diário de Justiça Eletrônico Nacional por ele. Cada publicação vira prazo na agenda ou é " +
+  "marcada como sem prazo. Publicação feita fora desse Diário não aparece aqui.";
 const GUIAS = {
   cliente: [
     { titulo: "Bem-vindo", alvo: null, texto: "Aqui você conta o seu caso ao escritório, manda os documentos pedidos e acompanha a situação. Este guia mostra cada parte da tela; dá para pular e rever no botão “Guia”, no topo." },
@@ -1543,6 +1753,8 @@ const GUIAS = {
     { titulo: "Casos", alvo: "#menu-casos", texto: "A lista dos casos que você pode ver (o advogado vê os da área dele). Abrir um caso fica registrado." },
     { titulo: "A lista", alvo: "#guia-lista-casos", texto: "Cada linha mostra o número, a área, a etapa e a urgência. 🔔 quer dizer andamento novo num processo do caso. Clique na linha para abrir." },
     { titulo: "Dentro do caso", alvo: null, texto: PASSOS_CASO },
+    { titulo: "Agenda", alvo: "#menu-agenda", texto: PASSO_AGENDA },
+    { titulo: "Intimações", alvo: "#menu-intimacoes", texto: PASSO_INTIMACOES },
     { titulo: "Minha conta", alvo: "#menu-conta", texto: "Gere códigos novos de recuperação da verificação em duas etapas, se gastou ou perdeu os antigos." },
     { titulo: "Sair", alvo: "#sair", texto: "Encerra a sua sessão neste navegador." },
     { titulo: "Pronto", alvo: "#b-guia", texto: "Este botão abre o guia de novo quando quiser." },
@@ -1554,6 +1766,8 @@ const GUIAS = {
     { titulo: "Exemplos de demonstração", alvo: ".exemplos", texto: "Carrega casos fictícios, em todas as etapas, com contas de exemplo, para conhecer o site. O mesmo botão apaga tudo depois." },
     { titulo: "A lista", alvo: "#guia-lista-casos", texto: "Cada linha mostra o número, a área, a etapa e a urgência. 🔔 quer dizer andamento novo num processo do caso. Clique na linha para abrir." },
     { titulo: "Dentro do caso", alvo: null, texto: PASSOS_CASO },
+    { titulo: "Agenda", alvo: "#menu-agenda", texto: PASSO_AGENDA },
+    { titulo: "Intimações", alvo: "#menu-intimacoes", texto: PASSO_INTIMACOES },
     { titulo: "Usuários", alvo: "#menu-usuarios", texto: "Crie as contas da equipe e escolha o papel de cada pessoa (advogado, assistente, contador, cartório)." },
     { titulo: "Pedidos LGPD", alvo: "#menu-lgpd", texto: "Os pedidos dos clientes sobre os próprios dados que ainda estão em aberto." },
     { titulo: "Minha conta", alvo: "#menu-conta", texto: "Gere códigos novos de recuperação da verificação em duas etapas, se gastou ou perdeu os antigos." },
