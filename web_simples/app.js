@@ -101,9 +101,31 @@ function campoSenhaNova(rotulo) {
                        "aria-label": rotulo });
 }
 
+// compacto (29/12/2026): as duas perguntas de quem não entra, uma linha cada
 function linksDeFora() {
-  return el("p", { classe: "pequeno" }, el("a", { href: "#/cadastro" }, "Criar conta (cliente)"), " · ",
-    el("a", { href: "#/esqueci" }, "Esqueci a senha"));
+  return el("ul", { classe: "entrada-ajuda" },
+    el("li", {}, el("b", {}, "Não tem conta?"), " ", el("a", { href: "#/cadastro" }, "Criar conta de cliente")),
+    el("li", {}, el("b", {}, "Esqueceu a senha?"), " ", el("a", { href: "#/esqueci" }, "Receber um link no e-mail")));
+}
+
+// O fundo da entrada (29/12/2026, pedido do adm: "uma imagem que tenha relação com o produto"): a contagem de um prazo,
+// como na apresentação. O dia do começo não conta, sábado e domingo ficam de fora, um feriado suspende, e o último dia vem na
+// cor da marca. É enfeite (aria-hidden): os números não são de caso nenhum. Feito de <span>, sem innerHTML.
+function fundoDaEntrada() {
+  const dias = [];
+  let contado = 0;
+  for (let d = 0; d < 42; d++) {
+    const fds = d % 7 === 0 || d % 7 === 6;
+    let classe = "", texto = "";
+    if (d === 3) { classe = "comeco"; texto = "·"; }
+    else if (d > 3 && contado < 15) {
+      if (fds) classe = "fds";
+      else if (d === 15) classe = "feriado";
+      else { contado += 1; texto = String(contado); classe = contado === 15 ? "fim" : "conta"; }
+    } else if (fds) classe = "fds";
+    dias.push(el("span", { classe }, texto));
+  }
+  return el("div", { classe: "entrada-fundo", "aria-hidden": "true" }, el("div", { classe: "entrada-cal" }, dias));
 }
 
 async function entrou(r) {
@@ -125,7 +147,7 @@ function blocoPrimeiroAcesso() {
 function telaEntrar(msg, ok) {
   const email = el("input", { type: "email", required: true, autocomplete: "username" });
   const senha = el("input", { type: "password", required: true, autocomplete: "current-password" });
-  const f = el("form", { classe: "linha cartao" },
+  const f = el("form", { classe: "linha cartao entrada" },
     el("h1", {}, "Entrar"), aviso(msg), aviso(ok, "ok"), blocoPrimeiroAcesso(),
     el("label", {}, "E-mail", email), el("label", {}, "Senha", senha), el("button", { type: "submit" }, "Entrar"),
     linksDeFora());
@@ -137,7 +159,7 @@ function telaEntrar(msg, ok) {
       await entrou(r);
     } catch (e) { telaEntrar(e.message); }
   });
-  mostrar(f);
+  mostrar(fundoDaEntrada(), f);
 }
 
 function telaCodigo(desafio, msg) {
